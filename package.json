@@ -12,7 +12,8 @@
     "art:preview": "node tools/art/preview.ts",
     "preview:web": "node tools/web-preview/build.ts",
     "test": "node --test 'tests/**/*.test.ts'",
-    "db:config": "node tools/db/generate.ts"
+    "db:config": "node tools/db/generate.ts",
+    "art:icon": "node tools/art/icon.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

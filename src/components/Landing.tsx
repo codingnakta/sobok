@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { api, currentUser, signInWithKakao } from '@/lib/api';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import Countdown from './Countdown';
+import InstallHint from './InstallHint';
 import PixelIcon from './PixelIcon';
 import VillageBackdrop from './VillageBackdrop';
 import s from './ui.module.css';
@@ -46,6 +47,7 @@ export default function Landing() {
   return (
     <main className={s.screen}>
       <VillageBackdrop bottomInset={0.52} />
+      <InstallHint />
       <section className={s.landing} aria-labelledby="landing-title">
         <div className={`${s.panel} ${s.landingCard}`}>
           <h1 id="landing-title" className={s.logo}>소복소복</h1>

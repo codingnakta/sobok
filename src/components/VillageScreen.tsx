@@ -15,6 +15,7 @@ import type { Mailbox } from '@/lib/api';
 import { eulReul, ieyo } from '@/lib/korean';
 import Countdown from './Countdown';
 import EditSheet from './EditSheet';
+import InstallHint from './InstallHint';
 import LetterSheet, { type LetterInput, type LetterResult } from './LetterSheet';
 import MailboxSheet from './MailboxSheet';
 import PixelIcon from './PixelIcon';
@@ -267,6 +268,7 @@ export default function VillageScreen(props: VillageScreenProps) {
       </header>
 
       {sheet === 'none' && <Countdown />}
+      {mode !== 'demo' && <InstallHint />}
 
       {DevPanel && ready && (
         <DevPanel store={localStore} env={env} showGrid={showGrid} onShowGrid={setShowGrid} snow={settings.snow} onSnow={(v) => setSettings({ ...settings, snow: v })} />

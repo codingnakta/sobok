@@ -23,6 +23,7 @@ await build({
     'process.env.NODE_ENV': '"production"',
     'process.env.NEXT_PUBLIC_TEST_PANEL': '"1"',
     'process.env.NEXT_PUBLIC_SPRITE_BASE': '"assets/sprites/"',
+    'process.env.NEXT_PUBLIC_PREVIEW': '"1"',
   },
   banner: { js: 'window.process=window.process||{env:{}};' },
   logLevel: 'warning',

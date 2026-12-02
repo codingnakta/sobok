@@ -25,6 +25,7 @@ npm run dev        # http://localhost:3000
 | `npm run typecheck` | 타입 검사 |
 | `npm run art` | 픽셀 스프라이트와 `manifest.json` 다시 생성 |
 | `npm run art:preview` | 스프라이트 생성 + `docs/style-test` 미리보기 이미지 생성 |
+| `npm run art:icon` | 앱 아이콘 생성 (`public/icons`, `src/app/icon.png`, `src/app/apple-icon.png`) |
 
 ### 환경 변수
 
@@ -122,6 +123,16 @@ tools/
 ```
 
 렌더링(`game/render`), 규칙(`game/rules`), 데이터(`game/world`, `config`), UI(`components`)를 분리했습니다. 렌더러는 저장소 상태를 그리고 탭을 알릴 뿐 규칙을 직접 바꾸지 않습니다.
+
+## 홈 화면에 추가 (PWA)
+
+- `src/app/manifest.ts`가 앱 이름, 색, 아이콘(192, 512, 마스커블 512)을 알려 줍니다. 크롬 설치 가능성 검사에서 오류가 없습니다.
+- 첫 방문 때 기기에 맞는 안내가 한 번 뜹니다(`InstallHint`).
+  - 안드로이드 크롬: "앱 설치" 버튼으로 바로 설치
+  - 아이폰 사파리: 공유 → 홈 화면에 추가 안내
+  - 카카오톡 안 브라우저: 기본 브라우저로 열기 버튼
+  - 인스타그램 등: 다른 브라우저로 열기 안내
+- 아이콘 원본은 64×64 픽셀 그림이고, 정수 배율로만 키워서 선명합니다(`docs/icon.png`).
 
 ## 에셋 교체 방법
 

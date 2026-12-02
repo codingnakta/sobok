@@ -499,3 +499,33 @@ a.button {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---- add to home screen ---- */
+.installHint {
+  position: absolute;
+  z-index: 30;
+  top: calc(env(safe-area-inset-top) + 10px);
+  left: 12px;
+  right: 12px;
+  margin: 0 auto;
+  max-width: 440px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 8px 10px;
+  align-items: center;
+}
+.installIcon {
+  image-rendering: pixelated;
+  border: 2px solid var(--ink);
+}
+.installText {
+  margin: 0;
+  line-height: 1.5;
+}
+.installActions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
