@@ -133,6 +133,7 @@ export function cabin(): ObjectRecipe {
     footprint: [3, 3],
     parts,
     glow: { radius: 5 },
+    meta: { emitters: [{ type: 'smoke', at: [32.5, 15.5, 39.5] }] },
     groundLights: [
       { x: 14, y: Y1 + 6, r: 7 },
       { x: 34, y: Y1 + 6, r: 7 },
@@ -163,6 +164,7 @@ export function lamp(): ObjectRecipe {
     ],
     glow: { radius: 13 },
     groundLights: [{ x: c, y: c, r: 16 }],
+    meta: { flicker: true },
   };
 }
 

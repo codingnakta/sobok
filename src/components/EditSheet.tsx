@@ -1,0 +1,88 @@
+'use client';
+import { ITEMS, item } from '@/game/world/catalog';
+import { refundFor } from '@/game/rules/placement';
+import type { PlacedObject } from '@/game/world/types';
+import PixelIcon from './PixelIcon';
+import s from './ui.module.css';
+
+interface Props {
+  snowflakes: number;
+  selectedItem: string | null;
+  onSelectItem(key: string | null): void;
+  ghost: { at: [number, number]; error: string | null } | null;
+  onConfirm(): void;
+  selectedObject: PlacedObject | null;
+  onRemove(): void;
+  onDeselect(): void;
+  onDone(): void;
+}
+
+export default function EditSheet(p: Props) {
+  const shop = ITEMS.filter((i) => !i.fixed && i.price !== null);
+  return (
+    <div className={`${s.panel} ${s.sheet}`} role="dialog" aria-label="마을 꾸미기">
+      <div className={s.sheetHead}>
+        <span className={s.sheetTitle}>마을 꾸미기</span>
+        <span className={s.price}><PixelIcon name="snowflake" /> {p.snowflakes}</span>
+        <button className={`${s.button} ${s.small}`} onClick={p.onDone}>완료</button>
+      </div>
+
+      {p.selectedObject ? (
+        <SelectedObject obj={p.selectedObject} onRemove={p.onRemove} onDeselect={p.onDeselect} />
+      ) : p.selectedItem && p.ghost ? (
+        <div className={s.row}>
+          {p.ghost.error ? <span className={s.error}>{p.ghost.error}</span> : <span className={s.hint}>여기에 둘까요?</span>}
+          <span className={s.row}>
+            <button className={`${s.button} ${s.small}`} onClick={() => p.onSelectItem(null)}>취소</button>
+            <button className={`${s.button} ${s.small} ${s.primary}`} disabled={!!p.ghost.error} onClick={p.onConfirm}>
+              놓기 <PixelIcon name="snowflake" size={1} /> {item(p.selectedItem).price}
+            </button>
+          </span>
+        </div>
+      ) : (
+        <span className={s.hint}>
+          {p.selectedItem ? '섬에서 놓을 곳을 눌러 주세요.' : '아이템을 고르거나, 섬의 물건을 눌러 치울 수 있어요.'}
+        </span>
+      )}
+
+      <div className={s.items}>
+        {shop.map((it) => (
+          <button
+            key={it.key}
+            className={s.item}
+            aria-pressed={p.selectedItem === it.key}
+            disabled={(it.price ?? 0) > p.snowflakes && p.selectedItem !== it.key}
+            onClick={() => p.onSelectItem(p.selectedItem === it.key ? null : it.key)}
+          >
+            <span className={s.thumb}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/assets/sprites/${it.sprite}.png`} alt="" />
+            </span>
+            <span className={s.itemName}>{it.name}</span>
+            <span className={s.price}><PixelIcon name="snowflake" size={1} /> {it.price}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SelectedObject({ obj, onRemove, onDeselect }: { obj: PlacedObject; onRemove(): void; onDeselect(): void }) {
+  const def = item(obj.item);
+  return (
+    <div className={s.row}>
+      <span className={s.hint}>
+        <b>{def.name}</b>
+        {def.fixed ? ` · ${def.hint ?? '옮길 수 없어요.'}` : ''}
+      </span>
+      <span className={s.row}>
+        <button className={`${s.button} ${s.small}`} onClick={onDeselect}>닫기</button>
+        {!def.fixed && (
+          <button className={`${s.button} ${s.small}`} onClick={onRemove}>
+            치우기 +{refundFor(obj.item)}
+          </button>
+        )}
+      </span>
+    </div>
+  );
+}

@@ -1,0 +1,70 @@
+{
+  "location": { "name": "Seoul", "lat": 37.5665, "lng": 126.978, "utcOffsetHours": 9 },
+  "christmas": "2026-12-25T00:00:00+09:00",
+  "keyframes": {
+    "rising": [
+      { "elev": -18, "preset": "night" },
+      { "elev": -9, "preset": "dawn" },
+      { "elev": -1, "preset": "sunrise" },
+      { "elev": 7, "preset": "morning" },
+      { "elev": 18, "preset": "day" }
+    ],
+    "setting": [
+      { "elev": 18, "preset": "day" },
+      { "elev": 6, "preset": "afternoon" },
+      { "elev": -2, "preset": "sunset" },
+      { "elev": -9, "preset": "dusk" },
+      { "elev": -18, "preset": "night" }
+    ]
+  },
+  "presets": {
+    "night": {
+      "sky": ["#0a0f2c", "#101839", "#16214a", "#1d2a58", "#253466", "#2e3e72"],
+      "mountainFar": ["#232c5a", "#3d4b80"], "mountainNear": ["#1a2149", "#334173"],
+      "mist": "#1e2752", "cloud": ["#38457c", "#28335f"],
+      "tint": "#5761a3", "lights": 1, "stars": 1, "flake": "#dfe8ff"
+    },
+    "dawn": {
+      "sky": ["#141b44", "#1f2a5c", "#33407a", "#4d5791", "#6e6fa6", "#8f86b4"],
+      "mountainFar": ["#2e3766", "#55608f"], "mountainNear": ["#232b57", "#46507f"],
+      "mist": "#2c3562", "cloud": ["#4a5488", "#343e6e"],
+      "tint": "#6b70ad", "lights": 0.85, "stars": 0.5, "flake": "#dfe6ff"
+    },
+    "sunrise": {
+      "sky": ["#4d5c9c", "#6f7fb4", "#9a9cc6", "#c9b2cc", "#ecc4c4", "#f9dccb"],
+      "mountainFar": ["#8e93bf", "#d9d3e6"], "mountainNear": ["#7378a8", "#c4c0da"],
+      "mist": "#e0d0dc", "cloud": ["#fbe6e6", "#d8c2d6"],
+      "tint": "#c9bcd6", "lights": 0.45, "stars": 0.05, "flake": "#fff4f4"
+    },
+    "morning": {
+      "sky": ["#89aedb", "#a2c0e4", "#bdd1ec", "#d6e0f2", "#ecdfe9", "#f7e8ec"],
+      "mountainFar": ["#b6c6e2", "#eef2fa"], "mountainNear": ["#9aaed2", "#e0e8f5"],
+      "mist": "#f0eef6", "cloud": ["#ffffff", "#e6e3f0"],
+      "tint": "#f4f0f8", "lights": 0.05, "stars": 0, "flake": "#ffffff"
+    },
+    "day": {
+      "sky": ["#7ea6d4", "#94b7de", "#aac6e6", "#c0d5ec", "#d6e3f2", "#e8eff8"],
+      "mountainFar": ["#b2c6e0", "#e6eef8"], "mountainNear": ["#93abcf", "#d8e4f2"],
+      "mist": "#e9f0f8", "cloud": ["#ffffff", "#dbe5f2"],
+      "tint": "#ffffff", "lights": 0, "stars": 0, "flake": "#ffffff"
+    },
+    "afternoon": {
+      "sky": ["#86a7d6", "#a3bde0", "#c3d0e6", "#e2dbe0", "#f2d9c4", "#f8e2c0"],
+      "mountainFar": ["#b9bfd8", "#efe9ec"], "mountainNear": ["#9ea7c8", "#e3dde6"],
+      "mist": "#efe4dc", "cloud": ["#fff7ec", "#e9dcd8"],
+      "tint": "#fff2e6", "lights": 0.1, "stars": 0, "flake": "#fffaf0"
+    },
+    "sunset": {
+      "sky": ["#3a3f7a", "#5d4d8c", "#8a5a92", "#c06a84", "#e8896e", "#f6b77a"],
+      "mountainFar": ["#7a5f8e", "#c79aa8"], "mountainNear": ["#5c4a7a", "#a8849e"],
+      "mist": "#c89aa0", "cloud": ["#f2c2b4", "#c896a6"],
+      "tint": "#dbb3cc", "lights": 0.6, "stars": 0.05, "flake": "#ffe8e0"
+    },
+    "dusk": {
+      "sky": ["#141a42", "#232a62", "#3c3a7c", "#5e4a8c", "#82568e", "#9e6290"],
+      "mountainFar": ["#3a3a6c", "#66628f"], "mountainNear": ["#2c2c5a", "#56527e"],
+      "mist": "#36345f", "cloud": ["#5a5285", "#423e6c"],
+      "tint": "#6e6aa8", "lights": 0.9, "stars": 0.4, "flake": "#e4e2ff"
+    }
+  }
+}

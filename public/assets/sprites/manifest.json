@@ -44,7 +44,16 @@
           118,
           61
         ]
-      }
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            17,
+            -15
+          ]
+        }
+      ]
     },
     "pine_small": {
       "footprint": [
@@ -139,7 +148,8 @@
           50,
           27
         ]
-      }
+      },
+      "flicker": true
     },
     "snowman": {
       "footprint": [
@@ -456,6 +466,62 @@
         "size": [
           258,
           156
+        ]
+      }
+    },
+    "island_10x10": {
+      "footprint": [
+        10,
+        10
+      ],
+      "base": {
+        "file": "island_10x10.png",
+        "anchor": [
+          161,
+          1
+        ],
+        "size": [
+          322,
+          188
+        ]
+      },
+      "topMask": {
+        "file": "island_10x10.top.png",
+        "anchor": [
+          161,
+          1
+        ],
+        "size": [
+          322,
+          188
+        ]
+      }
+    },
+    "island_12x12": {
+      "footprint": [
+        12,
+        12
+      ],
+      "base": {
+        "file": "island_12x12.png",
+        "anchor": [
+          193,
+          1
+        ],
+        "size": [
+          386,
+          220
+        ]
+      },
+      "topMask": {
+        "file": "island_12x12.top.png",
+        "anchor": [
+          193,
+          1
+        ],
+        "size": [
+          386,
+          220
         ]
       }
     }

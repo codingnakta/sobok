@@ -74,7 +74,7 @@ function wishTreeSlots(r: ObjectRecipe, out: Rendered): [number, number][] {
 export function buildAll(): Record<string, unknown> {
   mkdirSync(OUT, { recursive: true });
   const objects: Record<string, ObjectEntry> = {};
-  const recipes = [...ALL_OBJECTS(), island(8, 8)];
+  const recipes = [...ALL_OBJECTS(), island(8, 8), island(10, 10), island(12, 12)];
   for (const r of recipes) {
     const t0 = Date.now();
     const out = renderRecipe(r);
@@ -90,6 +90,14 @@ export function buildAll(): Record<string, unknown> {
       const [sx, sy] = toScreen(top[0], top[1], top[2]);
       entry.starAt = [Math.round(sx), Math.round(sy)];
     }
+    const meta = (r.meta ?? {}) as { emitters?: { type: string; at: V3 }[]; flicker?: boolean };
+    if (meta.emitters) {
+      entry.emitters = meta.emitters.map((e) => {
+        const [sx, sy] = toScreen(e.at[0], e.at[1], e.at[2]);
+        return { type: e.type, at: [Math.round(sx), Math.round(sy)] };
+      });
+    }
+    if (meta.flicker) entry.flicker = true;
     if (r.key.startsWith('island')) {
       // mask of the walkable top surface, same frame as the base image
       const mask = new Img(out.bounds.w, out.bounds.h);

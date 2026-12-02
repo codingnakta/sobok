@@ -432,7 +432,7 @@ export function render(parts: Part[], opts: RenderOpts = {}): Rendered {
         if (X < gx0 || X > gx1 || Y < gy0 || Y > gy1) continue;
         for (let s = 0.25; s < reach + 1; s += 0.5) {
           if (insideIndex(casters, X + LIGHT[0] * s, Y + LIGHT[1] * s, LIGHT[2] * s) >= 0) {
-            shadow.set(px, py, [0, 0, 0]);
+            shadow.set(px, py, [255, 255, 255]);
             break;
           }
         }

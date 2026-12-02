@@ -1,0 +1,51 @@
+@font-face {
+  font-family: 'Galmuri11';
+  src: url('/fonts/Galmuri11.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Galmuri11';
+  src: url('/fonts/Galmuri11-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --ink: #2a1e2e;
+  --ink-soft: #4a4862;
+  --paper: #f6f9ff;
+  --paper-2: #d6e2f3;
+  --snow-shadow: #a3b5dc;
+  --red: #dd5149;
+  --red-dark: #b22b35;
+  --gold: #f0c84c;
+  --green: #4c9654;
+  --night: #101839;
+  --font: 'Galmuri11', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 12px;
+  -webkit-font-smoothing: none;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}

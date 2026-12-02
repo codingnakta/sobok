@@ -1,0 +1,13 @@
+{
+  "items": [
+    { "key": "wish_tree", "sprite": "wish_tree", "name": "소원 트리", "price": null, "fixed": true,
+      "hint": "받은 편지 한 통마다 장식이 하나씩 걸려요." },
+    { "key": "cabin", "sprite": "cabin", "name": "통나무 오두막", "price": 40 },
+    { "key": "pine_large", "sprite": "pine_large", "name": "큰 소나무", "price": 5 },
+    { "key": "pine_small", "sprite": "pine_small", "name": "작은 소나무", "price": 3 },
+    { "key": "lamp", "sprite": "lamp", "name": "가로등", "price": 6 },
+    { "key": "snowman", "sprite": "snowman", "name": "눈사람", "price": 8 },
+    { "key": "gift_red", "sprite": "gift_red", "name": "빨간 선물", "price": 2 },
+    { "key": "gift_green", "sprite": "gift_green", "name": "초록 선물", "price": 2 }
+  ]
+}

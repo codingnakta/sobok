@@ -9,7 +9,10 @@ const SPR = 'public/assets/sprites';
 const OUT = 'docs/style-test';
 const W = 270, H = 480; // portrait phone: 1 art px = 4 device px on a 1080x1920 screen
 
-type Manifest = ReturnType<typeof buildAll> & {
+type Manifest = {
+  character: { file: string };
+  ornaments: Record<string, { file: string }>;
+  star: { file: string };
   objects: Record<string, {
     footprint: [number, number];
     base: { file: string; anchor: [number, number] };
@@ -246,7 +249,7 @@ function compose(m: Manifest, env: Env): Img {
   }
   const [cx, cy] = tileToScreen(CHARACTER.at[0], CHARACTER.at[1]);
   for (let dx = -4; dx <= 4; dx++) for (let dy = -1; dy <= 1; dy++) if (Math.abs(dx) / 4.5 + Math.abs(dy) / 1.6 < 1) shadow.set(cx + dx, cy + dy, [0, 0, 0]);
-  const shade = hexToRgb('#8ea2d2');
+  const shade = hexToRgb('#8ea2d2'); // shadow masks are white; only their alpha is used here
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (!shadow.alpha(x, y) || !top.alpha(x - ix, y - iy)) continue;
     const i = (y * W + x) * 4;
