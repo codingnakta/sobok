@@ -2,6 +2,7 @@
 // Replacing a PNG (same name, same anchor) changes the art without code changes.
 import { Rectangle, Texture } from 'pixi.js';
 import type { Tile } from '../world/types';
+import { SPRITE_BASE as BASE } from './paths';
 
 export interface LayerRef {
   file: string;
@@ -44,7 +45,7 @@ export interface Assets {
   character: Texture[][];
 }
 
-const BASE = '/assets/sprites/';
+
 
 async function loadImage(file: string): Promise<LoadedTexture> {
   const res = await fetch(BASE + file);

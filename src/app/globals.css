@@ -1,12 +1,12 @@
 @font-face {
   font-family: 'Galmuri11';
-  src: url('/fonts/Galmuri11.woff2') format('woff2');
+  src: url('../../public/fonts/Galmuri11.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'Galmuri11';
-  src: url('/fonts/Galmuri11-Bold.woff2') format('woff2');
+  src: url('../../public/fonts/Galmuri11-Bold.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }

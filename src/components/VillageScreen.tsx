@@ -14,9 +14,11 @@ import PixelIcon from './PixelIcon';
 import SettingsSheet, { type Settings } from './SettingsSheet';
 import s from './ui.module.css';
 
-// Test panel only exists in development builds.
+// Test panel only exists in development builds and the shareable test preview (NEXT_PUBLIC_TEST_PANEL=1).
 const DevPanel =
-  process.env.NODE_ENV === 'development' ? dynamic(() => import('./DevPanel'), { ssr: false }) : null;
+  process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_TEST_PANEL === '1'
+    ? dynamic(() => import('./DevPanel'), { ssr: false })
+    : null;
 
 type Sheet = 'none' | 'edit' | 'settings';
 

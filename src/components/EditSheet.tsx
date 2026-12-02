@@ -1,6 +1,7 @@
 'use client';
 import { ITEMS, item } from '@/game/world/catalog';
 import { refundFor } from '@/game/rules/placement';
+import { SPRITE_BASE } from '@/game/assets/paths';
 import type { PlacedObject } from '@/game/world/types';
 import PixelIcon from './PixelIcon';
 import s from './ui.module.css';
@@ -56,7 +57,7 @@ export default function EditSheet(p: Props) {
           >
             <span className={s.thumb}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/assets/sprites/${it.sprite}.png`} alt="" />
+              <img src={`${SPRITE_BASE}${it.sprite}.png`} alt="" />
             </span>
             <span className={s.itemName}>{it.name}</span>
             <span className={s.price}><PixelIcon name="snowflake" size={1} /> {it.price}</span>
