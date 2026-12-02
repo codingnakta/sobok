@@ -1,0 +1,10 @@
+{
+  "name": "sobok",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "art": "node tools/art/build.ts",
+    "art:preview": "node tools/art/preview.ts"
+  }
+}

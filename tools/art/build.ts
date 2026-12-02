@@ -1,0 +1,136 @@
+// Generates every sprite into public/assets/sprites and writes manifest.json.
+//   node tools/art/build.ts
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { Img, blit, flipX, rng } from '../pixel/image.ts';
+import { TILE, render, toScreen, type Rendered, type V3 } from '../pixel/iso.ts';
+import { paletteSize } from '../pixel/palette.ts';
+import { ALL_OBJECTS, island, type ObjectRecipe } from './objects.ts';
+import { CHARACTER_FRAME_NAMES, ORNAMENT_COLORS, characterFrames, ornament, star } from './pixelmaps.ts';
+
+const OUT = 'public/assets/sprites';
+
+interface LayerEntry { file: string; anchor: [number, number]; size: [number, number] }
+interface ObjectEntry {
+  footprint: [number, number];
+  base: LayerEntry;
+  light?: LayerEntry;
+  shadow?: LayerEntry;
+  [k: string]: unknown;
+}
+
+function save(img: Img, name: string, anchor: [number, number]): LayerEntry {
+  img.save(`${OUT}/${name}`);
+  return { file: name, anchor, size: [img.w, img.h] };
+}
+
+export function renderRecipe(r: ObjectRecipe): Rendered {
+  return render(r.parts, {
+    glow: r.glow,
+    groundLights: r.groundLights,
+    groundShadow: !r.key.startsWith('island'),
+    innerLines: true,
+  });
+}
+
+/** Ornament slots on the wish tree, ordered so that any prefix is evenly spread. */
+function wishTreeSlots(r: ObjectRecipe, out: Rendered): [number, number][] {
+  const meta = r.meta as { center: [number, number]; tiers: { zb: number; r: number; h: number }[] };
+  const { x0, y0, w } = out.bounds;
+  const cands: [number, number][] = [];
+  for (const t of meta.tiers) {
+    for (const frac of [0.12, 0.3, 0.48]) {
+      for (let deg = -50; deg <= 140; deg += 12) {
+        const a = (deg * Math.PI) / 180;
+        const rr = t.r * (1 - frac) * 0.96;
+        const p: V3 = [meta.center[0] + Math.cos(a) * rr, meta.center[1] + Math.sin(a) * rr, t.zb + frac * t.h];
+        const [sx, sy] = toScreen(p[0], p[1], p[2]);
+        const px = Math.floor(sx - x0), py = Math.floor(sy - y0);
+        const d = out.depth[py * w + px];
+        if (!(Math.abs(d - p[2]) < 1.2)) continue;
+        if (cands.some(([cx, cy]) => Math.abs(cx - px) < 4 && Math.abs(cy - py) < 4)) continue;
+        cands.push([px, py]);
+      }
+    }
+  }
+  // farthest-point ordering, starting near the bottom centre
+  const rand = rng(42);
+  const ordered: [number, number][] = [];
+  let start = 0;
+  cands.forEach((c, i) => { if (c[1] - Math.abs(c[0] - w / 2) > cands[start][1] - Math.abs(cands[start][0] - w / 2)) start = i; });
+  ordered.push(cands.splice(start, 1)[0]);
+  while (cands.length) {
+    let bi = 0, bd = -1;
+    cands.forEach((c, i) => {
+      const md = Math.min(...ordered.map((o) => Math.hypot(o[0] - c[0], o[1] - c[1])));
+      const score = md + rand() * 0.5;
+      if (score > bd) { bd = score; bi = i; }
+    });
+    ordered.push(cands.splice(bi, 1)[0]);
+  }
+  const [ax, ay] = out.base.anchor;
+  return ordered.map(([px, py]) => [px - ax, py - ay]);
+}
+
+export function buildAll(): Record<string, unknown> {
+  mkdirSync(OUT, { recursive: true });
+  const objects: Record<string, ObjectEntry> = {};
+  const recipes = [...ALL_OBJECTS(), island(8, 8)];
+  for (const r of recipes) {
+    const t0 = Date.now();
+    const out = renderRecipe(r);
+    const entry: ObjectEntry = {
+      footprint: r.footprint,
+      base: save(out.base.img, `${r.key}.png`, out.base.anchor),
+    };
+    if (out.light) entry.light = save(out.light.img, `${r.key}.light.png`, out.light.anchor);
+    if (out.shadow) entry.shadow = save(out.shadow.img, `${r.key}.shadow.png`, out.shadow.anchor);
+    if (r.key === 'wish_tree') {
+      entry.ornamentSlots = wishTreeSlots(r, out);
+      const top = (r.meta as { top: V3 }).top;
+      const [sx, sy] = toScreen(top[0], top[1], top[2]);
+      entry.starAt = [Math.round(sx), Math.round(sy)];
+    }
+    if (r.key.startsWith('island')) {
+      // mask of the walkable top surface, same frame as the base image
+      const mask = new Img(out.bounds.w, out.bounds.h);
+      out.topMask!.forEach((v, k) => { if (v) mask.set(k % out.bounds.w, Math.floor(k / out.bounds.w), [255, 255, 255]); });
+      entry.topMask = save(mask, `${r.key}.top.png`, out.base.anchor);
+    }
+    objects[r.key] = entry;
+    console.log(`${r.key.padEnd(14)} ${out.bounds.w}x${out.bounds.h}  ${Date.now() - t0}ms`);
+  }
+
+  // character sheet: rows = down-left, down-right, up-left, up-right
+  const front = characterFrames('front');
+  const back = characterFrames('back');
+  const rows = [front, front.map(flipX), back.map(flipX), back];
+  const sheet = new Img(16 * front.length, 24 * rows.length);
+  rows.forEach((row, ry) => row.forEach((f, fx) => blit(sheet, f, fx * 16, ry * 24)));
+  sheet.save(`${OUT}/character.png`);
+
+  const orn: Record<string, LayerEntry> = {};
+  for (const c of Object.keys(ORNAMENT_COLORS) as (keyof typeof ORNAMENT_COLORS)[]) {
+    orn[c] = save(ornament(c), `ornament_${c}.png`, [1, 1]);
+  }
+
+  const manifest = {
+    version: 1,
+    tile: { w: TILE * 2, h: TILE, worldUnits: TILE },
+    paletteColors: paletteSize(),
+    objects,
+    character: {
+      file: 'character.png',
+      frame: [16, 24],
+      anchor: [8, 23],
+      frames: CHARACTER_FRAME_NAMES,
+      rows: ['down_left', 'down_right', 'up_left', 'up_right'],
+    },
+    ornaments: orn,
+    star: save(star(), 'star.png', [3, 3]),
+  };
+  writeFileSync(`${OUT}/manifest.json`, JSON.stringify(manifest, null, 2) + '\n');
+  console.log(`palette colours: ${manifest.paletteColors}`);
+  return manifest;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) buildAll();
