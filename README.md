@@ -3,7 +3,7 @@
 눈이 쌓이듯, 마음도 소복소복. 편지로 꾸미는 크리스마스 픽셀 마을입니다.
 
 - 수정된 기획: [`docs/PLAN.md`](docs/PLAN.md)
-- 현재 단계: **1단계 마을 렌더링 프로토타입** (서버 없이 테스트 데이터로 동작)
+- 현재 단계: **2단계 진행 중** (Supabase 연결, 카카오 로그인, 편지 쓰기)
 
 | 낮 | 노을 | 밤 |
 |---|---|---|
@@ -28,7 +28,48 @@ npm run dev        # http://localhost:3000
 
 ### 환경 변수
 
-1단계에는 필요한 환경 변수가 없습니다. 2단계(Supabase 연결)부터 `.env.local`이 필요하며, 그때 `.env.example`을 추가합니다.
+`.env.example`을 `.env.local`로 복사하고 값을 채웁니다. 두 값 모두 브라우저에 공개되는 값이며, **비밀 키(secret key)는 필요 없습니다**. 모든 규칙은 데이터베이스 함수가 지킵니다.
+
+| 이름 | 값 |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase 프로젝트 주소 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` 키 |
+
+값이 없으면 앱은 오프라인 체험 모드(`/demo`와 같은 로컬 마을)로 동작합니다.
+
+## 서버 (Supabase)
+
+### 보안 구조
+
+- 모든 테이블은 API에 노출되지 않는 `private` 스키마에 있고, RLS가 켜져 있습니다(정책 없음 = 직접 접근 불가).
+- 바깥에서는 `public` 스키마의 함수 9개만 부를 수 있습니다(`supabase/migrations/…_schema.sql`).
+  - 로그인 없이: `get_village`, `send_letter`, `server_time`
+  - 로그인 후: `my_village`, `create_village`, `place_object`, `remove_object`, `mailbox`, `update_village`
+- 편지 내용과 보낸 사람은 **서버 시각 기준 12/25 00:00 KST 전에는 어떤 함수도 돌려주지 않습니다**(주인 포함).
+- 편지 저장, 개수 증가, 눈송이 보상은 한 트랜잭션입니다. 금칙어 검사, 도배 제한(IP는 솔트 해시로만 저장), 꾸미기 가격과 길 막힘 검사도 데이터베이스에서 합니다.
+
+### 처음 설정하기
+
+1. Supabase SQL Editor에 `supabase/setup.sql` 전체를 붙여넣고 실행합니다.
+2. 아이템, 가격, 금칙어 등 `src/config`를 바꾼 뒤에는 `npm run db:config`로 `…_config.sql`과 `setup.sql`을 다시 만들고, 바뀐 config SQL을 실행합니다.
+3. 카카오 로그인 설정은 아래 "카카오 로그인" 항목을 따릅니다.
+
+### 테스트
+
+```bash
+npm test                                                     # 필터 등 단위 테스트
+TEST_DATABASE_URL=postgres://user:pass@localhost:5432/postgres npm test   # + 데이터베이스 규칙 테스트
+```
+
+데이터베이스 테스트는 로컬 PostgreSQL에 Supabase 흉내(`tests/db/supabase-stub.sql`)를 얹어 실행합니다. 비공개 시각, 도배 제한, 보상, 결제, 길 막힘, 잔액과 기록 일치를 검사합니다.
+
+### 카카오 로그인
+
+1. [Kakao Developers](https://developers.kakao.com)에서 앱을 만들고 **REST API 키**를 확인합니다.
+2. REST API 키 설정에서 **카카오 로그인 리다이렉트 URI**에 `https://<프로젝트>.supabase.co/auth/v1/callback`을 추가하고, **Client Secret**을 만들어 활성화합니다.
+3. 카카오 로그인을 **ON**으로 하고 동의항목에서 **닉네임, 프로필 사진**을 설정합니다(이메일은 비즈 앱만 가능해서 받지 않습니다).
+4. Supabase 대시보드 → Authentication → Providers → **Kakao**를 켜고, REST API 키와 Client Secret을 입력한 뒤 **Allow users without an email**을 켭니다.
+5. Authentication → URL Configuration의 Redirect URLs에 `http://localhost:3000/**`와 배포 주소(`https://…/**`)를 추가합니다.
 
 ## 1단계에서 되는 것
 
@@ -51,7 +92,9 @@ npm run dev        # http://localhost:3000
 
 ```
 src/
-  app/                    Next.js 페이지와 전역 스타일
+  app/                    Next.js 페이지: / (첫 화면), /create, /v/[slug], /demo, /auth/callback
+  proxy.ts                로그인 세션 쿠키 갱신 (Next.js 16의 미들웨어)
+  lib/                    Supabase 클라이언트, 데이터베이스 함수 호출(api.ts), 한국어 조사
   components/             화면 UI (React): 상단 정보, 꾸미기, 설정, 테스트 패널
   config/                 설정 데이터 (코드 수정 없이 바꾸는 값)
     items.json              상점 아이템: 이름, 가격, 스프라이트
@@ -67,7 +110,13 @@ src/
 public/
   assets/sprites/         생성된 스프라이트 PNG + manifest.json
   fonts/                  Galmuri11 픽셀 폰트 (SIL OFL 1.1, 라이선스 파일 포함)
+supabase/
+  migrations/             스키마·함수(…_schema.sql), 설정 데이터(…_config.sql, 생성됨)
+  setup.sql               새 프로젝트에 한 번에 붙여넣는 파일 (생성됨)
+tests/                    필터 단위 테스트, 데이터베이스 규칙 테스트
 tools/
+  db/generate.ts          src/config → SQL 설정 데이터 생성
+  web-preview/            서버 없이 여는 테스트 페이지 빌드
   pixel/                  픽셀 렌더러 (도형 → 스프라이트), PNG 저장
   art/                    물건 레시피, 손으로 찍은 스프라이트, 빌드·미리보기 스크립트
 ```

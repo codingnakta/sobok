@@ -32,6 +32,7 @@
   border: 2px solid var(--ink);
   box-shadow: 0 3px 0 var(--ink);
   cursor: pointer;
+  color: var(--ink);
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -285,4 +286,216 @@
   place-items: center;
   color: var(--paper);
   background: var(--night);
+}
+
+/* ---- header extras ---- */
+.hudRight {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.iconButton {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+
+/* ---- bars ---- */
+.bar2 {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 8px;
+}
+a.button {
+  text-decoration: none;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---- forms ---- */
+.tall {
+  max-height: min(78dvh, 640px);
+}
+.scrollArea {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 2px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.label {
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.input,
+.textarea {
+  font-family: var(--font);
+  font-size: 16px; /* keeps iOS from zooming the page on focus */
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  padding: 8px 10px;
+  width: 100%;
+}
+.textarea {
+  resize: none;
+  line-height: 1.5;
+}
+.input:focus-visible,
+.textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chipButton {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  cursor: pointer;
+}
+.chipButton[aria-pressed='true'] {
+  background: var(--gold);
+  font-weight: 700;
+}
+.decorations {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.decoration {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  cursor: pointer;
+}
+.decoration[aria-pressed='true'] {
+  background: var(--gold);
+  box-shadow: inset 0 0 0 2px var(--paper);
+}
+
+/* ---- completion / mailbox ---- */
+.doneBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 8px 4px;
+}
+.doneTitle {
+  margin: 0;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.doneBox p {
+  margin: 0;
+}
+.reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--green);
+}
+.letter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  padding: 10px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  cursor: pointer;
+}
+.letterHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.letterBody {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* ---- landing / create ---- */
+.landing {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 12px calc(env(safe-area-inset-bottom) + 12px);
+  display: flex;
+  justify-content: center;
+  max-height: 100dvh;
+}
+.landingCard {
+  width: 100%;
+  max-width: 440px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+.logo {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+.slogan {
+  margin: 0;
+  color: var(--ink-soft);
+}
+.lead {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+.steps {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.kakao {
+  background: #fee500;
+  color: #191600;
+}
+
+.countdownInline {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }

@@ -1,0 +1,24 @@
+{
+  "limits": {
+    "nickname": 12,
+    "villageName": 20,
+    "content": 300,
+    "minRewardLength": 10
+  },
+  "decorations": [
+    { "key": "gift_red", "name": "빨간 선물 상자", "ornament": "red" },
+    { "key": "gift_green", "name": "초록 선물 상자", "ornament": "green" },
+    { "key": "star", "name": "별", "ornament": "gold" },
+    { "key": "bell", "name": "종", "ornament": "gold" },
+    { "key": "cookie", "name": "쿠키", "ornament": "brown" },
+    { "key": "sock", "name": "양말", "ornament": "red" },
+    { "key": "snowflake", "name": "눈송이", "ornament": "silver" },
+    { "key": "ribbon", "name": "리본", "ornament": "blue" }
+  ],
+  "kinds": ["크리스마스 인사", "감사 인사", "새해 소원", "응원 메시지", "자유 메시지"],
+  "rateLimits": {
+    "perIpPerMinute": 5,
+    "perIpPerHour": 40,
+    "perSenderPerVillagePer10Min": 3
+  }
+}

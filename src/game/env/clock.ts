@@ -5,10 +5,17 @@ const OFFSET_MS = env.location.utcOffsetHours * 3600_000;
 const DAY_MS = 86400_000;
 
 let override: number | null = null;
+/** Server clock minus device clock, so countdowns do not trust a wrong phone clock. */
+let serverOffset = 0;
 const listeners = new Set<() => void>();
 
 export function now(): Date {
-  return new Date(override ?? Date.now());
+  return new Date(override ?? Date.now() + serverOffset);
+}
+
+export function setServerOffset(ms: number): void {
+  serverOffset = Number.isFinite(ms) ? ms : 0;
+  listeners.forEach((l) => l());
 }
 
 export function isOverridden(): boolean {

@@ -20,6 +20,46 @@ const ICONS = {
     rows: ['...aa...', '.a.aa.a.', '..abba..', 'aab..baa', 'aab..baa', '..abba..', '.a.aa.a.', '...aa...'],
     colors: { a: '#2a1e2e', b: '#6d6d89' },
   },
+  gift_red: {
+    rows: ['..a...a..', '...a.a...', 'bbbbabbbb', 'bccbabccb', 'bbbbabbbb', '.dddadde.', '.dddadde.', '.dddadde.', '.eeeaeee.'],
+    colors: { a: '#f0c84c', b: '#b22b35', c: '#dd5149', d: '#dd5149', e: '#76192c' },
+  },
+  gift_green: {
+    rows: ['..a...a..', '...a.a...', 'bbbbabbbb', 'bccbabccb', 'bbbbabbbb', '.dddadde.', '.dddadde.', '.dddadde.', '.eeeaeee.'],
+    colors: { a: '#dd5149', b: '#2c7048', c: '#4c9654', d: '#4c9654', e: '#1c4a3a' },
+  },
+  star: {
+    rows: ['....a....', '...aba...', '...aba...', 'aaabbbaaa', '.abbbbba.', '..abbba..', '.abbabba.', '.aba.aba.', '.aa...aa.'],
+    colors: { a: '#8a5a1c', b: '#f0c84c' },
+  },
+  bell: {
+    rows: ['....a....', '...aba...', '..abbca..', '..abbca..', '.abbbbca.', '.abbbbca.', 'aaaaaaaaa', '....d....'],
+    colors: { a: '#8a5a1c', b: '#f0c84c', c: '#c8902a', d: '#76192c' },
+  },
+  cookie: {
+    rows: ['...aaa...', '..abbba..', '..ab.ba..', '...aba...', '.aabbbaa.', 'abbbcbbba', '.aabbbaa.', '..abbba..', '.abb.bba.', '.aa...aa.'],
+    colors: { a: '#683326', b: '#c2743f', c: '#f6f9ff' },
+  },
+  sock: {
+    rows: ['.aaaaa...', '.bbbbb...', '.ccccc...', '.ddddd...', '.ccccc...', '.ddddda..', '.cccccca.', '.ddddddda', '..aaaaaaa'],
+    colors: { a: '#76192c', b: '#f6f9ff', c: '#dd5149', d: '#f6f9ff' },
+  },
+  ribbon: {
+    rows: ['.aa...aa.', 'abba.abba', 'abbbabbba', '.abbcbba.', '..abcba..', '.abba.aba', '.aba..aba', '.aa....aa'],
+    colors: { a: '#334f86', b: '#5a8fd8', c: '#f0c84c' },
+  },
+  mailbox: {
+    rows: ['.aaaaaaa.', 'abbbbbbba', 'abccccbba', 'abccccbba', 'abbbbbbba', 'aaaaaaaaa', '....d....', '....d....'],
+    colors: { a: '#2a1e2e', b: '#dd5149', c: '#f6f9ff', d: '#683326' },
+  },
+  share: {
+    rows: ['......aa.', '.....abba', '..aaaabba', '.abbbbaa.', 'ab..a....', 'ab.......', 'ab.......', '.a.......'],
+    colors: { a: '#2a1e2e', b: '#4b78b8' },
+  },
+  house: {
+    rows: ['....a....', '...aba...', '..abbba..', '.abbbbba.', 'accccccca', '.cddcedc.', '.cddcedc.', '.ccccccc.'],
+    colors: { a: '#76192c', b: '#dd5149', c: '#683326', d: '#ffd36b', e: '#2a1e2e' },
+  },
 } as const;
 
 export type IconName = keyof typeof ICONS;

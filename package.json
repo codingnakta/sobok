@@ -10,9 +10,13 @@
     "typecheck": "tsc --noEmit",
     "art": "node tools/art/build.ts",
     "art:preview": "node tools/art/preview.ts",
-    "preview:web": "node tools/web-preview/build.ts"
+    "preview:web": "node tools/web-preview/build.ts",
+    "test": "node --test 'tests/**/*.test.ts'",
+    "db:config": "node tools/db/generate.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.0",
     "galmuri": "2.40.3",
     "next": "16.4.6",
     "pixi.js": "8.23.0",

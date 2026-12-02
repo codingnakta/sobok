@@ -595,6 +595,28 @@
         3,
         3
       ]
+    },
+    "green": {
+      "file": "ornament_green.png",
+      "anchor": [
+        1,
+        1
+      ],
+      "size": [
+        3,
+        3
+      ]
+    },
+    "brown": {
+      "file": "ornament_brown.png",
+      "anchor": [
+        1,
+        1
+      ],
+      "size": [
+        3,
+        3
+      ]
     }
   },
   "star": {

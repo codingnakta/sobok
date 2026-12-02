@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { atLocalMinutes, isOverridden, localMinutes, now, onClockChange, setOverride } from '@/game/env/clock';
 import type { Environment } from '@/game/env/environment';
-import type { VillageStore } from '@/game/world/store';
+import type { LocalVillageStore } from '@/game/world/store';
 
 const PRESETS: [string, number][] = [
   ['새벽', 6 * 60 + 50],
@@ -25,7 +25,8 @@ const btn: React.CSSProperties = { background: '#f6f9ff', color: '#2a1e2e', bord
 const row: React.CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center' };
 
 export interface DevPanelProps {
-  store: VillageStore;
+  /** Only the local demo village can be changed from here. */
+  store: LocalVillageStore | null;
   env: Environment | null;
   showGrid: boolean;
   onShowGrid(v: boolean): void;
@@ -66,6 +67,7 @@ export default function DevPanel({ store, env, showGrid, onShowGrid, snow, onSno
         <button style={btn} onClick={() => setOverride(new Date('2026-12-25T20:00:00+09:00').getTime())}>크리스마스 밤</button>
       </div>
 
+      {store && <>
       <div>받은 편지(소원 장식): {store.get().messageCount}</div>
       <div style={row}>
         <button style={btn} onClick={() => store.addMessages(1)}>편지 +1</button>
@@ -79,6 +81,7 @@ export default function DevPanel({ store, env, showGrid, onShowGrid, snow, onSno
         <button style={btn} onClick={() => store.addSnowflakes(100)}>+100</button>
         <button style={{ ...btn, background: '#dd5149', color: '#fff' }} onClick={() => store.reset()}>마을 초기화</button>
       </div>
+      </>}
       <div style={row}>
         <button style={btn} onClick={() => onSnow(!snow)}>눈 {snow ? '끄기' : '켜기'}</button>
         <button style={btn} onClick={() => onShowGrid(!showGrid)}>격자 {showGrid ? '숨기기' : '보기'}</button>

@@ -1,5 +1,5 @@
 // Draws a village with PixiJS and handles camera + touch input.
-// It reads state from VillageStore and reports taps; it never changes rules itself.
+// It reads state from VillageSource and reports taps; it never changes rules itself.
 import { Application, Container, Sprite, Texture, TextureStyle, type FederatedPointerEvent } from 'pixi.js';
 import { loadAssets, footprintsFrom, type Assets, type ObjectSprite } from '../assets/manifest';
 import { now } from '../env/clock';
@@ -8,8 +8,9 @@ import { tileToWorld, worldToTile } from '../iso';
 import { gridOf } from '../rules/placement';
 import { item, setFootprints } from '../world/catalog';
 import type { Grid } from '../world/grid';
-import type { VillageStore } from '../world/store';
+import type { VillageSource } from '../world/types';
 import type { PlacedObject, Tile, VillageState } from '../world/types';
+import letters from '@/config/letters.json';
 import { Background } from './background';
 import { Character } from './character';
 import { footprintTexture, gridTexture, solidTexture } from './pixels';
@@ -48,11 +49,12 @@ interface Smoke { s: Sprite; age: number; life: number; x: number; y: number }
 
 const SHADOW_TINT = 0x8ea2d2;
 const ORNAMENT_COLORS = ['red', 'gold', 'blue', 'silver'];
+const ORNAMENT_BY_DECORATION = new Map(letters.decorations.map((d) => [d.key, d.ornament]));
 
 export class VillageRenderer {
   private app = new Application();
   private assets!: Assets;
-  private store: VillageStore;
+  private store: VillageSource;
   private events: RendererEvents;
   private parent: HTMLElement;
   private destroyed = false;
@@ -111,13 +113,13 @@ export class VillageRenderer {
   private panning = false;
   private pinch: { dist: number; zoom: number } | null = null;
 
-  private constructor(parent: HTMLElement, store: VillageStore, events: RendererEvents) {
+  private constructor(parent: HTMLElement, store: VillageSource, events: RendererEvents) {
     this.parent = parent;
     this.store = store;
     this.events = events;
   }
 
-  static async create(parent: HTMLElement, store: VillageStore, events: RendererEvents): Promise<VillageRenderer> {
+  static async create(parent: HTMLElement, store: VillageSource, events: RendererEvents): Promise<VillageRenderer> {
     const r = new VillageRenderer(parent, store, events);
     await r.init();
     return r;
@@ -302,7 +304,7 @@ export class VillageRenderer {
       if (!this.displays.has(o.id)) this.displays.set(o.id, this.createDisplay(o, initial));
     }
     this.sortObjects();
-    this.syncOrnaments(state.messageCount, initial);
+    this.syncOrnaments(state.messageCount, state.ornaments ?? [], initial);
     // one cached texture so overlapping shadows do not get darker
     if (this.shadows.isCachedAsTexture) this.shadows.updateCacheTexture();
     else this.shadows.cacheAsTexture(true);
@@ -358,7 +360,7 @@ export class VillageRenderer {
     return d;
   }
 
-  private syncOrnaments(count: number, initial: boolean): void {
+  private syncOrnaments(count: number, decorations: string[], initial: boolean): void {
     const m = this.assets.manifest;
     for (const d of this.displays.values()) {
       if (!d.ornaments || !d.sprite.ornamentSlots) continue;
@@ -371,7 +373,8 @@ export class VillageRenderer {
       while (d.ornaments.length < want) {
         const k = d.ornaments.length;
         const [sx, sy] = d.sprite.ornamentSlots[k];
-        const ref = m.ornaments[ORNAMENT_COLORS[k % ORNAMENT_COLORS.length]];
+        const color = ORNAMENT_BY_DECORATION.get(decorations[k]) ?? ORNAMENT_COLORS[k % ORNAMENT_COLORS.length];
+        const ref = m.ornaments[color] ?? m.ornaments[ORNAMENT_COLORS[k % ORNAMENT_COLORS.length]];
         const tex = this.assets.get(ref.file).texture;
         const s = new Sprite(tex);
         s.position.set(sx - ref.anchor[0], sy - ref.anchor[1]);

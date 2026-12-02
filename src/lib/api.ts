@@ -1,0 +1,127 @@
+// Typed calls to the database functions (supabase/migrations). Every rule runs there;
+// these wrappers only shape inputs and translate error codes into friendly Korean.
+import type { Tile, VillageState } from '@/game/world/types';
+import { supabaseBrowser } from './supabase/client';
+
+export interface VillageView {
+  slug: string;
+  name: string;
+  ownerNickname: string;
+  size: Tile;
+  spawn: Tile;
+  messageCount: number;
+  acceptsMessages: boolean;
+  unlockAt: string;
+  isOwner: boolean;
+  objects: { id: string; item: string; at: Tile }[];
+  ornaments: string[];
+  snowflakes?: number;
+  nickname?: string;
+}
+
+export interface MailboxMessage {
+  id: string;
+  senderName: string | null;
+  content: string;
+  decoration: string;
+  kind: string | null;
+  source: 'link' | 'random';
+  isRead: boolean;
+  createdAt: string;
+}
+
+export type Mailbox =
+  | { locked: true; unlockAt: string; serverTime: string; count: number }
+  | { locked: false; unlockAt: string; serverTime: string; count: number; messages: MailboxMessage[] };
+
+const ERROR_TEXT: Record<string, string> = {
+  not_signed_in: '먼저 로그인해 주세요.',
+  already_exists: '이미 마을이 있어요.',
+  invalid_input: '입력한 내용을 다시 확인해 주세요.',
+  bad_words: '이름에 쓸 수 없는 말이 있어요.',
+  not_found: '마을을 찾을 수 없어요.',
+  closed: '이 마을은 지금 편지를 받지 않아요.',
+  too_many: '편지를 너무 빨리 보내고 있어요. 잠시 후에 다시 보내 주세요.',
+  rejected: '상처가 될 수 있는 말이 있어요. 따뜻한 말로 다시 써 주세요.',
+  no_village: '먼저 마을을 만들어 주세요.',
+  not_for_sale: '이 아이템은 살 수 없어요.',
+  not_enough: '눈송이가 모자라요. 편지를 보내면 눈송이를 받을 수 있어요.',
+  occupied: '이미 다른 물건이 있어요.',
+  blocks_path: '여기에 두면 길이 막혀요.',
+  out_of_bounds: '섬 밖에는 둘 수 없어요.',
+  fixed: '옮길 수 없는 물건이에요.',
+};
+
+export function errorText(code: string | undefined): string {
+  return (code && ERROR_TEXT[code]) || '잠시 문제가 생겼어요. 다시 시도해 주세요.';
+}
+
+async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  const { data, error } = await supabaseBrowser().rpc(fn, args);
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+
+export const api = {
+  serverTime: () => rpc<string>('server_time'),
+  getVillage: (slug: string) => rpc<VillageView | null>('get_village', { p_slug: slug }),
+  myVillage: () => rpc<VillageView | null>('my_village'),
+  createVillage: (name: string, nickname: string) =>
+    rpc<{ ok: boolean; error?: string; village?: VillageView }>('create_village', { p_name: name, p_nickname: nickname }),
+  placeObject: (item: string, at: Tile) =>
+    rpc<{ ok: boolean; error?: string; id?: string; snowflakes?: number }>('place_object', { p_item: item, p_i: at[0], p_j: at[1] }),
+  removeObject: (id: string) =>
+    rpc<{ ok: boolean; error?: string; refund?: number; snowflakes?: number }>('remove_object', { p_id: id }),
+  sendLetter: (l: { slug: string; senderName: string; content: string; anonymous: boolean; decoration: string; kind?: string | null }) =>
+    rpc<{ ok: boolean; error?: string; masked?: boolean; reward?: number; snowflakes?: number | null; messageCount?: number }>('send_letter', {
+      p_slug: l.slug,
+      p_sender_name: l.senderName,
+      p_content: l.content,
+      p_anonymous: l.anonymous,
+      p_decoration: l.decoration,
+      p_kind: l.kind ?? null,
+    }),
+  mailbox: () => rpc<Mailbox | null>('mailbox'),
+};
+
+export function toVillageState(v: VillageView): VillageState {
+  return {
+    name: v.name,
+    size: v.size,
+    spawn: v.spawn,
+    objects: v.objects,
+    messageCount: v.messageCount,
+    ornaments: v.ornaments,
+    snowflakes: v.snowflakes ?? 0,
+    slug: v.slug,
+    ownerNickname: v.ownerNickname,
+    isOwner: v.isOwner,
+    acceptsMessages: v.acceptsMessages,
+    unlockAt: v.unlockAt,
+  };
+}
+
+// ------------------------------------------------------------------ auth
+
+export async function signInWithKakao(next: string): Promise<void> {
+  const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/';
+  const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`;
+  const { error } = await supabaseBrowser().auth.signInWithOAuth({ provider: 'kakao', options: { redirectTo } });
+  if (error) throw new Error(error.message);
+}
+
+export async function currentUser() {
+  const { data } = await supabaseBrowser().auth.getUser();
+  return data.user;
+}
+
+export async function signOut(): Promise<void> {
+  await supabaseBrowser().auth.signOut();
+}
+
+/** Nickname Kakao gave us, to prefill forms. */
+export function kakaoNickname(user: { user_metadata?: Record<string, unknown> } | null): string {
+  const m = user?.user_metadata ?? {};
+  const n = (m.nickname ?? m.name ?? m.full_name ?? m.preferred_username ?? '') as string;
+  return String(n).slice(0, 12);
+}

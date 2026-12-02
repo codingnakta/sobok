@@ -1,0 +1,172 @@
+'use client';
+import { useMemo, useState } from 'react';
+import filterConfig from '@/config/filter.json';
+import letters from '@/config/letters.json';
+import { FILTER_MESSAGES, createFilter } from '@/game/rules/filter';
+import PixelIcon, { type IconName } from './PixelIcon';
+import s from './ui.module.css';
+
+export interface LetterInput {
+  senderName: string;
+  content: string;
+  anonymous: boolean;
+  decoration: string;
+  kind: string | null;
+}
+
+export type LetterResult =
+  | { ok: true; reward: number; masked: boolean }
+  | { ok: false; message: string };
+
+interface Props {
+  villageName: string;
+  defaultName: string;
+  /** Signed in with a village of their own: letters earn snowflakes. */
+  earnsReward: boolean;
+  onSend(l: LetterInput): Promise<LetterResult>;
+  onClose(): void;
+  onShare(): void;
+  myVillageHref: string;
+  myVillageLabel: string;
+}
+
+const check = createFilter(filterConfig);
+const LIMITS = letters.limits;
+
+export default function LetterSheet(p: Props) {
+  const [name, setName] = useState(p.defaultName);
+  const [anonymous, setAnonymous] = useState(false);
+  const [kind, setKind] = useState<string | null>(null);
+  const [content, setContent] = useState('');
+  const [decoration, setDecoration] = useState(letters.decorations[0].key);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<{ reward: number; masked: boolean } | null>(null);
+
+  const warning = useMemo(() => {
+    const v = check(`${name}\n${content}`).verdict;
+    return v === 'ok' ? null : FILTER_MESSAGES[v];
+  }, [name, content]);
+  const blocked = check(`${name}\n${content}`).verdict === 'reject';
+  const canSend = name.trim().length > 0 && content.trim().length > 0 && !blocked && !sending;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canSend) return;
+    setSending(true);
+    setError(null);
+    const r = await p.onSend({ senderName: name.trim(), content: content.trim(), anonymous, decoration, kind });
+    setSending(false);
+    if (r.ok) setDone({ reward: r.reward, masked: r.masked });
+    else setError(r.message);
+  };
+
+  if (done) {
+    return (
+      <div className={`${s.panel} ${s.sheet}`} role="dialog" aria-label="편지 보내기 완료">
+        <div className={s.doneBox}>
+          <PixelIcon name={decoration as IconName} size={4} />
+          <p className={s.doneTitle}>당신의 따뜻한 마음이 작은 마을에 도착했어요.</p>
+          <p className={s.hint}>
+            {p.villageName}의 소원 트리에 장식이 하나 걸렸어요. 편지는 크리스마스에 열려요.
+            {done.masked ? ' 거친 말은 ♡♡로 바꿔서 보냈어요.' : ''}
+          </p>
+          {done.reward > 0 ? (
+            <p className={s.reward}><PixelIcon name="snowflake" /> 눈송이 {done.reward}개를 받았어요!</p>
+          ) : !p.earnsReward ? (
+            <p className={s.hint}>내 마을을 만들면, 편지를 보낼 때마다 꾸미기에 쓰는 눈송이를 받아요.</p>
+          ) : null}
+        </div>
+        <div className={s.stack}>
+          <a className={`${s.button} ${s.primary}`} href={p.myVillageHref}>
+            <PixelIcon name="house" /> {p.myVillageLabel}
+          </a>
+          <div className={s.bar2}>
+            <button className={s.button} onClick={p.onShare}><PixelIcon name="share" /> 마을 공유</button>
+            <button className={s.button} onClick={p.onClose}>닫기</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form className={`${s.panel} ${s.sheet} ${s.tall}`} onSubmit={submit} aria-label="마음 남기기">
+      <div className={s.sheetHead}>
+        <span className={s.sheetTitle}>{p.villageName}에 마음 남기기</span>
+        <button type="button" className={`${s.button} ${s.small}`} onClick={p.onClose}>닫기</button>
+      </div>
+
+      <div className={s.scrollArea}>
+        <label className={s.field} htmlFor="letter-name">
+          <span className={s.label}>보내는 사람</span>
+          <input
+            id="letter-name"
+            className={s.input}
+            value={name}
+            maxLength={LIMITS.nickname}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="닉네임"
+            autoComplete="nickname"
+          />
+        </label>
+        <div className={s.toggle}>
+          <span>익명으로 보내기 <span className={s.hint}>(마을 주인에게 이름을 숨겨요)</span></span>
+          <button type="button" className={s.switch} role="switch" aria-checked={anonymous} onClick={() => setAnonymous(!anonymous)}>
+            {anonymous ? '켬' : '끔'}
+          </button>
+        </div>
+
+        <div className={s.field}>
+          <span className={s.label}>어떤 마음인가요? <span className={s.hint}>(선택)</span></span>
+          <div className={s.chips}>
+            {letters.kinds.map((k) => (
+              <button type="button" key={k} className={s.chipButton} aria-pressed={kind === k} onClick={() => setKind(kind === k ? null : k)}>
+                {k}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className={s.field} htmlFor="letter-content">
+          <span className={s.label}>
+            편지 <span className={s.hint}>{content.length}/{LIMITS.content}</span>
+          </span>
+          <textarea
+            id="letter-content"
+            className={s.textarea}
+            value={content}
+            maxLength={LIMITS.content}
+            rows={5}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="크리스마스에 열어볼 마음을 적어 주세요."
+          />
+        </label>
+
+        <div className={s.field}>
+          <span className={s.label}>함께 걸어둘 장식</span>
+          <div className={s.decorations}>
+            {letters.decorations.map((d) => (
+              <button
+                type="button"
+                key={d.key}
+                className={s.decoration}
+                aria-pressed={decoration === d.key}
+                aria-label={d.name}
+                title={d.name}
+                onClick={() => setDecoration(d.key)}
+              >
+                <PixelIcon name={d.key as IconName} size={3} />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {(warning || error) && <p className={blocked || error ? s.error : s.hint}>{error ?? warning}</p>}
+      <button type="submit" className={`${s.button} ${s.primary}`} disabled={!canSend}>
+        <PixelIcon name="letter" /> {sending ? '보내는 중…' : '마음 보내기'}
+      </button>
+    </form>
+  );
+}

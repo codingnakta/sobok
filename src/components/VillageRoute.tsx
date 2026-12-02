@@ -1,0 +1,90 @@
+'use client';
+// /v/[slug]: decides whether you are the owner or a visitor and wires the screen to the server.
+import { useCallback, useEffect, useState } from 'react';
+import { setServerOffset } from '@/game/env/clock';
+import { RemoteVillageStore } from '@/game/world/remoteStore';
+import { api, currentUser, errorText, kakaoNickname, toVillageState } from '@/lib/api';
+import type { LetterInput, LetterResult } from './LetterSheet';
+import VillageBackdrop from './VillageBackdrop';
+import VillageScreen from './VillageScreen';
+import s from './ui.module.css';
+
+interface Loaded {
+  store: RemoteVillageStore;
+  isOwner: boolean;
+  mySlug: string | null;
+  senderName: string;
+}
+
+export default function VillageRoute({ slug }: { slug: string }) {
+  const [loaded, setLoaded] = useState<Loaded | 'loading' | 'missing' | 'error'>('loading');
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        api.serverTime().then((t) => setServerOffset(new Date(t).getTime() - Date.now())).catch(() => {});
+        const [view, user] = await Promise.all([api.getVillage(slug), currentUser().catch(() => null)]);
+        if (!alive) return;
+        if (!view) { setLoaded('missing'); return; }
+        const mine = user ? await api.myVillage().catch(() => null) : null;
+        const source = view.isOwner && mine ? mine : view;
+        if (!alive) return;
+        setLoaded({
+          store: new RemoteVillageStore(toVillageState(source)),
+          isOwner: view.isOwner,
+          mySlug: mine?.slug ?? null,
+          senderName: mine?.nickname ?? kakaoNickname(user),
+        });
+      } catch {
+        if (alive) setLoaded('error');
+      }
+    })();
+    return () => { alive = false; };
+  }, [slug]);
+
+  const store = typeof loaded === 'object' ? loaded.store : null;
+  const sendLetter = useCallback(async (l: LetterInput): Promise<LetterResult> => {
+    try {
+      const r = await api.sendLetter({ slug, ...l });
+      if (!r.ok) return { ok: false, message: errorText(r.error) };
+      store?.letterArrived(l.decoration, r.messageCount);
+      return { ok: true, reward: r.reward ?? 0, masked: !!r.masked };
+    } catch {
+      return { ok: false, message: errorText(undefined) };
+    }
+  }, [slug, store]);
+
+  const loadMailbox = useCallback(() => api.mailbox(), []);
+
+  if (loaded === 'loading') return <div className={s.loading}>마을에 눈이 쌓이는 중…</div>;
+  if (loaded === 'missing' || loaded === 'error') {
+    return (
+      <main className={s.screen}>
+        <VillageBackdrop bottomInset={0.5} />
+        <section className={s.landing}>
+          <div className={`${s.panel} ${s.landingCard}`}>
+            <h1 className={s.logo}>{loaded === 'missing' ? '마을을 찾을 수 없어요' : '마을을 불러오지 못했어요'}</h1>
+            <p className={s.lead}>
+              {loaded === 'missing' ? '주소가 맞는지 확인해 주세요. 마을이 비공개로 바뀌었을 수도 있어요.' : '잠시 후 다시 시도해 주세요.'}
+            </p>
+            <a className={`${s.button} ${s.primary}`} href="/">소복소복 처음으로</a>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <VillageScreen
+      mode={loaded.isOwner ? 'owner' : 'visitor'}
+      store={loaded.store}
+      sendLetter={sendLetter}
+      loadMailbox={loadMailbox}
+      myVillageHref={loaded.mySlug ? `/v/${loaded.mySlug}` : '/create'}
+      myVillageLabel={loaded.mySlug ? '내 마을 가기' : '내 마을 만들기'}
+      defaultSenderName={loaded.senderName}
+      earnsReward={!!loaded.mySlug}
+    />
+  );
+}

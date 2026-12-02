@@ -1,5 +1,5 @@
-import ClientVillage from '@/components/ClientVillage';
+import LandingClient from '@/components/LandingClient';
 
 export default function Page() {
-  return <ClientVillage />;
+  return <LandingClient />;
 }

@@ -140,6 +140,8 @@ export const ORNAMENT_COLORS = {
   gold: ['#f0c84c', '#fff6c8', '#8a5a1c'],
   blue: ['#5a8fd8', '#e0ecff', '#334f86'],
   silver: ['#d6e2f3', '#ffffff', '#6e80b5'],
+  green: ['#4c9654', '#c8f0b0', '#1c4a3a'],
+  brown: ['#c2743f', '#f4d0a0', '#683326'],
 } as const;
 
 export function ornament(color: keyof typeof ORNAMENT_COLORS): Img {

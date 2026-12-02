@@ -1,15 +1,22 @@
 'use client';
+// One village on screen. The same screen serves three roles:
+//   demo    - local sample village (landing preview, /demo, offline test link)
+//   owner   - your own village: mailbox, decorating, sharing
+//   visitor - a friend's village: walk around and leave a letter
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Environment } from '@/game/env/environment';
 import { VillageRenderer } from '@/game/render/VillageRenderer';
 import { PLACE_ERROR_TEXT, checkPlacement } from '@/game/rules/placement';
 import { item } from '@/game/world/catalog';
-import { VillageStore } from '@/game/world/store';
-import type { PlacedObject, Tile } from '@/game/world/types';
+import { LocalVillageStore } from '@/game/world/store';
+import type { PlacedObject, Tile, VillageSource } from '@/game/world/types';
+import type { Mailbox } from '@/lib/api';
 import { eulReul, ieyo } from '@/lib/korean';
 import Countdown from './Countdown';
 import EditSheet from './EditSheet';
+import LetterSheet, { type LetterInput, type LetterResult } from './LetterSheet';
+import MailboxSheet from './MailboxSheet';
 import PixelIcon from './PixelIcon';
 import SettingsSheet, { type Settings } from './SettingsSheet';
 import s from './ui.module.css';
@@ -20,7 +27,8 @@ const DevPanel =
     ? dynamic(() => import('./DevPanel'), { ssr: false })
     : null;
 
-type Sheet = 'none' | 'edit' | 'settings';
+type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox';
+export type ScreenMode = 'demo' | 'owner' | 'visitor';
 
 const SETTINGS_KEY = 'sobok.settings.v1';
 
@@ -35,8 +43,24 @@ function initialSettings(): Settings {
   return { snow: true, reducedMotion: !!reduced, follow: true };
 }
 
-export default function VillageScreen() {
-  const store = useMemo(() => new VillageStore(), []);
+export interface VillageScreenProps {
+  mode: ScreenMode;
+  store: VillageSource;
+  /** Visitor/demo: deliver a letter to this village. */
+  sendLetter?: (l: LetterInput) => Promise<LetterResult>;
+  /** Owner: read the mailbox. */
+  loadMailbox?: () => Promise<Mailbox | null>;
+  /** Where "내 마을" goes (own village, or create page) and its label. */
+  myVillageHref?: string;
+  myVillageLabel?: string;
+  /** Prefill for the letter form. */
+  defaultSenderName?: string;
+  /** Signed in with a village of their own (letters earn snowflakes). */
+  earnsReward?: boolean;
+}
+
+export default function VillageScreen(props: VillageScreenProps) {
+  const { mode, store } = props;
   const state = useSyncExternalStore(store.subscribe, store.get, store.get);
   const holder = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -49,6 +73,11 @@ export default function VillageScreen() {
   const [showGrid, setShowGrid] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const canEdit = mode !== 'visitor';
+  const myVillageHref = props.myVillageHref ?? '/';
+  const myVillageLabel = props.myVillageLabel ?? '내 마을 만들기';
 
   // edit mode state
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
@@ -58,7 +87,7 @@ export default function VillageScreen() {
   const say = useCallback((text: string) => {
     setToast(text);
     if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 2800);
+    toastTimer.current = setTimeout(() => setToast(null), 3200);
   }, []);
 
   // handlers the renderer calls; kept in a ref so the renderer is created once
@@ -79,9 +108,14 @@ export default function VillageScreen() {
   handlers.current.onInteract = (o) => {
     const def = item(o.item);
     if (o.item === 'wish_tree') {
-      say(`소원 트리에 마음 ${state.messageCount}개가 걸려 있어요. 크리스마스에 열어볼 수 있어요.`);
+      if (mode === 'visitor') {
+        say(`소원 트리에 마음 ${state.messageCount}개가 걸려 있어요. 마음을 남기면 장식이 하나 더 걸려요.`);
+        if (state.acceptsMessages !== false) setSheet('letter');
+      } else {
+        say(`소원 트리에 마음 ${state.messageCount}개가 걸려 있어요. 크리스마스에 열어볼 수 있어요.`);
+      }
     } else if (o.item === 'cabin') {
-      say('따뜻한 오두막이에요. 굴뚝에서 연기가 피어올라요.');
+      say(mode === 'visitor' && state.ownerNickname ? `${state.ownerNickname}의 따뜻한 오두막이에요.` : '따뜻한 오두막이에요. 굴뚝에서 연기가 피어올라요.');
     } else {
       say(`${ieyo(def.name)}.`);
     }
@@ -155,23 +189,55 @@ export default function VillageScreen() {
     renderer.current?.setSelected(selectedId);
   }, [selectedId, state, ready]);
 
-  const confirmPlace = () => {
-    if (!selectedItem || !ghostAt) return;
-    const res = store.place(selectedItem, ghostAt, renderer.current?.characterTile());
-    if (typeof res === 'string') { say(PLACE_ERROR_TEXT[res]); return; }
+  const confirmPlace = async () => {
+    if (!selectedItem || !ghostAt || busy) return;
+    setBusy(true);
+    const res = await store.place(selectedItem, ghostAt, renderer.current?.characterTile());
+    setBusy(false);
+    if (!res.ok) { say(res.message); return; }
     say(`${eulReul(item(selectedItem).name)} 놓았어요!`);
     setGhostAt(null);
   };
 
-  const removeSelected = () => {
-    if (!selectedId) return;
+  const removeSelected = async () => {
+    if (!selectedId || busy) return;
     const o = state.objects.find((x) => x.id === selectedId);
-    const refund = store.remove(selectedId);
-    if (o) say(`${eulReul(item(o.item).name)} 치웠어요. 눈송이 ${refund}개를 돌려받았어요.`);
+    setBusy(true);
+    const res = await store.remove(selectedId);
+    setBusy(false);
+    if (!res.ok) { say(res.message); return; }
+    if (o) say(`${eulReul(item(o.item).name)} 치웠어요. 눈송이 ${res.refund}개를 돌려받았어요.`);
     setSelectedId(null);
   };
 
+  const share = async () => {
+    const url = state.slug ? `${window.location.origin}/v/${state.slug}` : window.location.href;
+    const text = '제 작은 마을에 크리스마스를 선물해주세요!';
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: state.name, text, url });
+        return;
+      }
+    } catch {
+      // cancelled or unsupported: fall back to copying
+    }
+    try {
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      say('마을 링크를 복사했어요. 인스타 프로필이나 친구에게 붙여넣어 보세요.');
+    } catch {
+      say(`마을 주소: ${url}`);
+    }
+  };
+
+  const sendLetter = async (l: LetterInput): Promise<LetterResult> => {
+    if (props.sendLetter) return props.sendLetter(l);
+    // demo: hang the ornament locally
+    if (store instanceof LocalVillageStore) store.addMessages(1);
+    return { ok: true, reward: 0, masked: false };
+  };
+
   const selectedObject = selectedId ? state.objects.find((o) => o.id === selectedId) ?? null : null;
+  const localStore = store instanceof LocalVillageStore ? store : null;
 
   return (
     <main className={s.screen}>
@@ -185,18 +251,25 @@ export default function VillageScreen() {
             <span className={s.chip} title="받은 마음">
               <PixelIcon name="ornament" size={2} /> 마음 {state.messageCount}
             </span>
-            {env && <span>{env.phase}</span>}
+            {mode === 'visitor' && state.ownerNickname ? <span>{state.ownerNickname}의 마을</span> : env && <span>{env.phase}</span>}
           </div>
         </div>
-        <div className={`${s.panel} ${s.wallet}`} title="눈송이 (편지를 보내면 받아요)">
-          <PixelIcon name="snowflake" /> {state.snowflakes}
+        <div className={s.hudRight}>
+          {canEdit && (
+            <div className={`${s.panel} ${s.wallet}`} title="눈송이 (편지를 보내면 받아요)">
+              <PixelIcon name="snowflake" /> {state.snowflakes}
+            </div>
+          )}
+          <button className={`${s.button} ${s.iconButton}`} aria-label="설정" onClick={() => setSheet(sheet === 'settings' ? 'none' : 'settings')}>
+            <PixelIcon name="gear" />
+          </button>
         </div>
       </header>
 
       {sheet === 'none' && <Countdown />}
 
       {DevPanel && ready && (
-        <DevPanel store={store} env={env} showGrid={showGrid} onShowGrid={setShowGrid} snow={settings.snow} onSnow={(v) => setSettings({ ...settings, snow: v })} />
+        <DevPanel store={localStore} env={env} showGrid={showGrid} onShowGrid={setShowGrid} snow={settings.snow} onSnow={(v) => setSettings({ ...settings, snow: v })} />
       )}
 
       {sheet === 'none' && (
@@ -222,17 +295,58 @@ export default function VillageScreen() {
           />
         )}
         {sheet === 'settings' && <SettingsSheet value={settings} onChange={setSettings} onClose={() => setSheet('none')} />}
-        {sheet === 'none' && (
+        {sheet === 'letter' && (
+          <LetterSheet
+            villageName={state.name}
+            defaultName={props.defaultSenderName ?? ''}
+            earnsReward={!!props.earnsReward}
+            onSend={sendLetter}
+            onClose={() => setSheet('none')}
+            onShare={share}
+            myVillageHref={myVillageHref}
+            myVillageLabel={myVillageLabel}
+          />
+        )}
+        {sheet === 'mailbox' && props.loadMailbox && <MailboxSheet load={props.loadMailbox} onClose={() => setSheet('none')} />}
+
+        {sheet === 'none' && mode === 'owner' && (
           <nav className={s.bar}>
-            <button className={`${s.button} ${s.primary}`} onClick={() => say('편지 쓰기는 다음 단계(서버 연결)에서 열려요.')}>
+            <button className={`${s.button} ${s.primary}`} onClick={() => setSheet('mailbox')}>
+              <PixelIcon name="mailbox" /> 편지함
+            </button>
+            <button className={s.button} onClick={() => setSheet('edit')}>
+              <PixelIcon name="brush" /> 꾸미기
+            </button>
+            <button className={s.button} onClick={share}>
+              <PixelIcon name="share" /> 공유
+            </button>
+          </nav>
+        )}
+        {sheet === 'none' && mode === 'visitor' && (
+          <nav className={s.bar2}>
+            <button
+              className={`${s.button} ${s.primary}`}
+              disabled={state.acceptsMessages === false}
+              onClick={() => setSheet('letter')}
+            >
+              <PixelIcon name="letter" /> {state.acceptsMessages === false ? '편지를 받지 않아요' : '마음 남기기'}
+            </button>
+            <a className={s.button} href={myVillageHref}>
+              <PixelIcon name="house" /> {myVillageLabel}
+            </a>
+          </nav>
+        )}
+        {sheet === 'none' && mode === 'demo' && (
+          <nav className={s.bar}>
+            <button className={`${s.button} ${s.primary}`} onClick={() => setSheet('letter')}>
               <PixelIcon name="letter" /> 편지
             </button>
             <button className={s.button} onClick={() => setSheet('edit')}>
               <PixelIcon name="brush" /> 꾸미기
             </button>
-            <button className={s.button} onClick={() => setSheet('settings')}>
-              <PixelIcon name="gear" /> 설정
-            </button>
+            <a className={s.button} href={myVillageHref}>
+              <PixelIcon name="house" /> 내 마을
+            </a>
           </nav>
         )}
       </div>

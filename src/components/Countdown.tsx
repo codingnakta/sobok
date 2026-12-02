@@ -9,7 +9,7 @@ function parts(ms: number) {
 }
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export default function Countdown() {
+export default function Countdown({ inline = false }: { inline?: boolean }) {
   const [t, setT] = useState(() => now().getTime());
   useEffect(() => {
     const id = setInterval(() => setT(now().getTime()), 1000);
@@ -26,6 +26,14 @@ export default function Countdown() {
     );
   }
   const p = parts(left);
+  if (inline) {
+    return (
+      <div className={s.countdownInline}>
+        <span>크리스마스까지 D-{p.d}</span>
+        <span className={s.hint}>{pad(p.h)}:{pad(p.m)}:{pad(p.s)}</span>
+      </div>
+    );
+  }
   return (
     <div className={s.countdown} aria-label={`크리스마스까지 ${p.d}일 ${p.h}시간 ${p.m}분 남음`}>
       <div className={s.countdownBig}>크리스마스까지 D-{p.d}</div>

@@ -1,0 +1,165 @@
+// Database rule tests against a local PostgreSQL with a Supabase stub.
+// Run with TEST_DATABASE_URL=postgres://user:pass@localhost:5432/postgres npm test
+// (skipped when the variable is not set). Each run uses a fresh database.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+
+const ADMIN_URL = process.env.TEST_DATABASE_URL;
+const DB = `sobok_test_${process.pid}`;
+const dbUrl = ADMIN_URL ? ADMIN_URL.replace(/\/[^/]*$/, `/${DB}`) : '';
+
+function psql(url: string, sql: string, file?: string): string {
+  const args = [url, '-v', 'ON_ERROR_STOP=1', '-q', '-At'];
+  if (file) args.push('-f', file);
+  return execFileSync('psql', args, { encoding: 'utf8', input: file ? '' : sql, stdio: ['pipe', 'pipe', 'pipe'] }).trim();
+}
+
+const USERS = {
+  owner: '11111111-1111-1111-1111-111111111111',
+  friend: '22222222-2222-2222-2222-222222222222',
+  stranger: '33333333-3333-3333-3333-333333333333',
+};
+
+/** Call SQL as an API role, like PostgREST does: role + JWT claims + request headers. */
+function as(who: keyof typeof USERS | 'anon', sql: string, ip = '10.0.0.1'): any {
+  const claims = who === 'anon' ? '' : JSON.stringify({ sub: USERS[who], role: 'authenticated' });
+  const role = who === 'anon' ? 'anon' : 'authenticated';
+  const headers = JSON.stringify({ 'x-forwarded-for': `${ip}, 172.16.0.1` });
+  const out = psql(
+    dbUrl,
+    `select set_config('request.jwt.claims', '${claims}', false), set_config('request.headers', '${headers}', false) \\g /dev/null
+set role ${role};
+${sql}`,
+  );
+  const last = out.split('\n').pop() ?? '';
+  try { return JSON.parse(last); } catch { return last; }
+}
+
+const skip = !ADMIN_URL;
+
+before(() => {
+  if (skip) return;
+  psql(ADMIN_URL!, `create database ${DB}`);
+  psql(dbUrl, '', 'tests/db/supabase-stub.sql');
+  psql(dbUrl, '', 'supabase/migrations/20261202000001_schema.sql');
+  psql(dbUrl, '', 'supabase/migrations/20261202000002_config.sql');
+  psql(dbUrl, `insert into auth.users (id) values ('${USERS.owner}'), ('${USERS.friend}'), ('${USERS.stranger}')`);
+});
+
+after(() => {
+  if (skip) return;
+  psql(ADMIN_URL!, `drop database if exists ${DB} with (force)`);
+});
+
+test('tables are not reachable directly over the API roles', { skip }, () => {
+  assert.throws(() => as('anon', 'select * from private.messages'), /permission denied/);
+  assert.throws(() => as('owner', 'select * from private.villages'), /permission denied/);
+  assert.throws(() => as('anon', "select public.my_village()"), /permission denied/);
+});
+
+test('creating a village gives the starter layout and snowflakes', { skip }, () => {
+  const r = as('owner', "select public.create_village('다연이의 눈꽃마을', '다연')");
+  assert.equal(r.ok, true);
+  assert.equal(r.village.name, '다연이의 눈꽃마을');
+  assert.equal(r.village.snowflakes, 20);
+  assert.equal(r.village.isOwner, true);
+  assert.ok(r.village.objects.some((o: any) => o.item === 'wish_tree'));
+  assert.match(r.village.slug, /^[a-z2-9]{6}$/);
+  assert.equal(as('owner', "select public.create_village('또 다른 마을', '다연')").error, 'already_exists');
+  assert.equal(as('friend', "select public.create_village('시발 마을', '친구')").error, 'bad_words');
+});
+
+test('visitors see the village but never letters; anyone can send one', { skip }, () => {
+  const slug = as('owner', 'select public.my_village()').slug;
+  const view = as('anon', `select public.get_village('${slug}')`);
+  assert.equal(view.isOwner, false);
+  assert.equal(view.snowflakes, undefined);
+
+  const sent = as('anon', `select public.send_letter('${slug}', '익명의 산타', '메리 크리스마스! 올해도 고마웠어', false, 'star')`, '10.0.0.2');
+  assert.equal(sent.ok, true);
+  assert.equal(sent.reward, 0);
+  assert.equal(sent.messageCount, 1);
+  assert.deepEqual(as('anon', `select public.get_village('${slug}')`).ornaments, ['star']);
+  assert.equal(JSON.stringify(as('anon', `select public.get_village('${slug}')`)).includes('메리'), false);
+});
+
+test('letters stay locked until the unlock time, even for the owner', { skip }, () => {
+  const box = as('owner', 'select public.mailbox()');
+  assert.equal(box.locked, true);
+  assert.equal(box.messages, undefined);
+  assert.equal(box.count, 1);
+
+  psql(dbUrl, "update private.villages set unlock_at = now() - interval '1 second'");
+  const open = as('owner', 'select public.mailbox()');
+  assert.equal(open.locked, false);
+  assert.equal(open.messages[0].content, '메리 크리스마스! 올해도 고마웠어');
+  assert.equal(open.messages[0].senderName, '익명의 산타');
+  psql(dbUrl, "update private.villages set unlock_at = '2026-12-25T00:00:00+09:00'");
+});
+
+test('swears are masked, severe words rejected', { skip }, () => {
+  const slug = as('owner', 'select public.my_village()').slug;
+  const masked = as('anon', `select public.send_letter('${slug}', '친구', '시1발 너무 보고싶다', false, 'bell')`, '10.0.0.3');
+  assert.equal(masked.ok, true);
+  assert.equal(masked.masked, true);
+  const stored = psql(dbUrl, "select content from private.messages where decoration = 'bell'");
+  assert.equal(stored, '♡♡ 너무 보고싶다');
+  const rejected = as('anon', `select public.send_letter('${slug}', '친구', '느금마', false, 'bell')`, '10.0.0.3');
+  assert.equal(rejected.error, 'rejected');
+  assert.equal(as('anon', `select public.send_letter('${slug}', '친구', '안녕', false, 'not_a_decoration')`, '10.0.0.3').error, 'invalid_input');
+});
+
+test('rate limit per sender per village', { skip }, () => {
+  const slug = as('owner', 'select public.my_village()').slug;
+  const results = [1, 2, 3, 4].map(() => as('anon', `select public.send_letter('${slug}', '도배', '안녕안녕안녕', false, 'cookie')`, '10.9.9.9'));
+  assert.deepEqual(results.map((r) => r.ok), [true, true, true, false]);
+  assert.equal(results[3].error, 'too_many');
+});
+
+test('senders with a village earn snowflakes once per village per day', { skip }, () => {
+  const ownerSlug = as('owner', 'select public.my_village()').slug;
+  as('friend', "select public.create_village('친구네 마을', '친구')");
+  const first = as('friend', `select public.send_letter('${ownerSlug}', '친구', '항상 고마워 메리 크리스마스', false, 'sock')`);
+  assert.equal(first.reward, 3);
+  assert.equal(first.snowflakes, 23);
+  const second = as('friend', `select public.send_letter('${ownerSlug}', '친구', '한 번 더 보내는 편지야 안녕', false, 'sock')`);
+  assert.equal(second.reward, 0);
+  const friendSlug = as('friend', 'select public.my_village()').slug;
+  const own = as('friend', `select public.send_letter('${friendSlug}', '친구', '내 마을에 보내는 편지 테스트', false, 'sock')`);
+  assert.equal(own.reward, 0);
+  const short = as('owner', `select public.send_letter('${friendSlug}', '다연', '짧아', false, 'sock')`);
+  assert.equal(short.reward, 0);
+});
+
+test('buying and placing follows prices and keeps every tile reachable', { skip }, () => {
+  const before = as('owner', 'select public.my_village()');
+  assert.equal(as('owner', "select public.place_object('cabin', 0, 5)").error, 'not_enough');
+  assert.equal(as('owner', "select public.place_object('wish_tree', 0, 6)").error, 'not_for_sale');
+  assert.equal(as('owner', "select public.place_object('pine_small', 3, 3)").error, 'occupied');
+  assert.equal(as('owner', "select public.place_object('pine_small', 8, 0)").error, 'out_of_bounds');
+
+  const placed = as('owner', "select public.place_object('snowman', 2, 6)");
+  assert.equal(placed.ok, true);
+  assert.equal(placed.snowflakes, before.snowflakes - 8);
+
+  // wall off the corner tile (7,7): (6,7) then (7,6) is already a pine in the starter layout
+  const wall = as('owner', "select public.place_object('pine_small', 6, 7)");
+  assert.equal(wall.error, 'blocks_path');
+
+  const removed = as('owner', `select public.remove_object('${placed.id}')`);
+  assert.equal(removed.refund, 8);
+  assert.equal(removed.snowflakes, before.snowflakes);
+  const tree = before.objects.find((o: any) => o.item === 'wish_tree');
+  assert.equal(as('owner', `select public.remove_object('${tree.id}')`).error, 'fixed');
+  assert.equal(as('friend', `select public.remove_object('${before.objects[1].id}')`).error, 'not_found');
+});
+
+test('the ledger always matches balances', { skip }, () => {
+  const rows = psql(dbUrl, `select p.id, p.snowflakes, coalesce(sum(l.delta), 0)
+    from private.profiles p left join private.snowflake_ledger l on l.user_id = p.id group by p.id, p.snowflakes`);
+  for (const line of rows.split('\n')) {
+    const [, bal, sum] = line.split('|');
+    assert.equal(bal, sum, line);
+  }
+});
