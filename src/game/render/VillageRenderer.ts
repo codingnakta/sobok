@@ -27,6 +27,8 @@ export interface RendererSettings {
   snow: boolean;
   reducedMotion: boolean;
   showGrid: boolean;
+  /** Camera follows the character when zoomed in. */
+  follow: boolean;
 }
 
 interface Display {
@@ -102,7 +104,7 @@ export class VillageRenderer {
   private smokeTimer = 0;
   private sparkles: { s: Sprite; vx: number; vy: number; age: number; life: number }[] = [];
   private pixel = solidTexture(1, 1);
-  private settings: RendererSettings = { snow: true, reducedMotion: false, showGrid: false };
+  private settings: RendererSettings = { snow: true, reducedMotion: false, showGrid: false, follow: true };
 
   // input
   private pointers = new Map<number, { x: number; y: number; sx: number; sy: number; t: number }>();
@@ -490,8 +492,9 @@ export class VillageRenderer {
     this.cam = { x: cx, y: cy };
     const snap = (v: number) => Math.round(v * this.dpr) / this.dpr;
     const centreY = this.insets.top + (sh - this.insets.top - this.insets.bottom) / 2;
-    const wx = snap(sw / 2 - Math.round(cx) * z);
-    const wy = snap(centreY - Math.round(cy) * z);
+    // Snap to device pixels (not art pixels): sprites stay crisp and the camera glides smoothly.
+    const wx = snap(sw / 2 - cx * z);
+    const wy = snap(centreY - cy * z);
     for (const c of [this.world, this.lights]) {
       c.scale.set(z);
       c.position.set(wx, wy);
@@ -500,6 +503,29 @@ export class VillageRenderer {
     this.bgParallax = -(cy - home.y) * 0.25;
   }
   private bgParallax = 0;
+
+  /**
+   * Dead-zone follow: the camera stays still while the character walks around the middle
+   * of the screen and only drifts when the character nears an edge.
+   */
+  private followCharacter(dt: number): void {
+    const sh = this.app.screen.height;
+    const z = this.zoom;
+    const w = tileToWorld(this.character.pos.i, this.character.pos.j);
+    const tx = w.x, ty = w.y - 12;
+    const vw = this.app.screen.width / z;
+    const vh = (sh - this.insets.top - this.insets.bottom) / z;
+    const dzx = vw * 0.25, dzy = vh * 0.22;
+    let gx = this.cam.x, gy = this.cam.y;
+    if (tx - gx > dzx) gx = tx - dzx; else if (gx - tx > dzx) gx = tx + dzx;
+    if (ty - gy > dzy) gy = ty - dzy; else if (gy - ty > dzy) gy = ty + dzy;
+    const dx = gx - this.cam.x, dy = gy - this.cam.y;
+    if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05) return;
+    const k = 1 - Math.exp(-dt * 2.5);
+    this.cam.x += dx * k;
+    this.cam.y += dy * k;
+    this.applyCamera();
+  }
 
   // ------------------------------------------------------------------ input
 
@@ -656,15 +682,9 @@ export class VillageRenderer {
     this.character.update(dt, animate);
     this.character.node.zIndex = this.characterZ();
 
-    if (this.follow) {
-      const w = tileToWorld(this.character.pos.i, this.character.pos.j);
-      const k = 1 - Math.exp(-dt * 5);
-      this.cam.x += (w.x - this.cam.x) * k;
-      this.cam.y += (w.y - 14 - this.cam.y) * k;
-      this.applyCamera();
-    }
+    if (this.follow && this.settings.follow) this.followCharacter(dt);
 
-    this.bg.update(this.time, this.bgParallax, animate);
+    this.bg.update(this.time, this.bgParallax * this.zoom * this.dpr, animate, this.zoom * this.dpr);
     if (this.snow.front.visible) this.snow.update(dt, this.time, this.settings.reducedMotion ? 0.4 : 1);
 
     // appear effect: blink in over ~0.4s (stepped, so it stays pixel-crisp)

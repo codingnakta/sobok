@@ -163,8 +163,9 @@ export class Background {
     }
   }
 
-  update(time: number, parallaxY: number, animate: boolean): void {
-    this.far.y = Math.round(parallaxY);
+  /** parallaxY is in device pixels; devicePerArt converts back to this layer's art-pixel units. */
+  update(time: number, parallaxY: number, animate: boolean, devicePerArt = 1): void {
+    this.far.y = Math.round(parallaxY) / devicePerArt;
     if (!animate || !this.starLayer.visible) return;
     for (const st of this.stars) {
       if (!st.twinkle) continue;

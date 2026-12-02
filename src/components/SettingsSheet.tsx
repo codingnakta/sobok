@@ -4,6 +4,7 @@ import s from './ui.module.css';
 export interface Settings {
   snow: boolean;
   reducedMotion: boolean;
+  follow: boolean;
 }
 
 export default function SettingsSheet({ value, onChange, onClose }: { value: Settings; onChange(v: Settings): void; onClose(): void }) {
@@ -23,6 +24,7 @@ export default function SettingsSheet({ value, onChange, onClose }: { value: Set
       </div>
       {row('눈 내리기', 'snow')}
       {row('움직임 줄이기', 'reducedMotion')}
+      {row('확대했을 때 캐릭터 따라가기', 'follow')}
       <span className={s.hint}>소리는 다음 단계에서 추가돼요. 기본은 음소거예요.</span>
     </div>
   );

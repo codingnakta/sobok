@@ -27,12 +27,12 @@ const SETTINGS_KEY = 'sobok.settings.v1';
 function initialSettings(): Settings {
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   try {
-    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null') as Settings | null;
-    if (saved) return saved;
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null') as Partial<Settings> | null;
+    if (saved) return { snow: true, reducedMotion: !!reduced, follow: true, ...saved };
   } catch {
     // ignore unreadable settings
   }
-  return { snow: true, reducedMotion: !!reduced };
+  return { snow: true, reducedMotion: !!reduced, follow: true };
 }
 
 export default function VillageScreen() {
