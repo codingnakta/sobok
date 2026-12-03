@@ -23,6 +23,7 @@ import MailboxSheet from './MailboxSheet';
 import RevealOverlay from './RevealOverlay';
 import PixelIcon from './PixelIcon';
 import SettingsSheet, { type Settings } from './SettingsSheet';
+import SendSheet from './SendSheet';
 import ShareSheet from './ShareSheet';
 import ManageSheet, { type ManageActions } from './ManageSheet';
 import s from './ui.module.css';
@@ -33,7 +34,7 @@ const DevPanel =
     ? dynamic(() => import('./DevPanel'), { ssr: false })
     : null;
 
-type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share' | 'manage';
+type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share' | 'manage' | 'send';
 export type ScreenMode = 'demo' | 'owner' | 'visitor';
 
 const SETTINGS_KEY = 'sobok.settings.v1';
@@ -118,6 +119,8 @@ export default function VillageScreen(props: VillageScreenProps) {
       setGhostAt(null);
       return;
     }
+    // an object is picked up: tapping an empty spot moves it there
+    if (selectedId && tile) { void moveSelected(tile); return; }
     setSelectedId(null);
     if (tile && selectedItem) setGhostAt(tile);
   };
@@ -247,6 +250,17 @@ export default function VillageScreen(props: VillageScreenProps) {
       return;
     }
     setGhostRot((r) => (r + 1) % 4);
+  };
+
+  const moveSelected = async (to: Tile) => {
+    if (!selectedId || busy) return;
+    const o = state.objects.find((x) => x.id === selectedId);
+    if (!o) return;
+    setBusy(true);
+    const res = await store.move(selectedId, to, renderer.current?.characterTile());
+    setBusy(false);
+    if (!res.ok) { say(res.message); return; }
+    say(`${eulReul(item(o.item).name)} 옮겼어요.`);
   };
 
   const removeSelected = async () => {
@@ -440,10 +454,15 @@ export default function VillageScreen(props: VillageScreenProps) {
           <ShareSheet url={villageUrl()} villageName={state.name} makeImage={makeStoryImage} onClose={() => setSheet('none')} say={say} />
         )}
 
+        {sheet === 'send' && <SendSheet onClose={() => setSheet('none')} />}
+
         {sheet === 'none' && mode === 'owner' && (
-          <nav className={s.bar}>
+          <nav className={s.barOwner}>
             <button className={`${s.button} ${s.primary}`} onClick={() => setSheet('mailbox')}>
               <PixelIcon name="mailbox" /> 편지함
+            </button>
+            <button className={s.button} onClick={() => setSheet('send')}>
+              <PixelIcon name="letter" /> 보내기
             </button>
             <button className={s.button} onClick={() => setSheet('edit')}>
               <PixelIcon name="brush" /> 꾸미기

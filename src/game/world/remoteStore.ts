@@ -93,6 +93,21 @@ export class RemoteVillageStore implements VillageSource {
     }
   }
 
+  async move(id: string, at: Tile, standingOn?: Tile): Promise<{ ok: true } | { ok: false; message: string }> {
+    const o = this.state.objects.find((x) => x.id === id);
+    if (!o) return { ok: false, message: errorText('not_found') };
+    const local = checkPlacement(this.state, o.item, at, standingOn, o.rot ?? 0, id);
+    if (local) return { ok: false, message: PLACE_ERROR_TEXT[local] };
+    try {
+      const r = await api.moveObject(id, at);
+      if (!r.ok) return { ok: false, message: errorText(r.error) };
+      this.set({ ...this.state, objects: this.state.objects.map((x) => (x.id === id ? { ...x, at } : x)) });
+      return { ok: true };
+    } catch {
+      return { ok: false, message: errorText(undefined) };
+    }
+  }
+
   /** Owner: rename the village or change who can visit and write. */
   async updateSettings(p: { name?: string; isPublic?: boolean; acceptsMessages?: boolean; acceptsRandom?: boolean }): Promise<{ ok: true } | { ok: false; message: string }> {
     try {

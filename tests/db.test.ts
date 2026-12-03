@@ -229,6 +229,16 @@ test('rotating swaps the footprint and is checked like placing', { skip }, () =>
   // round things do not rotate
   assert.equal(as('owner', "select public.place_object('cocoa_table', 4, 4, 1)").error, 'invalid_input');
   assert.equal(as('friend', `select public.rotate_object('${sofa.id}', 1)`).error, 'not_found');
+  // moving keeps the turn (1x2 now), is free, and is checked like placing
+  const before = as('owner', 'select public.my_village()').snowflakes;
+  assert.equal(as('owner', `select public.move_object('${sofa.id}', 5, 5)`).error, 'out_of_bounds');
+  assert.equal(as('owner', `select public.move_object('${sofa.id}', 1, 0)`).error, 'occupied');
+  assert.equal(as('friend', `select public.move_object('${sofa.id}', 0, 4)`).error, 'not_found');
+  assert.equal(as('owner', `select public.move_object('${sofa.id}', 0, 4)`).ok, true);
+  const moved = as('owner', 'select public.my_village()');
+  const m = moved.objects.find((o: any) => o.id === sofa.id);
+  assert.deepEqual([m.at, m.rot, m.scene], [[0, 4], 3, 'cabin']);
+  assert.equal(moved.snowflakes, before);
   as('owner', `select public.remove_object('${sofa.id}')`);
 });
 

@@ -15,6 +15,8 @@ export interface ObjectSprite {
   base: LayerRef;
   light?: LayerRef;
   shadow?: LayerRef;
+  /** Window glass; tinted with the current sky colour. */
+  sky?: LayerRef;
   topMask?: LayerRef;
   ornamentSlots?: [number, number][];
   starAt?: [number, number];
@@ -69,7 +71,7 @@ export async function loadAssets(): Promise<Assets> {
   const manifest = (await res.json()) as SpriteManifest;
   const files = new Set<string>();
   for (const o of Object.values(manifest.objects)) {
-    for (const l of [o.base, o.light, o.shadow, o.topMask]) if (l) files.add(l.file);
+    for (const l of [o.base, o.light, o.shadow, o.sky, o.topMask]) if (l) files.add(l.file);
   }
   for (const o of Object.values(manifest.ornaments)) files.add(o.file);
   files.add(manifest.star.file);

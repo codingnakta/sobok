@@ -12,12 +12,14 @@ const T = 3; // wall thickness
 
 const inRect = (a: number, b: number, a0: number, a1: number, b0: number, b1: number) => a > a0 && a < a1 && b > b0 && b < b1;
 
-function windowPane(u: number, z: number, u0: number, u1: number, z0: number, z1: number): MaterialKey | null {
+function windowPane(u: number, z: number, u0: number, u1: number, z0: number, z1: number): MaterialKey | { m: MaterialKey; shift: number } | null {
   if (!inRect(u, z, u0, u1, z0, z1)) return null;
   if (u < u0 + 1.2 || u > u1 - 1.2 || z < z0 + 1.2 || z > z1 - 1.2) return 'woodLight';
   if (Math.abs(u - (u0 + u1) / 2) < 0.6 || Math.abs(z - (z0 + z1) / 2) < 0.6) return 'woodLight';
   // a few snowflakes outside the glass
-  return hash2(Math.floor(u * 1.3), Math.floor(z * 1.3), 21) < 0.08 ? 'snow' : 'nightGlass';
+  if (hash2(Math.floor(u * 1.3), Math.floor(z * 1.3), 21) < 0.08) return 'snow';
+  // the sky outside, drawn in its own layer and coloured by the time of day
+  return { m: 'windowSky', shift: z > z1 - 6 ? -1 : z < z0 + 6 ? 1 : 0 };
 }
 
 /** Room with a plank floor and two papered back walls (window, wreath, door). */

@@ -43,4 +43,6 @@ export interface VillageSource {
   place(itemKey: string, at: Tile, standingOn?: Tile, rot?: number): Promise<PlaceResult>;
   remove(id: string): Promise<RemoveResult>;
   rotate(id: string, rot: number, standingOn?: Tile): Promise<{ ok: true } | { ok: false; message: string }>;
+  /** Move a placed object to another tile in the same place. */
+  move(id: string, at: Tile, standingOn?: Tile): Promise<{ ok: true } | { ok: false; message: string }>;
 }

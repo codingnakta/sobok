@@ -51,7 +51,7 @@ export default function EditSheet(p: Props) {
         <span className={s.hint}>
           {p.selectedItem
             ? `${p.scene === 'cabin' ? '방' : '섬'}에서 놓을 곳을 눌러 주세요.`
-            : `아이템을 고르거나, ${p.scene === 'cabin' ? '방' : '섬'}의 물건을 눌러 치울 수 있어요.`}
+            : `아이템을 고르거나, ${p.scene === 'cabin' ? '방' : '섬'}의 물건을 눌러 옮기거나 치울 수 있어요.`}
         </span>
       )}
 
@@ -82,8 +82,7 @@ function SelectedObject({ obj, onRemove, onDeselect, onRotate }: { obj: PlacedOb
   return (
     <div className={s.row}>
       <span className={s.hint}>
-        <b>{def.name}</b>
-        {def.fixed ? ` · ${def.hint ?? '옮길 수 없어요.'}` : ''}
+        <b>{def.name}</b> · 옮길 곳을 눌러 주세요
       </span>
       <span className={s.row}>
         <button className={`${s.button} ${s.small}`} onClick={onDeselect}>닫기</button>

@@ -26,6 +26,8 @@ export const RAMPS = {
   floor: ['#3a2218', '#5e3624', '#874f31', '#a96a40', '#c98b55'],
   fabric: ['#3b0f22', '#6e1a2e', '#a32b37', '#cc4a45', '#e8776a'],
   night: ['#0c1230', '#152052', '#22307a', '#3a4c9e', '#6c80c4'],
+  /** Grey; tinted at runtime with the current sky colour. */
+  skyMask: ['#a8a8a8', '#d4d4d4', '#e8e8e8', '#f8f8f8', '#ffffff'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type RampKey = keyof typeof RAMPS;
@@ -34,6 +36,8 @@ export interface Material {
   ramp: RampKey;
   /** Ramp used in the night light layer. Present = emissive. */
   light?: RampKey;
+  /** Drawn into the separate sky layer (window glass) instead of the base image. */
+  sky?: boolean;
 }
 
 export const MATERIALS = {
@@ -61,6 +65,7 @@ export const MATERIALS = {
   floor: { ramp: 'floor' },
   fabric: { ramp: 'fabric' },
   nightGlass: { ramp: 'night' },
+  windowSky: { ramp: 'skyMask', sky: true },
   fire: { ramp: 'warm', light: 'warm' },
   bulb: { ramp: 'gold', light: 'warm' },
   bulbRed: { ramp: 'red', light: 'warm' },

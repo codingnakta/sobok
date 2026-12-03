@@ -70,6 +70,8 @@ export class VillageRenderer {
   private screenLayer = new Container(); // background, scaled to art pixels
   private world = new Container();
   private islandSprite = new Sprite();
+  /** Sky seen through the cabin windows, tinted with the time of day. */
+  private skySprite = new Sprite();
   private shadowWrap = new Container();
   private shadows = new Container();
   private topMask = new Sprite();
@@ -182,7 +184,7 @@ export class VillageRenderer {
     this.ghost.alpha = 0.75;
     this.ghost.visible = this.ghostMark.visible = this.selectMark.visible = false;
     this.overlay.addChild(this.gridOverlay, this.ghostMark, this.selectMark);
-    this.world.addChild(this.islandSprite, this.shadowWrap, this.overlay, this.objects, this.fx);
+    this.world.addChild(this.skySprite, this.islandSprite, this.shadowWrap, this.overlay, this.objects, this.fx);
     this.objects.addChild(this.character.node, this.ghost);
     this.app.stage.addChild(this.screenLayer, this.world, this.lights, this.frontLayer);
 
@@ -389,6 +391,11 @@ export class VillageRenderer {
       this.islandKey = islandKey;
       this.islandSprite.texture = this.assets.get(isl.base.file).texture;
       this.islandSprite.position.set(-isl.base.anchor[0], -isl.base.anchor[1]);
+      this.skySprite.visible = !!isl.sky;
+      if (isl.sky) {
+        this.skySprite.texture = this.assets.get(isl.sky.file).texture;
+        this.skySprite.position.set(-isl.sky.anchor[0], -isl.sky.anchor[1]);
+      }
       this.topMask.texture = this.assets.get(isl.topMask!.file).texture;
       this.topMask.position.set(-isl.topMask!.anchor[0], -isl.topMask!.anchor[1]);
       const g = gridTexture(size[0], size[1]);
@@ -408,8 +415,8 @@ export class VillageRenderer {
     }
     for (const o of here) {
       const old = this.displays.get(o.id);
-      if (old && (old.obj.rot ?? 0) !== (o.rot ?? 0)) {
-        // turned: swap in the sprite for the new direction
+      if (old && ((old.obj.rot ?? 0) !== (o.rot ?? 0) || old.obj.at[0] !== o.at[0] || old.obj.at[1] !== o.at[1])) {
+        // turned or moved: rebuild it at the new spot / direction
         old.node.destroy({ children: true });
         old.light?.destroy({ children: true });
         old.shadow?.destroy();
@@ -790,7 +797,12 @@ export class VillageRenderer {
     if (this.scene === 'cabin') {
       // indoors: always warm; a little dimmer at night so the fire and lamps glow
       const n = env.lights;
-      this.world.tint = toHexNumber([255 - 59 * n, 248 - 72 * n, 240 - 50 * n]);
+      this.world.tint = toHexNumber([255 - 90 * n, 248 - 104 * n, 240 - 70 * n]);
+      // around the room: a muted version of the sky, so day reads as day and night as night
+      const [r, g, bl] = env.sky[1];
+      this.interiorBg.tint = toHexNumber([r * 0.42 + 6, g * 0.42 + 4, bl * 0.42 + 8]);
+      // the windows show the real sky: near the horizon, so take a lower stop of the gradient
+      this.skySprite.tint = toHexNumber(env.sky[Math.min(3, env.sky.length - 1)]);
       if (!this.reveal) {
         this.lights.alpha = 0.5 + 0.5 * n;
         this.lights.visible = true;

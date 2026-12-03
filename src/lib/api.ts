@@ -75,6 +75,7 @@ export const api = {
   placeObject: (item: string, at: Tile, rot = 0) =>
     rpc<{ ok: boolean; error?: string; id?: string; snowflakes?: number }>('place_object', { p_item: item, p_i: at[0], p_j: at[1], p_rot: rot }),
   rotateObject: (id: string, rot: number) => rpc<{ ok: boolean; error?: string }>('rotate_object', { p_id: id, p_rot: rot }),
+  moveObject: (id: string, at: Tile) => rpc<{ ok: boolean; error?: string }>('move_object', { p_id: id, p_i: at[0], p_j: at[1] }),
   removeObject: (id: string) =>
     rpc<{ ok: boolean; error?: string; refund?: number; snowflakes?: number }>('remove_object', { p_id: id }),
   sendLetter: (l: { slug: string; senderName: string; content: string; anonymous: boolean; decoration: string; kind?: string | null }) =>

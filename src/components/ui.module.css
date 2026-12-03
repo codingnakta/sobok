@@ -689,3 +689,13 @@ a.button {
   min-width: 0;
   flex: 1;
 }
+
+.barOwner {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.barOwner .button {
+  padding: 0 4px;
+  gap: 4px;
+}

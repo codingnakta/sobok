@@ -198,6 +198,8 @@ export interface Rendered {
   base: Layer;
   light?: Layer;
   shadow?: Layer;
+  /** Window glass, grey; the game tints it with the sky colour of the moment. */
+  sky?: Layer;
   /** Pixels whose surface faces up (used as a mask for ground shadows). */
   topMask?: Uint8Array;
   depth: Float32Array;
@@ -303,7 +305,8 @@ export function render(parts: Part[], opts: RenderOpts = {}): Rendered {
       if (prt.dither) intensity += (bayer(px, py) - 0.5) * 0.12;
       const k = py * W + px;
       mat[k] = m;
-      idx[k] = Math.max(0, Math.min(4, shadeIndex(intensity) + (out.shift ?? 0)));
+      const unlit = 'sky' in MATERIALS[m];
+      idx[k] = Math.max(0, Math.min(4, (unlit ? 2 : shadeIndex(intensity)) + (out.shift ?? 0)));
       depth[k] = lo;
       if (n[2] > 0.5) topMask[k] = 1;
     }
@@ -328,9 +331,15 @@ export function render(parts: Part[], opts: RenderOpts = {}): Rendered {
   }
 
   const base = new Img(W, H);
+  let sky: Img | null = null;
   for (let k = 0; k < N; k++) {
     const m = mat[k];
     if (!m) continue;
+    if ('sky' in MATERIALS[m]) {
+      sky ??= new Img(W, H);
+      sky.set(k % W, Math.floor(k / W), rampColor(MATERIALS[m].ramp, idx[k]));
+      continue;
+    }
     base.set(k % W, Math.floor(k / W), rampColor(MATERIALS[m].ramp, finalIdx[k]));
   }
 
@@ -340,6 +349,7 @@ export function render(parts: Part[], opts: RenderOpts = {}): Rendered {
     depth,
     bounds: { x0, y0, w: W, h: H, minZ, maxZ },
   };
+  if (sky) result.sky = { img: sky, anchor: [-x0, -y0] };
 
   // ---- night light layer (drawn additively)
   const emissive: number[] = [];

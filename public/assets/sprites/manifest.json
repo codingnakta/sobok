@@ -5,7 +5,7 @@
     "h": 16,
     "worldUnits": 16
   },
-  "paletteColors": 114,
+  "paletteColors": 119,
   "objects": {
     "cabin": {
       "footprint": [
@@ -1524,6 +1524,17 @@
       ],
       "base": {
         "file": "room_6x6.png",
+        "anchor": [
+          100,
+          48
+        ],
+        "size": [
+          200,
+          151
+        ]
+      },
+      "sky": {
+        "file": "room_6x6.sky.png",
         "anchor": [
           100,
           48

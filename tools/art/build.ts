@@ -17,6 +17,7 @@ interface ObjectEntry {
   base: LayerEntry;
   light?: LayerEntry;
   shadow?: LayerEntry;
+  sky?: LayerEntry;
   [k: string]: unknown;
 }
 
@@ -107,6 +108,7 @@ export function buildAll(): Record<string, unknown> {
       base: save(out.base.img, `${r.key}.png`, out.base.anchor),
     };
     if (out.light) entry.light = save(out.light.img, `${r.key}.light.png`, out.light.anchor);
+    if (out.sky) entry.sky = save(out.sky.img, `${r.key}.sky.png`, out.sky.anchor);
     if (out.shadow) entry.shadow = save(out.shadow.img, `${r.key}.shadow.png`, out.shadow.anchor);
     if (r.key === 'wish_tree') {
       entry.ornamentSlots = wishTreeSlots(r, out);

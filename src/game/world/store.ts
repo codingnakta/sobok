@@ -117,6 +117,15 @@ export class LocalVillageStore implements VillageSource {
     return { ok: true };
   }
 
+  async move(id: string, at: Tile, standingOn?: Tile): Promise<{ ok: true } | { ok: false; message: string }> {
+    const o = this.state.objects.find((x) => x.id === id);
+    if (!o) return { ok: false, message: '물건을 찾을 수 없어요.' };
+    const err = checkPlacement(this.state, o.item, at, standingOn, o.rot ?? 0, id);
+    if (err) return { ok: false, message: PLACE_ERROR_TEXT[err] };
+    this.set({ ...this.state, objects: this.state.objects.map((x) => (x.id === id ? { ...x, at } : x)) });
+    return { ok: true };
+  }
+
   /** Demo mailbox: locked until Christmas on this device's (or the test panel's) clock. */
   async mailbox(): Promise<Mailbox> {
     const t = now();
