@@ -364,21 +364,22 @@ test('the character can be dressed in free or bought clothes', { skip }, () => {
   assert.deepEqual(v0.ownedCosmetics, []);
   // free things can be worn straight away
   const free = { hair: 'short', hairColor: 'pink', top: 'coat_blue', hat: 'none' };
-  assert.deepEqual(as('owner', `select public.set_look('${JSON.stringify(free)}'::jsonb)`).look, free);
+  // leaving out the face slot means no glasses
+  assert.deepEqual(as('owner', `select public.set_look('${JSON.stringify(free)}'::jsonb)`).look, { ...free, face: 'none' });
   // bought things only after buying
-  const fancy = { hair: 'pigtails', hairColor: 'mint', top: 'hanbok', hat: 'crown' };
+  const fancy = { hair: 'pigtails', hairColor: 'mint', top: 'hanbok', hat: 'crown', face: 'sunglasses' };
   assert.equal(as('owner', `select public.set_look('${JSON.stringify(fancy)}'::jsonb)`).error, 'not_owned');
   const before = as('owner', 'select public.my_village()').snowflakes;
-  for (const [slot, key] of [['hair', 'pigtails'], ['top', 'hanbok'], ['hat', 'crown']]) {
+  for (const [slot, key] of [['hair', 'pigtails'], ['top', 'hanbok'], ['hat', 'crown'], ['face', 'sunglasses']]) {
     assert.equal(as('owner', `select public.buy_cosmetic('${slot}', '${key}')`).ok, true);
   }
   // buying twice costs nothing more
   const again = as('owner', "select public.buy_cosmetic('hat', 'crown')");
-  assert.equal(again.snowflakes, before - 8 - 16 - 20);
+  assert.equal(again.snowflakes, before - 8 - 16 - 20 - 8);
   assert.equal(as('owner', `select public.set_look('${JSON.stringify(fancy)}'::jsonb)`).ok, true);
   const v = as('owner', 'select public.my_village()');
   assert.deepEqual(v.look, fancy);
-  assert.deepEqual(v.ownedCosmetics, ['hair:pigtails', 'top:hanbok', 'hat:crown']);
+  assert.deepEqual(v.ownedCosmetics, ['hair:pigtails', 'top:hanbok', 'hat:crown', 'face:sunglasses']);
   // checks
   assert.equal(as('owner', `select public.set_look('${JSON.stringify({ ...fancy, hairColor: 'plaid' })}'::jsonb)`).error, 'invalid_input');
   assert.equal(as('owner', "select public.buy_cosmetic('hat', 'tiara')").error, 'not_for_sale');

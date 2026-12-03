@@ -1,13 +1,15 @@
 // Character looks: hair style and colour, outfit, hat. Catalog from config/cosmetics.json.
 import config from '@/config/cosmetics.json';
 
-export type Slot = 'hair' | 'top' | 'hat';
+export type Slot = 'hair' | 'top' | 'hat' | 'face';
 
 export interface Look {
   hair: string;
   hairColor: string;
   top: string;
   hat: string;
+  /** Glasses or a red nose; 'none' for nothing. */
+  face: string;
 }
 
 export interface CosmeticDef {
@@ -42,6 +44,7 @@ export function normalizeLook(l: Partial<Look> | null | undefined): Look {
     hair: pick('hair', l?.hair),
     top: pick('top', l?.top),
     hat: pick('hat', l?.hat),
+    face: pick('face', l?.face),
     hairColor: HAIR_COLORS.some((h) => h.key === l?.hairColor) ? l!.hairColor! : DEFAULT_LOOK.hairColor,
   };
 }
@@ -54,6 +57,7 @@ export function layersOf(look: Look): { name: string; tint?: number }[] {
     { name: 'body' },
     { name: `top_${look.top}` },
     { name: `hair_${hair}`, tint: hairColorOf(look) },
+    { name: `face_${look.face}` },
     { name: `hat_${look.hat}` },
   ];
 }

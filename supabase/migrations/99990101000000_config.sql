@@ -89,6 +89,12 @@ insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$sweater_g
 insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$puffer_white$q$, 12) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$santa_suit$q$, 16) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$hanbok$q$, 16) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$striped_sweater$q$, 7) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$plaid_pajama$q$, 8) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$pink_puffer$q$, 12) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$reindeer_hoodie$q$, 12) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$elf_suit$q$, 14) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$tuxedo$q$, 18) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$santa$q$, 0) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$none$q$, 0) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$bow$q$, 3) on conflict (slot, key) do update set price = excluded.price;
@@ -96,6 +102,12 @@ insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$beanie$q$
 insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$earmuffs$q$, 7) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$antlers$q$, 10) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$crown$q$, 20) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$face$q$, $q$none$q$, 0) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$face$q$, $q$sunglasses$q$, 8) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$face$q$, $q$heart_glasses$q$, 10) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$face$q$, $q$round_glasses$q$, 6) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$face$q$, $q$ski_goggles$q$, 10) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$face$q$, $q$rudolph_nose$q$, 5) on conflict (slot, key) do update set price = excluded.price;
 
 -- starter layout for new villages
 truncate private.starter_objects;
@@ -120,7 +132,7 @@ insert into private.settings (key, value) values ($q$unlock_at$q$, $q$"2026-12-2
 insert into private.settings (key, value) values ($q$cafe$q$, $q${"shopItem":"coffee_shop","menu":{"americano":3,"latte":4,"vanilla_latte":4,"cappuccino":4,"caramel_macchiato":5,"mocha":5,"einspanner":5,"gingerbread_latte":6,"peppermint_mocha":6,"eggnog_latte":7}}$q$::jsonb) on conflict (key) do update set value = excluded.value;
 insert into private.settings (key, value) values ($q$santa$q$, $q${"maxWishes":5}$q$::jsonb) on conflict (key) do update set value = excluded.value;
 insert into private.settings (key, value) values ($q$bakery$q$, $q${"dailyBakes":3,"types":["bungeoppang","gingerbread","croissant","stollen"]}$q$::jsonb) on conflict (key) do update set value = excluded.value;
-insert into private.settings (key, value) values ($q$cosmetics$q$, $q${"default":{"hair":"short","hairColor":"brown","top":"coat_blue","hat":"santa"},"hairColors":["brown","black","blonde","ginger","pink","silver","mint"]}$q$::jsonb) on conflict (key) do update set value = excluded.value;
+insert into private.settings (key, value) values ($q$cosmetics$q$, $q${"default":{"hair":"short","hairColor":"brown","top":"coat_blue","hat":"santa","face":"none"},"hairColors":["brown","black","blonde","ginger","pink","silver","mint"]}$q$::jsonb) on conflict (key) do update set value = excluded.value;
 
 -- word filter
 truncate private.filter_patterns;

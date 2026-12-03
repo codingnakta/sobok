@@ -9,7 +9,7 @@ import { eulReul } from '@/lib/korean';
 import s from './ui.module.css';
 
 type Tab = Slot | 'color';
-const TABS: [Tab, string][] = [['hair', '머리'], ['color', '머리색'], ['top', '옷'], ['hat', '모자']];
+const TABS: [Tab, string][] = [['hair', '머리'], ['color', '머리색'], ['top', '옷'], ['hat', '모자'], ['face', '안경']];
 
 export interface WardrobeActions {
   look: Look;
@@ -28,7 +28,7 @@ export default function Wardrobe({ a, say }: { a: WardrobeActions; say(t: string
   const [busy, setBusy] = useState(false);
 
   const unowned = useMemo(
-    () => (['hair', 'top', 'hat'] as const).filter((sl) => !isOwned(sl, draft[sl], a.owned)).map((sl) => cosmetic(sl, draft[sl])!),
+    () => (['hair', 'top', 'hat', 'face'] as const).filter((sl) => !isOwned(sl, draft[sl], a.owned)).map((sl) => cosmetic(sl, draft[sl])!),
     [draft, a.owned],
   );
   const cost = unowned.reduce((n, c) => n + c.price, 0);
@@ -38,7 +38,7 @@ export default function Wardrobe({ a, say }: { a: WardrobeActions; say(t: string
     setDraft(next);
     a.preview(next);
     // everything owned: wear it straight away
-    const allOwned = (['hair', 'top', 'hat'] as const).every((sl) => isOwned(sl, next[sl], a.owned));
+    const allOwned = (['hair', 'top', 'hat', 'face'] as const).every((sl) => isOwned(sl, next[sl], a.owned));
     if (allOwned) {
       const r = await a.wear(next);
       if (!r.ok) say(r.message);

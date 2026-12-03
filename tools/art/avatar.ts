@@ -208,6 +208,36 @@ const TOPS: Record<string, LayerArt> = {
     ],
     { C: '#dd5149', c: '#a32b37', W: '#f6f9ff', K: '#2a1e2e', Y: '#f0c84c' },
   ),
+  striped_sweater: top(
+    ['..oWWWWWWWWWWo..', '.oRRRRRRRRRRRRo.', '.oWWWWWWWWWWWWo.', '.oRRRRRRRRRRRRo.', '.oWWWWWWWWWWWWo.', '.oRRRRRRRRRRRRo.', '..oooooooooooo..'],
+    ['..oWWWWWWWWWWo..', '.oRRRRRRRRRRRRo.', '.oWWWWWWWWWWWWo.', '.oRRRRRRRRRRRRo.', '.oWWWWWWWWWWWWo.', '.oRRRRRRRRRRRRo.', '..oooooooooooo..'],
+    { R: '#dd5149', W: '#f6f9ff' },
+  ),
+  elf_suit: top(
+    ['..oRGRGRGRGRGo..', '.oGGGGGYGGGGGGo.', '.oGGGGGGGGGGGGo.', '.oKKKKKYYKKKKKo.', '.oGGGGGGGGGGGGo.', '.oRGGGGGGGGGGRo.', '..oooooooooooo..'],
+    ['..oRGRGRGRGRGo..', '.oGGGGGGGGGGGGo.', '.oGGGGGGGGGGGGo.', '.oKKKKKKKKKKKKo.', '.oGGGGGGGGGGGGo.', '.oRGGGGGGGGGGRo.', '..oooooooooooo..'],
+    { G: '#4c9654', R: '#dd5149', Y: '#f0c84c', K: '#2a1e2e' },
+  ),
+  reindeer_hoodie: top(
+    ['..oBBBBBBBBBBo..', '.oBBBBBccBBBBBo.', '.oBBBBBccBBBBBo.', '.oBBCCCCCCCBBBo.', '.oBBCCCCCCCBBBo.', '.oBBBBBBBBBBBBo.', '..oooooooooooo..'],
+    ['..oBBBBBBBBBBo..', '.oBBBBBBBBBBBBo.', '.oBBBBBBBBBBBBo.', '.oBBBBBBBBBBBBo.', '.oBBBBBBBBBBBBo.', '.oBBBBBBBBBBBBo.', '..oooooooooooo..'],
+    { B: '#975030', c: '#f4e6c4', C: '#c2743f' },
+  ),
+  plaid_pajama: top(
+    ['..oWWWWWWWWWWo..', '.oRrRrRrRrRrRRo.', '.orRrRrRrRrRrro.', '.oRrRrRWRrRrRRo.', '.orRrRrRrRrRrro.', '.oRrRrRrRrRrRRo.', '..oooooooooooo..'],
+    ['..oWWWWWWWWWWo..', '.oRrRrRrRrRrRRo.', '.orRrRrRrRrRrro.', '.oRrRrRrRrRrRRo.', '.orRrRrRrRrRrro.', '.oRrRrRrRrRrRRo.', '..oooooooooooo..'],
+    { R: '#dd5149', r: '#a32b37', W: '#f6f9ff' },
+  ),
+  tuxedo: top(
+    ['..oKKKWWWWKKKo..', '.oKKKKRRRKKKKKo.', '.oKKKKKWKKKKKKo.', '.oKKKKKWKKKKKKo.', '.oKKKKKWKKKKKKo.', '.oWKKKKKKKKKKWo.', '..oooooooooooo..'],
+    ['..oKKKKKKKKKKo..', '.oKKKKKKKKKKKKo.', '.oKKKKKKKKKKKKo.', '.oKKKKKKKKKKKKo.', '.oKKKKKKKKKKKKo.', '.oWKKKKKKKKKKWo.', '..oooooooooooo..'],
+    { K: '#33304a', W: '#f6f9ff', R: '#dd5149' },
+  ),
+  pink_puffer: top(
+    ['..oWWWWWWWWWWo..', '.oCWWWWWWWWWwCo.', '.occcccccWwccco.', '.oCCCCCCCWwCCco.', '.occcccccccccco.', '.oWCCCCCCCCCcWo.', '..oooooooooooo..'],
+    ['..oWWWWWWWWWWo..', '.oCWWWWWWWWWwCo.', '.occWwcccccccco.', '.oCCWwCCCCCCCco.', '.occcccccccccco.', '.oWCCCCCCCCCcWo.', '..oooooooooooo..'],
+    { C: '#f8b8cc', c: '#d88aa8', W: '#f6f9ff', w: '#c8ccdc' },
+  ),
   hanbok: top(
     [
       '..oPWPPPPPPWPo..',
@@ -313,6 +343,24 @@ const HATS: Record<string, LayerArt> = {
   none: { legend: {}, front: EMPTY(20), back: EMPTY(20) },
 };
 
+// ----------------------------------------------------------------- face (glasses and noses)
+
+const face = (front: Grid, legend: Legend, back: Grid = []): LayerArt => ({
+  legend: { o: OUT, ...legend },
+  front: at(9, front),
+  back: back.length ? at(9, back) : EMPTY(20),
+});
+const ARMS = ['................', '..K..........K..'];
+
+const FACES: Record<string, LayerArt> = {
+  none: { legend: {}, front: EMPTY(20), back: EMPTY(20) },
+  sunglasses: face(['................', '..oKwKoKwKo.....', '...KKK.KKK......'], { K: '#2a1e2e', w: '#8f8cb4' }, ARMS),
+  heart_glasses: face(['..P.P.P.P.......', '..PPPoPPP.......', '...P...P........'], { P: '#f58fb0' }, ['................', '..P..........P..']),
+  round_glasses: face(['...GGG.GGG......', '...G.GGG.G......', '...GGG.GGG......'], { G: '#c8902a' }, ['................', '..G..........G..']),
+  ski_goggles: face(['..oooooooooo....', '..oYYYYoYYYo....', '..oooooooooo....'], { Y: '#f59f3f', B: '#4b78b8' }, ['..BBBBBBBBBBBB..', '..BBBBBBBBBBBB..']),
+  rudolph_nose: face(['................', '................', '......RR........'], { R: '#dd5149' }),
+};
+
 // ----------------------------------------------------------------- frames
 
 function legs(img: Img, topY: number, liftL: number, liftR: number): void {
@@ -357,7 +405,8 @@ export function avatarLayers(): AvatarLayer[] {
   for (const [k, a] of Object.entries(HAIR)) out.push({ name: `hair_${k}`, front: frames(a, 'front'), back: frames(a, 'back') });
   for (const [k, a] of Object.entries(TOPS)) out.push({ name: `top_${k}`, front: frames(a, 'front'), back: frames(a, 'back') });
   for (const [k, a] of Object.entries(HATS)) out.push({ name: `hat_${k}`, front: frames(a, 'front'), back: frames(a, 'back') });
+  for (const [k, a] of Object.entries(FACES)) out.push({ name: `face_${k}`, front: frames(a, 'front'), back: frames(a, 'back') });
   return out;
 }
 
-export const AVATAR_KEYS = { hair: Object.keys(HAIR), top: Object.keys(TOPS), hat: Object.keys(HATS) };
+export const AVATAR_KEYS = { hair: Object.keys(HAIR), top: Object.keys(TOPS), hat: Object.keys(HATS), face: Object.keys(FACES) };

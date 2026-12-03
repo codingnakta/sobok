@@ -6655,6 +6655,12 @@
       "top_sweater_green": "avatar_top_sweater_green.png",
       "top_puffer_white": "avatar_top_puffer_white.png",
       "top_santa_suit": "avatar_top_santa_suit.png",
+      "top_striped_sweater": "avatar_top_striped_sweater.png",
+      "top_elf_suit": "avatar_top_elf_suit.png",
+      "top_reindeer_hoodie": "avatar_top_reindeer_hoodie.png",
+      "top_plaid_pajama": "avatar_top_plaid_pajama.png",
+      "top_tuxedo": "avatar_top_tuxedo.png",
+      "top_pink_puffer": "avatar_top_pink_puffer.png",
       "top_hanbok": "avatar_top_hanbok.png",
       "hat_santa": "avatar_hat_santa.png",
       "hat_beanie": "avatar_hat_beanie.png",
@@ -6662,7 +6668,13 @@
       "hat_earmuffs": "avatar_hat_earmuffs.png",
       "hat_crown": "avatar_hat_crown.png",
       "hat_bow": "avatar_hat_bow.png",
-      "hat_none": "avatar_hat_none.png"
+      "hat_none": "avatar_hat_none.png",
+      "face_none": "avatar_face_none.png",
+      "face_sunglasses": "avatar_face_sunglasses.png",
+      "face_heart_glasses": "avatar_face_heart_glasses.png",
+      "face_round_glasses": "avatar_face_round_glasses.png",
+      "face_ski_goggles": "avatar_face_ski_goggles.png",
+      "face_rudolph_nose": "avatar_face_rudolph_nose.png"
     }
   },
   "ornaments": {

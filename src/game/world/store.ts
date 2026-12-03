@@ -216,7 +216,7 @@ export class LocalVillageStore implements VillageSource {
 
   async saveLook(look: Look): Promise<{ ok: true } | { ok: false; message: string }> {
     const owned = this.state.ownedCosmetics ?? [];
-    if (!(['hair', 'top', 'hat'] as const).every((s) => isOwned(s, look[s], owned))) return { ok: false, message: '아직 갖고 있지 않은 옷이에요.' };
+    if (!(['hair', 'top', 'hat', 'face'] as const).every((s) => isOwned(s, look[s], owned))) return { ok: false, message: '아직 갖고 있지 않은 옷이에요.' };
     this.set({ ...this.state, look });
     return { ok: true };
   }
