@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { setServerOffset } from '@/game/env/clock';
 import { RemoteVillageStore } from '@/game/world/remoteStore';
-import { api, currentUser, errorText, kakaoNickname, toVillageState } from '@/lib/api';
+import { api, currentUser, errorText, kakaoNickname, signOut, toVillageState } from '@/lib/api';
+import type { ManageActions } from './ManageSheet';
 import type { LetterInput, LetterResult } from './LetterSheet';
 import VillageBackdrop from './VillageBackdrop';
 import VillageScreen from './VillageScreen';
@@ -56,6 +57,22 @@ export default function VillageRoute({ slug }: { slug: string }) {
   }, [slug, store]);
 
   const loadMailbox = useCallback(() => api.mailbox(), []);
+  const manage: ManageActions | undefined = store
+    ? {
+        save: (p) => store.updateSettings(p),
+        signOut: () => signOut(),
+        deleteAccount: async () => {
+          try {
+            const r = await api.deleteAccount();
+            if (!r.ok) return { ok: false, message: errorText(r.error) };
+            await signOut().catch(() => {});
+            return { ok: true };
+          } catch {
+            return { ok: false, message: errorText(undefined) };
+          }
+        },
+      }
+    : undefined;
   const markRead = useCallback(async (id: string) => { await api.markRead(id).catch(() => null); }, []);
   const hideMessage = useCallback(async (id: string, report: boolean) => {
     const r = await api.hideMessage(id, report).catch(() => null);
@@ -92,6 +109,7 @@ export default function VillageRoute({ slug }: { slug: string }) {
       myVillageLabel={loaded.mySlug ? '내 마을 가기' : '내 마을 만들기'}
       defaultSenderName={loaded.senderName}
       earnsReward={!!loaded.mySlug}
+      manage={loaded.isOwner ? manage : undefined}
     />
   );
 }

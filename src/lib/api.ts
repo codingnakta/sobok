@@ -17,6 +17,8 @@ export interface VillageView {
   ornaments: string[];
   snowflakes?: number;
   nickname?: string;
+  isPublic?: boolean;
+  acceptsRandom?: boolean;
 }
 
 export interface MailboxMessage {
@@ -90,6 +92,14 @@ export const api = {
       { p_sender_name: l.senderName, p_content: l.content, p_anonymous: l.anonymous, p_decoration: l.decoration, p_kind: l.kind ?? null },
     ),
   mailbox: () => rpc<Mailbox | null>('mailbox'),
+  updateVillage: (p: { name?: string | null; isPublic?: boolean | null; acceptsMessages?: boolean | null; acceptsRandom?: boolean | null }) =>
+    rpc<{ ok: boolean; error?: string; village?: VillageView }>('update_village', {
+      p_name: p.name ?? null,
+      p_is_public: p.isPublic ?? null,
+      p_accepts_messages: p.acceptsMessages ?? null,
+      p_accepts_random: p.acceptsRandom ?? null,
+    }),
+  deleteAccount: () => rpc<{ ok: boolean; error?: string }>('delete_account'),
   markRead: (id: string) => rpc<{ ok: boolean; error?: string }>('mark_read', { p_id: id }),
   hideMessage: (id: string, report: boolean) => rpc<{ ok: boolean; error?: string }>('hide_message', { p_id: id, p_report: report }),
 };
@@ -108,6 +118,8 @@ export function toVillageState(v: VillageView): VillageState {
     isOwner: v.isOwner,
     acceptsMessages: v.acceptsMessages,
     unlockAt: v.unlockAt,
+    isPublic: v.isPublic,
+    acceptsRandom: v.acceptsRandom,
   };
 }
 

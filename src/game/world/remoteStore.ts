@@ -93,6 +93,18 @@ export class RemoteVillageStore implements VillageSource {
     }
   }
 
+  /** Owner: rename the village or change who can visit and write. */
+  async updateSettings(p: { name?: string; isPublic?: boolean; acceptsMessages?: boolean; acceptsRandom?: boolean }): Promise<{ ok: true } | { ok: false; message: string }> {
+    try {
+      const r = await api.updateVillage(p);
+      if (!r.ok || !r.village) return { ok: false, message: errorText(r.error) };
+      this.set({ ...toVillageState(r.village), snowflakes: r.village.snowflakes ?? this.state.snowflakes });
+      return { ok: true };
+    } catch {
+      return { ok: false, message: errorText(undefined) };
+    }
+  }
+
   /** After a letter is sent here: show the new ornament immediately. */
   letterArrived(decoration: string, messageCount?: number): void {
     this.set({

@@ -27,6 +27,9 @@ export interface VillageState {
   ownerNickname?: string;
   isOwner?: boolean;
   acceptsMessages?: boolean;
+  /** Owner only. */
+  isPublic?: boolean;
+  acceptsRandom?: boolean;
   unlockAt?: string;
 }
 

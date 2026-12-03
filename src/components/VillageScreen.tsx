@@ -24,6 +24,7 @@ import RevealOverlay from './RevealOverlay';
 import PixelIcon from './PixelIcon';
 import SettingsSheet, { type Settings } from './SettingsSheet';
 import ShareSheet from './ShareSheet';
+import ManageSheet, { type ManageActions } from './ManageSheet';
 import s from './ui.module.css';
 
 // Test panel only exists in development builds and the shareable test preview (NEXT_PUBLIC_TEST_PANEL=1).
@@ -32,7 +33,7 @@ const DevPanel =
     ? dynamic(() => import('./DevPanel'), { ssr: false })
     : null;
 
-type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share';
+type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share' | 'manage';
 export type ScreenMode = 'demo' | 'owner' | 'visitor';
 
 const SETTINGS_KEY = 'sobok.settings.v1';
@@ -64,6 +65,8 @@ export interface VillageScreenProps {
   defaultSenderName?: string;
   /** Signed in with a village of their own (letters earn snowflakes). */
   earnsReward?: boolean;
+  /** Owner: rename, privacy toggles, sign out, delete account. */
+  manage?: ManageActions;
 }
 
 export default function VillageScreen(props: VillageScreenProps) {
@@ -412,7 +415,12 @@ export default function VillageScreen(props: VillageScreenProps) {
             onDone={() => setSheet('none')}
           />
         )}
-        {sheet === 'settings' && <SettingsSheet value={settings} onChange={setSettings} onClose={() => setSheet('none')} />}
+        {sheet === 'settings' && (
+          <SettingsSheet value={settings} onChange={setSettings} onClose={() => setSheet('none')} onManage={props.manage ? () => setSheet('manage') : undefined} />
+        )}
+        {sheet === 'manage' && props.manage && (
+          <ManageSheet state={state} url={villageUrl()} actions={props.manage} onClose={() => setSheet('none')} say={say} />
+        )}
         {sheet === 'letter' && (
           <LetterSheet
             villageName={state.name}

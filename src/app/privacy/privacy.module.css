@@ -1,0 +1,55 @@
+.page {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-overflow-scrolling: touch;
+}
+.doc {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 24px) max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 48px)
+    max(16px, env(safe-area-inset-left));
+  font-size: 13px;
+  line-height: 1.75;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.doc h1 {
+  font-size: 24px;
+  margin: 16px 0 4px;
+}
+.doc h2 {
+  font-size: 15px;
+  margin: 28px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--ink);
+}
+.doc ul {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+.meta {
+  color: var(--ink-soft);
+  margin: 0 0 16px;
+}
+.back {
+  color: var(--ink);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 8px 0;
+}
+.table th,
+.table td {
+  border: 2px solid var(--ink);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.table th {
+  background: var(--paper-2);
+}

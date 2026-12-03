@@ -23,9 +23,9 @@ export default function Landing() {
   const configured = isSupabaseConfigured();
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('login') === 'failed') {
-      setError('로그인하지 못했어요. 다시 시도해 주세요.');
-    }
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('login') === 'failed') setError('로그인하지 못했어요. 다시 시도해 주세요.');
+    if (q.get('deleted') === '1') setError('계정과 마을을 삭제했어요. 그동안 함께해 주셔서 고마워요.');
     if (!configured) { setWho({ state: 'guest' }); return; }
     (async () => {
       const user = await currentUser().catch(() => null);
@@ -70,6 +70,7 @@ export default function Landing() {
             )}
             <a className={s.button} href="/letter">모르는 누군가에게 편지 보내기</a>
             <a className={s.textLink} href="/demo">먼저 둘러보기</a>
+            <a className={s.textLink} href="/privacy">개인정보 처리방침</a>
           </div>
         </div>
       </section>

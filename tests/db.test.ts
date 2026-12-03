@@ -232,6 +232,31 @@ test('rotating swaps the footprint and is checked like placing', { skip }, () =>
   as('owner', `select public.remove_object('${sofa.id}')`);
 });
 
+test('owners see their settings and can change them; visitors cannot', { skip }, () => {
+  const mine = as('owner', 'select public.my_village()');
+  assert.equal(mine.isPublic, true);
+  assert.equal(mine.acceptsRandom, true);
+  assert.equal(as('anon', `select public.get_village('${mine.slug}')`).isPublic, undefined);
+  const r = as('owner', "select public.update_village('새 이름 마을', null, false, false)");
+  assert.equal(r.ok, true);
+  assert.equal(r.village.name, '새 이름 마을');
+  assert.equal(r.village.acceptsMessages, false);
+  assert.equal(as('anon', `select public.send_letter('${mine.slug}', '익명', '편지 받나요?', false, 'star')`, '10.5.5.5').error, 'closed');
+  as('owner', "select public.update_village(null, null, true, true)");
+});
+
+test('deleting an account removes its village but keeps letters it sent', { skip }, () => {
+  const strangerSent = Number(psql(dbUrl, "select count(*) from private.messages where sender_key = 'u:33333333-3333-3333-3333-333333333333'"));
+  assert.ok(strangerSent > 0);
+  as('stranger', "select public.create_village('곧 사라질 마을', '나그네')");
+  assert.equal(as('stranger', 'select public.delete_account()').ok, true);
+  assert.equal(psql(dbUrl, "select count(*) from auth.users where id = '33333333-3333-3333-3333-333333333333'"), '0');
+  assert.equal(psql(dbUrl, "select count(*) from private.villages where name = '곧 사라질 마을'"), '0');
+  // letters the stranger sent are still in other people's mailboxes, unlinked
+  assert.equal(Number(psql(dbUrl, "select count(*) from private.messages where sender_key = 'deleted'")), strangerSent);
+  assert.throws(() => as('anon', 'select public.delete_account()'), /permission denied/);
+});
+
 test('the ledger always matches balances', { skip }, () => {
   const rows = psql(dbUrl, `select p.id, p.snowflakes, coalesce(sum(l.delta), 0)
     from private.profiles p left join private.snowflake_ledger l on l.user_id = p.id group by p.id, p.snowflakes`);

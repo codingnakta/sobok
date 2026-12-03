@@ -670,3 +670,22 @@ a.button {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* ---- manage ---- */
+.danger {
+  background: var(--red-dark);
+  color: var(--paper);
+}
+.dangerBox {
+  border: 2px dashed var(--red-dark);
+  padding: 10px;
+}
+.inlineLink {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.row .input {
+  min-width: 0;
+  flex: 1;
+}

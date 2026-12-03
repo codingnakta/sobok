@@ -81,6 +81,9 @@ export default function CreateVillage() {
               ))}
             </div>
             <p className={s.hint}>마을 이름은 링크를 받은 누구나 볼 수 있어요. 실명이나 연락처는 적지 말아 주세요.</p>
+            <p className={s.hint}>
+              마을을 만들면 <a className={s.inlineLink} href="/privacy">개인정보 처리방침</a>에 동의하는 것으로 봐요. 만 14세 미만은 만들 수 없어요.
+            </p>
             {error && <p className={s.error}>{error}</p>}
             <button type="submit" className={`${s.button} ${s.primary}`} disabled={busy || !name.trim() || !nickname.trim()}>
               {busy ? '마을을 짓는 중…' : '마을 만들기'}

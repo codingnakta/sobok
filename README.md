@@ -3,7 +3,8 @@
 눈이 쌓이듯, 마음도 소복소복. 편지로 꾸미는 크리스마스 픽셀 마을입니다.
 
 - 수정된 기획: [`docs/PLAN.md`](docs/PLAN.md)
-- 현재 단계: **2단계 진행 중** (Supabase 연결, 카카오 로그인, 편지 쓰기)
+- 서비스 주소: https://sobok-five.vercel.app
+- 진행 상황: [`docs/PLAN.md`](docs/PLAN.md)
 
 | 낮 | 노을 | 밤 |
 |---|---|---|
@@ -63,6 +64,11 @@ TEST_DATABASE_URL=postgres://user:pass@localhost:5432/postgres npm test   # + �
 ```
 
 데이터베이스 테스트는 로컬 PostgreSQL에 Supabase 흉내(`tests/db/supabase-stub.sql`)를 얹어 실행합니다. 비공개 시각, 도배 제한, 보상, 결제, 길 막힘, 잔액과 기록 일치를 검사합니다.
+
+### 운영 메모
+
+- 신고된 편지는 `private.messages`에서 `status = 'reported'`로 표시되고 마을 주인의 편지함에서 사라집니다. Supabase 대시보드 SQL Editor에서 확인합니다.
+- 운영자 이름과 문의 이메일은 `src/config/site.json`에서 바꾸면 개인정보 처리방침에 반영됩니다.
 
 ### 카카오 로그인
 
