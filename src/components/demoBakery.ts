@@ -16,7 +16,7 @@ function read(): Saved {
 }
 const write = (s: Saved) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* no storage */ } };
 
-export function demoBakery(breadNow: () => number): BakeryAccess & { take(kind: string): boolean } {
+export function demoBakery(breadNow: () => number): BakeryAccess & { take(kind: string): boolean; freshStart(): BakeryStatus } {
   const status = (s: Saved): BakeryStatus => ({ oven: s.oven, bread: breadNow(), bakedToday: s.baked, dailyBakes: bakery.dailyBakes });
   return {
     async status() { return status(read()); },
@@ -26,6 +26,12 @@ export function demoBakery(breadNow: () => number): BakeryAccess & { take(kind: 
       const next = { ...s, baked: s.baked + 1, oven: { ...s.oven, [kind]: (s.oven[kind] ?? 0) + 1 } };
       write(next);
       return { ok: true, status: status(next) };
+    },
+    /** A coffee: today's baking starts over. */
+    freshStart() {
+      const next = { ...read(), baked: 0 };
+      write(next);
+      return status(next);
     },
     /** Use one bread from the oven (for a letter). */
     take(kind) {

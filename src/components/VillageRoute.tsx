@@ -6,7 +6,7 @@ import { RemoteVillageStore } from '@/game/world/remoteStore';
 import { api, currentUser, errorText, kakaoNickname, signOut, toVillageState } from '@/lib/api';
 import { normalizeLook, type Look } from '@/game/world/cosmetics';
 import bakeryConfig from '@/config/bakery.json';
-import type { BakeryAccess } from '@/game/world/types';
+import type { BakeryAccess, CafeAccess } from '@/game/world/types';
 import type { FriendsActions } from './FriendsSheet';
 import type { GiftActions } from './GiftSheet';
 import type { WishActions } from './WishSheet';
@@ -158,6 +158,14 @@ export default function VillageRoute({ slug }: { slug: string }) {
       return { ok: true as const, status: { oven: r.oven ?? {}, bread: r.bread ?? 0, bakedToday: r.bakedToday ?? 0, dailyBakes: r.dailyBakes ?? bakeryConfig.dailyBakes } };
     },
   } : undefined), [hasVillage]);
+  const cafeAccess: CafeAccess | undefined = useMemo(() => (typeof loaded === 'object' && loaded.isOwner ? {
+    drink: async (menu: string) => {
+      const r = await api.drinkCoffee(menu).catch(() => null);
+      if (!r?.ok) return { ok: false as const, message: errorText(r?.error) };
+      void loaded.store.refresh();
+      return { ok: true as const, status: { oven: r.oven ?? {}, bread: r.bread ?? 0, bakedToday: r.bakedToday ?? 0, dailyBakes: r.dailyBakes ?? bakeryConfig.dailyBakes } };
+    },
+  } : undefined), [loaded]);
   const markRead = useCallback(async (id: string) => { await api.markRead(id).catch(() => null); }, []);
   const hideMessage = useCallback(async (id: string, report: boolean) => {
     const r = await api.hideMessage(id, report).catch(() => null);
@@ -201,6 +209,7 @@ export default function VillageRoute({ slug }: { slug: string }) {
       viewerLook={loaded.myLook}
       wishes={loaded.isOwner ? wishes : undefined}
       bakery={bakeryAccess}
+      cafe={cafeAccess}
       loadNotices={loaded.isOwner ? loadNotices : undefined}
     />
   );

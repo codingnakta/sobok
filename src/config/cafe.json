@@ -1,0 +1,15 @@
+{
+  "shopItem": "coffee_shop",
+  "menu": [
+    { "key": "americano", "name": "아메리카노", "price": 3, "drink": "#3a2418", "top": null, "line": "쌉싸름한 한 모금에 정신이 번쩍!" },
+    { "key": "latte", "name": "카페라떼", "price": 4, "drink": "#c8946a", "top": "#f4e6c4", "line": "부드러운 우유 거품이 포근해요." },
+    { "key": "vanilla_latte", "name": "바닐라 라떼", "price": 4, "drink": "#d8aa7a", "top": "#fff4d6", "line": "달콤한 바닐라 향이 솔솔." },
+    { "key": "cappuccino", "name": "카푸치노", "price": 4, "drink": "#a8724a", "top": "#f6f9ff", "line": "거품 수염이 생겼어요!" },
+    { "key": "caramel_macchiato", "name": "카라멜 마키아토", "price": 5, "drink": "#b87a40", "top": "#f0b050", "line": "카라멜 드리즐까지 싹싹." },
+    { "key": "mocha", "name": "카페 모카", "price": 5, "drink": "#5a3020", "top": "#f6f9ff", "line": "초콜릿이랑 커피가 만나면 무적!" },
+    { "key": "einspanner", "name": "아인슈페너", "price": 5, "drink": "#2a1a14", "top": "#fffaf0", "line": "크림을 먼저, 커피는 나중에." },
+    { "key": "gingerbread_latte", "name": "진저브레드 라떼", "price": 6, "drink": "#b06a30", "top": "#f4e6c4", "line": "진저브레드맨이 컵 안에서 춤춰요." },
+    { "key": "peppermint_mocha", "name": "페퍼민트 모카", "price": 6, "drink": "#4a2a1c", "top": "#9fe0c8", "line": "입안이 화하게 시원해요. 겨울 맛!" },
+    { "key": "eggnog_latte", "name": "에그노그 라떼", "price": 7, "drink": "#e8c890", "top": "#fff6dc", "line": "크리스마스에만 파는 특별한 맛이에요." }
+  ]
+}

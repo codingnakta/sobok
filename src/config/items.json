@@ -232,6 +232,13 @@
       "rotatable": true
     },
     {
+      "key": "coffee_shop",
+      "sprite": "coffee_shop",
+      "name": "커피숍",
+      "price": 30,
+      "rotatable": true
+    },
+    {
       "key": "gingerbread_statue",
       "sprite": "gingerbread_statue",
       "name": "진저브레드맨 조각상",

@@ -53,6 +53,7 @@ const settings: Record<string, unknown> = {
   starter_village: { size: starter.size, spawn: starter.spawn },
   cabin: { size: starter.cabin.size, spawn: starter.cabin.spawn, wallSlots: starter.cabin.wallSlots },
   unlock_at: env.christmas,
+  cafe: { shopItem: read('src/config/cafe.json').shopItem, menu: Object.fromEntries(read('src/config/cafe.json').menu.map((m: { key: string; price: number }) => [m.key, m.price])) },
   santa: { maxWishes: read('src/config/santa.json').maxWishes },
   bakery: { dailyBakes: read('src/config/bakery.json').dailyBakes, types: read('src/config/bakery.json').types.map((t: { key: string }) => t.key) },
   cosmetics: { default: cosmetics.default, hairColors: cosmetics.hairColors.map((c: { key: string }) => c.key) },

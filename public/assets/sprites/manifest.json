@@ -2465,6 +2465,54 @@
         ]
       }
     },
+    "coffee_shop": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "coffee_shop.png",
+        "anchor": [
+          26,
+          21
+        ],
+        "size": [
+          52,
+          52
+        ]
+      },
+      "light": {
+        "file": "coffee_shop.light.png",
+        "anchor": [
+          36,
+          26
+        ],
+        "size": [
+          67,
+          62
+        ]
+      },
+      "shadow": {
+        "file": "coffee_shop.shadow.png",
+        "anchor": [
+          30,
+          7
+        ],
+        "size": [
+          87,
+          46
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            0,
+            -17
+          ]
+        }
+      ]
+    },
     "cabin@1": {
       "footprint": [
         3,
@@ -6134,6 +6182,150 @@
           24
         ]
       }
+    },
+    "coffee_shop@1": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "coffee_shop@1.png",
+        "anchor": [
+          32,
+          21
+        ],
+        "size": [
+          58,
+          49
+        ]
+      },
+      "light": {
+        "file": "coffee_shop@1.light.png",
+        "anchor": [
+          37,
+          26
+        ],
+        "size": [
+          68,
+          59
+        ]
+      },
+      "shadow": {
+        "file": "coffee_shop@1.shadow.png",
+        "anchor": [
+          32,
+          9
+        ],
+        "size": [
+          87,
+          46
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            0,
+            -17
+          ]
+        }
+      ]
+    },
+    "coffee_shop@2": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "coffee_shop@2.png",
+        "anchor": [
+          26,
+          21
+        ],
+        "size": [
+          52,
+          49
+        ]
+      },
+      "light": {
+        "file": "coffee_shop@2.light.png",
+        "anchor": [
+          31,
+          26
+        ],
+        "size": [
+          67,
+          59
+        ]
+      },
+      "shadow": {
+        "file": "coffee_shop@2.shadow.png",
+        "anchor": [
+          28,
+          10
+        ],
+        "size": [
+          87,
+          46
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            0,
+            -17
+          ]
+        }
+      ]
+    },
+    "coffee_shop@3": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "coffee_shop@3.png",
+        "anchor": [
+          26,
+          21
+        ],
+        "size": [
+          58,
+          49
+        ]
+      },
+      "light": {
+        "file": "coffee_shop@3.light.png",
+        "anchor": [
+          31,
+          26
+        ],
+        "size": [
+          68,
+          61
+        ]
+      },
+      "shadow": {
+        "file": "coffee_shop@3.shadow.png",
+        "anchor": [
+          26,
+          8
+        ],
+        "size": [
+          87,
+          46
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            0,
+            -17
+          ]
+        }
+      ]
     },
     "island_8x8": {
       "footprint": [

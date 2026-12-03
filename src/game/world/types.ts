@@ -74,3 +74,8 @@ export interface BakeryAccess {
   status(): Promise<BakeryStatus>;
   bake(kind: string): Promise<{ ok: true; status: BakeryStatus } | { ok: false; message: string }>;
 }
+
+/** Coffee shop easter egg (owner with a coffee shop, and the demo). */
+export interface CafeAccess {
+  drink(menu: string): Promise<{ ok: true; status: BakeryStatus } | { ok: false; message: string }>;
+}

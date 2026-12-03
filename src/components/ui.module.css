@@ -1105,3 +1105,16 @@ a.button {
 .menuItem:active {
   background: var(--gold);
 }
+
+/* coffee shop */
+.cafeGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.cafeDone {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  animation: sheetUp 0.3s ease-out;
+}

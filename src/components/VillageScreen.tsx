@@ -36,6 +36,9 @@ import { DEMO_WISHES } from './demoWishes';
 import BakerySheet from './BakerySheet';
 import { demoBakery } from './demoBakery';
 import type { BakeryAccess } from '@/game/world/types';
+import CafeSheet from './CafeSheet';
+import cafeConfig from '@/config/cafe.json';
+import type { CafeAccess } from '@/game/world/types';
 import GiftSheet, { type GiftActions } from './GiftSheet';
 import SendSheet from './SendSheet';
 import ShareSheet from './ShareSheet';
@@ -48,7 +51,7 @@ const DevPanel =
     ? dynamic(() => import('./DevPanel'), { ssr: false })
     : null;
 
-type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share' | 'manage' | 'send' | 'gift' | 'friends' | 'wish' | 'bakery';
+type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share' | 'manage' | 'send' | 'gift' | 'friends' | 'wish' | 'bakery' | 'cafe';
 export type ScreenMode = 'demo' | 'owner' | 'visitor';
 
 const SETTINGS_KEY = 'sobok.settings.v1';
@@ -96,6 +99,8 @@ export interface VillageScreenProps {
   wishes?: WishActions;
   /** Anyone with a village: the bakery event. */
   bakery?: BakeryAccess;
+  /** Owner: the coffee shop easter egg. */
+  cafe?: CafeAccess;
 }
 
 export default function VillageScreen(props: VillageScreenProps) {
@@ -151,6 +156,16 @@ export default function VillageScreen(props: VillageScreenProps) {
   const demoBake = useMemo(() => (mode === 'demo' ? demoBakery(() => stateRef.current.bread ?? 0) : null), [mode]);
   const bakeryAccess = props.bakery ?? demoBake ?? undefined;
   const [oven, setOven] = useState<Record<string, number> | undefined>(undefined);
+  // coffee shop easter egg: the owner's, or the demo's
+  const cafeAccess: CafeAccess | undefined = props.cafe ?? (demoBake && store instanceof LocalVillageStore ? {
+    drink: async (menu: string) => {
+      const m = cafeConfig.menu.find((x) => x.key === menu);
+      if (!m) return { ok: false as const, message: '없는 메뉴예요.' };
+      if (stateRef.current.snowflakes < m.price) return { ok: false as const, message: '눈송이가 모자라요.' };
+      store.addSnowflakes(-m.price);
+      return { ok: true as const, status: demoBake.freshStart() };
+    },
+  } : undefined);
   useEffect(() => {
     if (sheet !== 'letter' || !bakeryAccess) return;
     bakeryAccess.status().then((st) => setOven(st.oven)).catch(() => setOven(undefined));
@@ -212,6 +227,8 @@ export default function VillageScreen(props: VillageScreenProps) {
       days: Math.max(0, Math.ceil((CHRISTMAS.getTime() - t.getTime()) / 86_400_000)),
     });
     setSpeech((prev) => ({ id: o.id, text: line, name: item(o.item).name, n: (prev?.n ?? 0) + 1 }));
+    // easter egg: your own coffee shop serves you coffee
+    if (o.item === cafeConfig.shopItem && cafeAccess && mode !== 'visitor') setTimeout(() => setSheet((sh) => (sh === 'none' ? 'cafe' : sh)), 1400);
     if (o.item === 'bakery' && bakeryAccess) setTimeout(() => setSheet((sh) => (sh === 'none' ? 'bakery' : sh)), 1400);
     if (o.item === 'postbox' && wishActions) setTimeout(() => setSheet((sh) => (sh === 'none' ? 'wish' : sh)), 1400);
     // visitors at the wish tree are offered the letter form, after a moment to read the line
@@ -697,6 +714,10 @@ export default function VillageScreen(props: VillageScreenProps) {
         {sheet === 'send' && <SendSheet onClose={() => setSheet('none')} />}
         {sheet === 'wish' && wishActions && <WishSheet actions={wishActions} onClose={() => setSheet('none')} say={say} />}
         {sheet === 'bakery' && bakeryAccess && <BakerySheet access={bakeryAccess} onClose={() => setSheet('none')} say={say} />}
+        {sheet === 'cafe' && cafeAccess && (
+          <CafeSheet access={cafeAccess} snowflakes={state.snowflakes} unlimited={!!state.isAdmin} onClose={() => setSheet('none')}
+            onBakery={bakeryAccess ? () => setSheet('bakery') : undefined} say={say} />
+        )}
         {sheet === 'friends' && props.friends && (
           <FriendsSheet actions={props.friends} myVillageHref={myVillageHref} currentSlug={state.slug} onClose={() => setSheet('none')} say={say} />
         )}

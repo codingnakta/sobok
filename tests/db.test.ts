@@ -483,6 +483,28 @@ test('bake bread, send it in a letter, spend received bread on bread-only things
   for (const line of rows.split('\n')) { const [have, sum] = line.split('|'); assert.equal(have, sum, line); }
 });
 
+test('a coffee from your own coffee shop lets you bake again today', { skip }, () => {
+  const O = '11111111-1111-1111-1111-111111111111';
+  psql(dbUrl, `update private.profiles set snowflakes = snowflakes + 60 where id = '${O}'`);
+  psql(dbUrl, `insert into private.snowflake_ledger (user_id, delta, reason) values ('${O}', 60, 'admin')`);
+  // the owner already baked 3 today (see the bakery test)
+  assert.equal(as('owner', "select public.bake_bread('stollen')").error, 'bake_limit');
+  // no coffee shop yet: no coffee
+  assert.equal(as('owner', "select public.drink_coffee('latte')").error, 'no_cafe');
+  const v = as('owner', 'select public.my_village()');
+  const shop = as('owner', `select public.place_object('coffee_shop', 0, ${v.size[1] - 2})`);
+  assert.equal(shop.ok, true, JSON.stringify(shop));
+  assert.equal(as('owner', "select public.drink_coffee('frappuccino')").error, 'invalid_input');
+  const before = as('owner', 'select public.my_village()').snowflakes;
+  const c = as('owner', "select public.drink_coffee('latte')");
+  assert.deepEqual([c.ok, c.snowflakes, c.bakedToday], [true, before - 4, 0]);
+  assert.equal(as('owner', "select public.bake_bread('stollen')").ok, true);
+  assert.equal(as('owner', 'select public.bakery_status()').bakedToday, 1);
+  // only your own coffee shop counts
+  assert.equal(as('friend', "select public.drink_coffee('latte')").error, 'no_cafe');
+  as('owner', `select public.remove_object('${shop.id}')`);
+});
+
 test('deleting an account removes its village but keeps letters it sent', { skip }, () => {
   const strangerSent = Number(psql(dbUrl, "select count(*) from private.messages where sender_key = 'u:33333333-3333-3333-3333-333333333333'"));
   assert.ok(strangerSent > 0);
