@@ -5,6 +5,8 @@ export interface Settings {
   snow: boolean;
   reducedMotion: boolean;
   follow: boolean;
+  /** Background carols. Off until the visitor turns it on. */
+  music: boolean;
 }
 
 export default function SettingsSheet({ value, onChange, onClose, onManage }: { value: Settings; onChange(v: Settings): void; onClose(): void; onManage?: () => void }) {
@@ -22,6 +24,7 @@ export default function SettingsSheet({ value, onChange, onClose, onManage }: { 
         <span className={s.sheetTitle}>설정</span>
         <button className={`${s.button} ${s.small}`} onClick={onClose}>닫기</button>
       </div>
+      {row('배경 음악', 'music')}
       {row('눈 내리기', 'snow')}
       {row('움직임 줄이기', 'reducedMotion')}
       {row('확대했을 때 캐릭터 따라가기', 'follow')}

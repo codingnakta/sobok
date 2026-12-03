@@ -3,6 +3,7 @@
 //   demo    - local sample village (landing preview, /demo, offline test link)
 //   owner   - your own village: mailbox, decorating, sharing
 //   visitor - a friend's village: walk around and leave a letter
+import { MusicPlayer, music } from '@/game/audio/music';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Environment } from '@/game/env/environment';
@@ -43,11 +44,11 @@ function initialSettings(): Settings {
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   try {
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null') as Partial<Settings> | null;
-    if (saved) return { snow: true, reducedMotion: !!reduced, follow: true, ...saved };
+    if (saved) return { snow: true, reducedMotion: !!reduced, follow: true, music: false, ...saved };
   } catch {
     // ignore unreadable settings
   }
-  return { snow: true, reducedMotion: !!reduced, follow: true };
+  return { snow: true, reducedMotion: !!reduced, follow: true, music: false };
 }
 
 export interface VillageScreenProps {
@@ -82,7 +83,14 @@ export default function VillageScreen(props: VillageScreenProps) {
   const [ready, setReady] = useState(false);
   const [env, setEnv] = useState<Environment | null>(null);
   const [sheet, setSheet] = useState<Sheet>('none');
-  const [settings, setSettings] = useState<Settings>(initialSettings);
+  const [settings, setSettingsState] = useState<Settings>(initialSettings);
+  const settingsRef = useRef(settings);
+  // music has to start inside the tap itself, or mobile browsers keep it silent
+  const setSettings = useCallback((v: Settings) => {
+    if (v.music !== settingsRef.current.music) music().setEnabled(v.music);
+    settingsRef.current = v;
+    setSettingsState(v);
+  }, []);
   const [showGrid, setShowGrid] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -205,6 +213,25 @@ export default function VillageScreen(props: VillageScreenProps) {
     window.addEventListener('resize', update);
     return () => { ro.disconnect(); window.removeEventListener('resize', update); };
   }, [ready, sheet]);
+
+  // background music: saved choice, day/night mood, pause while hidden
+  useEffect(() => {
+    const m = music();
+    if (process.env.NODE_ENV === 'development') (window as unknown as { __sobokMusic?: unknown }).__sobokMusic = { player: m, render: MusicPlayer.render };
+    if (settingsRef.current.music) m.setEnabled(true);
+    const unlock = () => m.unlock();
+    const vis = () => m.setVisible(document.visibilityState === 'visible');
+    window.addEventListener('pointerdown', unlock);
+    document.addEventListener('visibilitychange', vis);
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('visibilitychange', vis);
+      m.setEnabled(false);
+    };
+  }, []);
+  useEffect(() => {
+    if (env) music().setMood(env.lights >= 0.5 ? 'night' : 'day');
+  }, [env]);
 
   // push settings to the renderer
   useEffect(() => {
@@ -388,6 +415,10 @@ export default function VillageScreen(props: VillageScreenProps) {
               <PixelIcon name="snowflake" /> {state.snowflakes}
             </div>
           )}
+          <button className={`${s.button} ${s.iconButton}`} aria-label={settings.music ? '음악 끄기' : '음악 켜기'} aria-pressed={settings.music}
+            onClick={() => setSettings({ ...settings, music: !settings.music })}>
+            <PixelIcon name={settings.music ? 'music' : 'music_off'} />
+          </button>
           <button className={`${s.button} ${s.iconButton}`} aria-label="설정" onClick={() => setSheet(sheet === 'settings' ? 'none' : 'settings')}>
             <PixelIcon name="gear" />
           </button>

@@ -60,6 +60,14 @@ const ICONS = {
     rows: ['....a....', '...aba...', '..abbba..', '.abbbbba.', 'accccccca', '.cddcedc.', '.cddcedc.', '.ccccccc.'],
     colors: { a: '#76192c', b: '#dd5149', c: '#683326', d: '#ffd36b', e: '#2a1e2e' },
   },
+  music: {
+    rows: ['...aaaaaa', '...aaaaaa', '...a....a', '...a....a', '...a....a', '.aaa..aaa', 'abba.abba', 'abba.abba', '.aa...aa.'],
+    colors: { a: '#2a1e2e', b: '#c8902a' },
+  },
+  music_off: {
+    rows: ['c..aaaaaa', '.c.aaaaaa', '..ca....a', '...c....a', '...ac...a', '.aaa.caaa', 'aaaa.acaa', 'aaaa.aaca', '.aa...aac'],
+    colors: { a: '#9a96a8', c: '#dd5149' },
+  },
   gift_lid: {
     rows: ['...a...a...', '....a.a....', '.....a.....', 'bbbbbabbbbb', 'bcccbabcccb', 'bbbbbabbbbb'],
     colors: { a: '#f0c84c', b: '#b22b35', c: '#dd5149' },
