@@ -4,7 +4,6 @@ import s from './privacy.module.css';
 
 export const metadata: Metadata = { title: '개인정보 처리방침 | 소복소복' };
 
-const contact = site.contactEmail || '문의 이메일 준비 중';
 
 export default function PrivacyPage() {
   return (
@@ -112,7 +111,9 @@ export default function PrivacyPage() {
         <p>
           개인정보 보호책임자: {site.operatorName}
           <br />
-          문의: {contact}
+          문의: {site.contactEmail
+            ? <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+            : '문의 이메일 준비 중'}
         </p>
 
         <h2>10. 바뀌는 경우</h2>

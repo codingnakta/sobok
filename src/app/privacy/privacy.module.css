@@ -53,3 +53,10 @@
 .table th {
   background: var(--paper-2);
 }
+
+.doc a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
+}
