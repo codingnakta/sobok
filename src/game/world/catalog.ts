@@ -33,12 +33,44 @@ export function item(key: string): ItemDef {
 
 export const ECONOMY = economy;
 
-export const CABIN = {
-  size: starter.cabin.size as Tile,
-  spawn: starter.cabin.spawn as Tile,
-  /** Wall tiles free of windows and the door: along the back wall (j = 0) and the left wall (i = 0). */
-  wallSlots: starter.cabin.wallSlots as { back: number[]; left: number[] },
+/** Where the cabin's windows and door are, and how big the room is (square). */
+export interface CabinLayout {
+  size: number;
+  /** Back-wall tile (i, j = 0) with the front door. */
+  door: number;
+  windows: { back: number[]; left: number[] };
+}
+
+export const DEFAULT_CABIN: CabinLayout = {
+  size: starter.cabin.size[0],
+  door: starter.cabin.door,
+  windows: starter.cabin.windows,
 };
+
+export interface CabinInfo {
+  size: Tile;
+  /** Floor tile in front of the door: walking onto it leaves the cabin. Kept clear of furniture. */
+  door: Tile;
+  spawn: Tile;
+  /** Wall tiles free of windows and the door: along the back wall (j = 0) and the left wall (i = 0). */
+  wallSlots: { back: number[]; left: number[] };
+  layout: CabinLayout;
+}
+
+export function cabinOf(layout: CabinLayout = DEFAULT_CABIN): CabinInfo {
+  const n = layout.size;
+  const all = Array.from({ length: n }, (_, k) => k);
+  return {
+    size: [n, n],
+    door: [layout.door, 0],
+    spawn: [layout.door, 1],
+    wallSlots: {
+      back: all.filter((k) => k !== layout.door && !layout.windows.back.includes(k)),
+      left: all.filter((k) => !layout.windows.left.includes(k)),
+    },
+    layout,
+  };
+}
 
 export const sceneOfItem = (key: string): Scene => item(key).scene ?? 'outside';
 export const layerOf = (key: string): Layer => item(key).layer ?? 'object';

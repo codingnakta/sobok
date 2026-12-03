@@ -6,7 +6,7 @@ import { now } from '../env/clock';
 import { environmentAt, toHexNumber, type Environment } from '../env/environment';
 import { tileToWorld, worldToTile } from '../iso';
 import { gridOf } from '../rules/placement';
-import { CABIN, isFloorItem, isWallItem, sceneOf, setFootprints, spriteKeyOf } from '../world/catalog';
+import { cabinOf, isFloorItem, isWallItem, sceneOf, setFootprints, spriteKeyOf } from '../world/catalog';
 import { DEFAULT_LOOK, type Look } from '../world/cosmetics';
 import type { Grid } from '../world/grid';
 import type { VillageSource } from '../world/types';
@@ -17,9 +17,12 @@ import { Character } from './character';
 import { footprintTexture, gridTexture, solidTexture } from './pixels';
 import { Snow } from './snow';
 
+/** A spot on the cabin's back walls: tile k along the back wall (j = 0) or the left wall (i = 0). */
+export interface WallSpot { side: 'back' | 'left'; k: number }
+
 export interface RendererEvents {
   /** Edit mode: a tile (and the object on it, if any) was tapped. */
-  onEditTap?(tile: Tile | null, objectId: string | null): void;
+  onEditTap?(tile: Tile | null, objectId: string | null, wall: WallSpot | null): void;
   /** Play mode: the character reached an object the player tapped. */
   onInteract?(obj: PlacedObject): void;
   /** Inside the cabin, the character stepped onto the doormat. */
@@ -72,7 +75,10 @@ export class VillageRenderer {
   private world = new Container();
   private islandSprite = new Sprite();
   /** Sky seen through the cabin windows, tinted with the time of day. */
-  private skySprite = new Sprite();
+  private skyLayer = new Container();
+  /** The cabin's windows and door, laid on the plain walls. */
+  private wallDeco = new Container();
+  private cabinKey = '';
   private shadowWrap = new Container();
   private shadows = new Container();
   private topMask = new Sprite();
@@ -186,7 +192,7 @@ export class VillageRenderer {
     this.ghost.alpha = 0.75;
     this.ghost.visible = this.ghostMark.visible = this.selectMark.visible = false;
     this.overlay.addChild(this.gridOverlay, this.ghostMark, this.selectMark);
-    this.world.addChild(this.skySprite, this.islandSprite, this.shadowWrap, this.overlay, this.objects, this.fx);
+    this.world.addChild(this.islandSprite, this.skyLayer, this.wallDeco, this.shadowWrap, this.overlay, this.objects, this.fx);
     this.objects.addChild(this.character.node, this.ghost);
     this.app.stage.addChild(this.screenLayer, this.world, this.lights, this.frontLayer);
 
@@ -316,7 +322,7 @@ export class VillageRenderer {
     this.setGhost(null);
     this.selectMark.visible = false;
     this.sync(this.store.get(), true);
-    const want = scene === 'cabin' ? CABIN.spawn : this.outsideTile ?? this.store.get().spawn;
+    const want = scene === 'cabin' ? cabinOf(this.store.get().cabin).spawn : this.outsideTile ?? this.store.get().spawn;
     const spot = this.grid.free(want[0], want[1])
       ? want
       : this.grid.freeTiles().sort((a, b) => Math.hypot(a[0] - want[0], a[1] - want[1]) - Math.hypot(b[0] - want[0], b[1] - want[1]))[0] ?? want;
@@ -415,20 +421,16 @@ export class VillageRenderer {
     const m = this.assets.manifest;
     this.state = state;
     this.grid = gridOf(state, this.scene);
-    const size = this.scene === 'cabin' ? CABIN.size : state.size;
+    const cabin = cabinOf(state.cabin);
+    const size = this.scene === 'cabin' ? cabin.size : state.size;
 
     const islandKey = this.scene === 'cabin' ? `room_${size[0]}x${size[1]}` : `island_${size[0]}x${size[1]}`;
     if (islandKey !== this.islandKey) {
       const isl = m.objects[islandKey];
-      const grew = this.islandKey.startsWith('island_') && islandKey.startsWith('island_');
+      const grew = this.islandKey !== '' && this.islandKey.slice(0, 5) === islandKey.slice(0, 5);
       this.islandKey = islandKey;
       this.islandSprite.texture = this.assets.get(isl.base.file).texture;
       this.islandSprite.position.set(-isl.base.anchor[0], -isl.base.anchor[1]);
-      this.skySprite.visible = !!isl.sky;
-      if (isl.sky) {
-        this.skySprite.texture = this.assets.get(isl.sky.file).texture;
-        this.skySprite.position.set(-isl.sky.anchor[0], -isl.sky.anchor[1]);
-      }
       this.topMask.texture = this.assets.get(isl.topMask!.file).texture;
       this.topMask.position.set(-isl.topMask!.anchor[0], -isl.topMask!.anchor[1]);
       const g = gridTexture(size[0], size[1]);
@@ -437,6 +439,8 @@ export class VillageRenderer {
       // the island grew: frame it again
       if (grew) this.layout();
     }
+
+    this.syncCabinWalls(state);
 
     const here = state.objects.filter((o) => sceneOf(o) === this.scene);
     const alive = new Set(here.map((o) => o.id));
@@ -610,6 +614,32 @@ export class VillageRenderer {
     this.layout(false);
   }
 
+  /** Windows and the door on the cabin's walls (rebuilt when they move or the room grows). */
+  private syncCabinWalls(state: VillageState): void {
+    const c = cabinOf(state.cabin).layout;
+    const key = this.scene === 'cabin' ? JSON.stringify(c) : '';
+    if (key === this.cabinKey) return;
+    this.cabinKey = key;
+    for (const layer of [this.skyLayer, this.wallDeco]) for (const ch of layer.removeChildren()) ch.destroy();
+    if (this.scene !== 'cabin') return;
+    const m = this.assets.manifest;
+    const put = (spriteKey: string, at: Tile) => {
+      const spr = m.objects[spriteKey];
+      const o = tileToWorld(at[0], at[1]);
+      if (spr.sky) {
+        const sky = new Sprite(this.assets.get(spr.sky.file).texture);
+        sky.position.set(o.x - spr.sky.anchor[0], o.y - spr.sky.anchor[1]);
+        this.skyLayer.addChild(sky);
+      }
+      const base = new Sprite(this.assets.get(spr.base.file).texture);
+      base.position.set(o.x - spr.base.anchor[0], o.y - spr.base.anchor[1]);
+      this.wallDeco.addChild(base);
+    };
+    for (const k of c.windows.back) if (k < c.size) put('cabin_window_back', [k, 0]);
+    for (const k of c.windows.left) if (k < c.size) put('cabin_window_left', [0, k]);
+    put('cabin_door_back', [c.door, 0]);
+  }
+
   private islandBounds() {
     const isl = this.assets.manifest.objects[this.islandKey];
     const x0 = -isl.base.anchor[0], y0 = -isl.base.anchor[1];
@@ -776,15 +806,21 @@ export class VillageRenderer {
    * (A point on the wall projects to floor coordinates just outside the room.)
    */
   private wallTile(i: number, j: number): Tile | null {
-    const [w, d] = CABIN.size;
+    const w = this.wallSpot(i, j);
+    return w ? (w.side === 'back' ? [w.k, 0] : [0, w.k]) : null;
+  }
+
+  /** Which wall tile a point just outside the room's floor lies on (screen-wise, on the wall). */
+  private wallSpot(i: number, j: number): WallSpot | null {
+    const [w, d] = cabinOf(this.state.cabin).size;
     const tallest = 44 / 16; // wall height in tiles
     if (j < 0 && j >= -tallest && j <= i) {
       const x = Math.floor(i - j);
-      if (x >= 0 && x < w) return [x, 0];
+      if (x >= 0 && x < w) return { side: 'back', k: x };
     }
     if (i < 0 && i >= -tallest) {
       const y = Math.floor(j - i);
-      if (y >= 0 && y < d) return [0, y];
+      if (y >= 0 && y < d) return { side: 'left', k: y };
     }
     return null;
   }
@@ -794,10 +830,11 @@ export class VillageRenderer {
     const hit = this.hitObject(w.x, w.y);
     const tt = worldToTile(w.x, w.y);
     let tile: Tile | null = this.grid.inside(Math.floor(tt.i), Math.floor(tt.j)) ? [Math.floor(tt.i), Math.floor(tt.j)] : null;
+    const wall = !tile && this.scene === 'cabin' ? this.wallSpot(tt.i, tt.j) : null;
     if (!tile && this.scene === 'cabin') tile = this.wallTile(tt.i, tt.j);
 
     if (this.mode === 'edit') {
-      this.events.onEditTap?.(tile, hit ? hit.obj.id : null);
+      this.events.onEditTap?.(tile, hit ? hit.obj.id : null, wall);
       return;
     }
     const from = this.character.headingTile;
@@ -816,7 +853,7 @@ export class VillageRenderer {
     const path = this.grid.path(from, tile);
     if (!path) return;
     this.follow = this.zoom > this.fitZoom + 1e-6;
-    const door: Tile = [CABIN.spawn[0], 0];
+    const door = cabinOf(this.state.cabin).door;
     const exiting = this.scene === 'cabin' && tile[0] === door[0] && tile[1] === door[1];
     this.character.walk(path, exiting ? () => this.events.onExitDoor?.() : null);
     this.marker(tile);
@@ -861,7 +898,7 @@ export class VillageRenderer {
       const [r, g, bl] = env.sky[1];
       this.interiorBg.tint = toHexNumber([r * 0.42 + 6, g * 0.42 + 4, bl * 0.42 + 8]);
       // the windows show the real sky: near the horizon, so take a lower stop of the gradient
-      this.skySprite.tint = toHexNumber(env.sky[Math.min(3, env.sky.length - 1)]);
+      this.skyLayer.tint = toHexNumber(env.sky[Math.min(3, env.sky.length - 1)]);
       if (!this.reveal) {
         this.lights.alpha = 0.5 + 0.5 * n;
         this.lights.visible = true;

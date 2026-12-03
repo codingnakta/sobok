@@ -3,7 +3,7 @@
 import { api, errorText, toVillageState } from '@/lib/api';
 import { checkPlacement, PLACE_ERROR_TEXT, pendingCost } from '../rules/placement';
 import { item, sceneOf, sceneOfItem } from './catalog';
-import type { PendingCost, PlaceResult, RemoveResult, Scene, Tile, VillageSource, VillageState } from './types';
+import type { Outcome, PendingCost, PlaceResult, RemoveResult, Scene, Tile, VillageSource, VillageState } from './types';
 import type { Look, Slot } from './cosmetics';
 
 const POLL_MS = 45_000;
@@ -175,6 +175,28 @@ export class RemoteVillageStore implements VillageSource {
       const r = await api.expandVillage();
       if (!r.ok || !r.size) return { ok: false, message: errorText(r.error) };
       this.set({ ...this.state, size: r.size, snowflakes: r.snowflakes ?? this.state.snowflakes });
+      return { ok: true };
+    } catch {
+      return { ok: false, message: errorText(undefined) };
+    }
+  }
+
+  async expandCabin(): Promise<Outcome> {
+    try {
+      const r = await api.expandCabin();
+      if (!r.ok || !r.cabin) return { ok: false, message: errorText(r.error) };
+      this.set({ ...this.state, cabin: r.cabin, snowflakes: r.snowflakes ?? this.state.snowflakes });
+      return { ok: true };
+    } catch {
+      return { ok: false, message: errorText(undefined) };
+    }
+  }
+
+  async setCabinLayout(door: number, windows: { back: number[]; left: number[] }): Promise<Outcome> {
+    try {
+      const r = await api.setCabinLayout(door, windows);
+      if (!r.ok || !r.cabin) return { ok: false, message: errorText(r.error) };
+      this.set({ ...this.state, cabin: r.cabin });
       return { ok: true };
     } catch {
       return { ok: false, message: errorText(undefined) };

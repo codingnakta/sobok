@@ -51,7 +51,7 @@ const settings: Record<string, unknown> = {
   economy,
   letters,
   starter_village: { size: starter.size, spawn: starter.spawn },
-  cabin: { size: starter.cabin.size, spawn: starter.cabin.spawn, wallSlots: starter.cabin.wallSlots },
+  cabin: { size: starter.cabin.size, door: starter.cabin.door, windows: starter.cabin.windows },
   unlock_at: env.christmas,
   cafe: { shopItem: read('src/config/cafe.json').shopItem, menu: Object.fromEntries(read('src/config/cafe.json').menu.map((m: { key: string; price: number }) => [m.key, m.price])) },
   santa: { maxWishes: read('src/config/santa.json').maxWishes },

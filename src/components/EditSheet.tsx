@@ -33,6 +33,8 @@ interface Props {
   wardrobe?: WardrobeActions;
   /** Island: current size and a way to grow it. */
   land?: { size: [number, number]; expand(): void; busy: boolean };
+  /** Cabin: room size, a way to grow it, and the door-and-windows mode. */
+  room?: { size: number; expand(): void; busy: boolean; layoutMode: 'window' | 'door' | null; setLayout?(m: 'window' | 'door' | null): void };
   say?(t: string): void;
   /** How many of an item wait in the storage box (free to place). */
   stored?(key: string): number;
@@ -50,6 +52,10 @@ export default function EditSheet(p: Props) {
   const [tab, setTab] = useState<'place' | 'look'>('place');
   const [newLook, seeLook] = useNew('look');
   const [newLand] = useNew('land');
+  const [newRoom] = useNew('room');
+  const sawRoom = p.scene === 'cabin' && !!p.room;
+  useEffect(() => () => { if (sawRoom) markSeen('room'); }, [sawRoom]);
+  const layout = p.scene === 'cabin' && !!p.room?.layoutMode;
   // the land row has been seen once the sheet closes
   const sawLand = p.scene === 'outside' && !!p.land;
   useEffect(() => () => { if (sawLand) markSeen('land'); }, [sawLand]);
@@ -165,7 +171,36 @@ export default function EditSheet(p: Props) {
       )}
 
 
-      {!p.selectedItem && !p.selectedObject && (p.onStoreAll || (p.scene === 'outside' && p.land)) && (
+      {!p.selectedItem && !p.selectedObject && p.scene === 'cabin' && p.room && (
+        <div className={s.toolRow}>
+          {p.onStoreAll && !layout && (
+            <button className={`${s.button} ${s.small}`} onClick={() => setAsking('storeAll')}>모두 집어넣기</button>
+          )}
+          {!layout && (
+            <div className={s.landRow}>
+              <NewDot show={newRoom} />
+              <span className={s.hint}>방 {p.room.size}×{p.room.size}</span>
+              {p.room.size >= ECONOMY.maxCabinSize ? (
+                <span className={s.hint}>가장 커요</span>
+              ) : (
+                <button className={`${s.button} ${s.small}`} disabled={p.room.busy || (!p.unlimited && p.snowflakes < ECONOMY.cabinExpandPrice)} onClick={p.room.expand}>
+                  넓히기 <PixelIcon name="snowflake" size={1} /> {ECONOMY.cabinExpandPrice}
+                </button>
+              )}
+            </div>
+          )}
+          {p.room.setLayout && !layout && (
+            <button className={`${s.button} ${s.small}`} onClick={() => p.room!.setLayout!('window')}>문·창문</button>
+          )}
+          {p.room.setLayout && layout && (<>
+            <button className={s.chipButton} aria-pressed={p.room.layoutMode === 'window'} onClick={() => p.room!.setLayout!('window')}>창문 달기·떼기</button>
+            <button className={s.chipButton} aria-pressed={p.room.layoutMode === 'door'} onClick={() => p.room!.setLayout!('door')}>문 옮기기</button>
+            <button className={`${s.button} ${s.small}`} onClick={() => p.room!.setLayout!(null)}>다 됐어요</button>
+          </>)}
+        </div>
+      )}
+
+      {!p.selectedItem && !p.selectedObject && p.scene === 'outside' && (p.onStoreAll || p.land) && (
         <div className={s.toolRow}>
           {p.onStoreAll && (
             <button className={`${s.button} ${s.small}`} onClick={() => setAsking('storeAll')}>모두 집어넣기</button>
@@ -185,7 +220,11 @@ export default function EditSheet(p: Props) {
           )}
         </div>
       )}
-      {shopTab === 'storage' && inBox.length === 0 && !p.selectedItem ? (
+      {layout ? (
+        <p className={`${s.hint} ${s.emptyBox}`}>{p.room?.layoutMode === 'door'
+          ? '오른쪽 뒤 벽에서 문을 달 자리를 눌러요. 그 자리에 창문이 있었다면 문으로 바뀌어요.'
+          : '벽을 누르면 창문이 생기고, 창문을 다시 누르면 떼어져요. 벽 장식이 걸린 자리는 먼저 장식을 옮겨 주세요.'}</p>
+      ) : shopTab === 'storage' && inBox.length === 0 && !p.selectedItem ? (
         <p className={`${s.hint} ${s.emptyBox}`}>보관함이 비어 있어요. 놓인 물건을 눌러 집어넣거나 &lsquo;모두 집어넣기&rsquo;를 눌러 보세요.</p>
       ) : (
       <div className={s.items}>

@@ -1,8 +1,8 @@
 // Demo village kept in localStorage (used for the landing page, /demo and the offline preview).
 import starter from '@/config/starter-village.json';
 import letters from '@/config/letters.json';
-import { ECONOMY, footprintOf, item, sceneOf, sceneOfItem } from './catalog';
-import { PLACE_ERROR_TEXT, checkPlacement, pendingCost } from '../rules/placement';
+import { cabinOf, ECONOMY, footprintOf, item, sceneOf, sceneOfItem } from './catalog';
+import { LAYOUT_ERROR_TEXT, PLACE_ERROR_TEXT, cabinLayoutError, checkPlacement, pendingCost } from '../rules/placement';
 import type { PendingCost, PlaceResult, PlacedObject, RemoveResult, Scene, Tile, VillageSource, VillageState } from './types';
 import { cosmetic, isOwned, type Look, type Slot } from './cosmetics';
 import { CHRISTMAS, now } from '../env/clock';
@@ -201,6 +201,21 @@ export class LocalVillageStore implements VillageSource {
     if (w >= ECONOMY.maxIslandSize) return { ok: false, message: '이미 가장 큰 섬이에요.' };
     if (this.state.snowflakes < ECONOMY.expandPrice) return { ok: false, message: PLACE_ERROR_TEXT.not_enough };
     this.set({ ...this.state, size: [w + 1, d + 1], snowflakes: this.state.snowflakes - ECONOMY.expandPrice });
+    return { ok: true };
+  }
+
+  async expandCabin(): Promise<{ ok: true } | { ok: false; message: string }> {
+    const c = cabinOf(this.state.cabin).layout;
+    if (c.size >= ECONOMY.maxCabinSize) return { ok: false, message: '이미 가장 큰 방이에요.' };
+    if (this.state.snowflakes < ECONOMY.cabinExpandPrice) return { ok: false, message: PLACE_ERROR_TEXT.not_enough };
+    this.set({ ...this.state, cabin: { ...c, size: c.size + 1 }, snowflakes: this.state.snowflakes - ECONOMY.cabinExpandPrice });
+    return { ok: true };
+  }
+
+  async setCabinLayout(door: number, windows: { back: number[]; left: number[] }): Promise<{ ok: true } | { ok: false; message: string }> {
+    const err = cabinLayoutError(this.state, { door, windows });
+    if (err) return { ok: false, message: LAYOUT_ERROR_TEXT[err] };
+    this.set({ ...this.state, cabin: { ...cabinOf(this.state.cabin).layout, door, windows } });
     return { ok: true };
   }
 

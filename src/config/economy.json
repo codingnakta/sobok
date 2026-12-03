@@ -11,5 +11,7 @@
   ],
   "giftDailyLimit": 20,
   "expandPrice": 50,
-  "maxIslandSize": 16
+  "maxIslandSize": 16,
+  "cabinExpandPrice": 40,
+  "maxCabinSize": 10
 }

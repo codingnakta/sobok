@@ -3,7 +3,7 @@
 // on this device. Add a key here when something new ships; rename a key to show its dot again.
 import { useCallback, useSyncExternalStore } from 'react';
 
-export const NEW_FEATURES = ['edit', 'look', 'land', 'friends', 'blizzard', 'music', 'send', 'gift', 'talk', 'wish', 'bakery'] as const;
+export const NEW_FEATURES = ['edit', 'look', 'land', 'friends', 'blizzard', 'music', 'send', 'gift', 'talk', 'wish', 'bakery', 'room'] as const;
 export type Feature = (typeof NEW_FEATURES)[number];
 
 const KEY = 'sobok.seen.v1';

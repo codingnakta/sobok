@@ -22,59 +22,35 @@ function windowPane(u: number, z: number, u0: number, u1: number, z0: number, z1
   return { m: 'windowSky', shift: z > z1 - 6 ? -1 : z < z0 + 6 ? 1 : 0 };
 }
 
-/** Room with a plank floor and two papered back walls (windows and a door). */
+/** Room with a plank floor and two plain papered back walls. Windows and the door hang on it as overlays. */
 export function room(w: number, d: number): ObjectRecipe {
   const W = w * TILE, D = d * TILE;
   const floorMat: MatFn = (p, n) => {
     const [x, y] = p;
     if (n[2] > 0.5) {
-      // doormat in front of the door (tile 4,0)
-      if (x > W - 29 && x < W - 19 && y > 2 && y < 13) {
-        const edge = Math.min(x - (W - 29), W - 19 - x, y - 2, 13 - y);
-        return edge < 1.2 ? 'cream' : { m: 'fabric', shift: Math.floor(y) % 2 ? -1 : 0 };
-      }
       // planks run along Y; staggered seams
       const plank = Math.floor(x / 5);
       const seam = x % 5 < 0.6 || (y + hash2(plank, 1, 3) * 24) % 24 < 0.7;
-      return { m: 'floor', shift: seam ? -1 : plank % 2 ? 0 : -0 };
+      return { m: 'floor', shift: seam ? -1 : 0 };
     }
     return { m: 'floor', shift: -1 };
   };
-  const wallMat = (along: number, z: number, n0: number): MaterialKey | { m: MaterialKey; shift: number } => {
+  const wallMat = (along: number, z: number): MaterialKey | { m: MaterialKey; shift: number } => {
     if (z < 12) return { m: 'wood', shift: along % 8 < 0.8 ? -1 : 0 }; // wainscot panels
     if (z < 13.5) return 'woodLight';
     if (z > WALL_H - 2) return 'woodLight';
-    void n0;
     return Math.floor(along / 4) % 2 === 0 ? 'wallpaper' : { m: 'wallpaper', shift: 1 };
   };
   // back-right wall (y < 0): faces the room with its +Y side
   const wallY: MatFn = (p, n) => {
-    const [x, , z] = p;
     if (n[2] > 0.5) return 'woodLight';
-    if (n[1] > 0.5) {
-      const win = windowPane(x, z, 22, 42, 17, 33);
-      if (win) return win;
-      // door with a wreath
-      if (inRect(x, z, W - 30, W - 16, -1, 28)) {
-        if (x < W - 29 || x > W - 17 || z > 27) return 'woodLight';
-        const r = Math.hypot(x - (W - 23), z - 20);
-        if (r < 3 && r > 1.6) return 'pine';
-        if (Math.abs(x - (W - 23)) < 0.8 && z < 18 && z > 16.5) return 'red';
-        return { m: 'door', shift: Math.floor(x) % 3 === 0 ? -1 : 0 };
-      }
-      return wallMat(x, z, 1);
-    }
+    if (n[1] > 0.5) return wallMat(p[0], p[2]);
     return { m: 'wood', shift: -1 };
   };
   // back-left wall (x < 0): faces the room with its +X side
   const wallX: MatFn = (p, n) => {
-    const [, y, z] = p;
     if (n[2] > 0.5) return 'woodLight';
-    if (n[0] > 0.5) {
-      const win = windowPane(y, z, D - 48, D - 28, 17, 33);
-      if (win) return win;
-      return wallMat(y, z, 0);
-    }
+    if (n[0] > 0.5) return wallMat(p[1], p[2]);
     return { m: 'wood', shift: -1 };
   };
   return {
@@ -87,6 +63,43 @@ export function room(w: number, d: number): ObjectRecipe {
     ],
   };
 }
+
+/** A window for one wall tile: on the back wall (along x) or the left wall (along y). */
+export function cabinWindow(side: 'back' | 'left'): ObjectRecipe {
+  const u0 = 1.5, u1 = 14.5, z0 = 17, z1 = 33;
+  const pane: MatFn = (p) => windowPane(side === 'back' ? p[0] : p[1], p[2], u0, u1, z0, z1) ?? 'woodLight';
+  const parts: Part[] = side === 'back'
+    ? [part(box(u0, 0, z0, u1, 0.5, z1), pane, { castShadow: false }), part(box(u0 - 0.5, 0, z0 - 1.2, u1 + 0.5, 1.6, z0), 'woodLight', { castShadow: false })]
+    : [part(box(0, u0, z0, 0.5, u1, z1), pane, { castShadow: false }), part(box(0, u0 - 0.5, z0 - 1.2, 1.6, u1 + 0.5, z0), 'woodLight', { castShadow: false })];
+  return { key: `cabin_window_${side}`, footprint: [1, 1], parts };
+}
+
+/** The front door on the back wall, with its wreath and a doormat in front. */
+export function cabinDoor(): ObjectRecipe {
+  const x0 = 2, x1 = 14;
+  const door: MatFn = (p) => {
+    const [x, , z] = p;
+    if (x < x0 + 1 || x > x1 - 1 || z > 27) return 'woodLight';
+    const r = Math.hypot(x - 8, z - 20);
+    if (r < 3 && r > 1.6) return 'pine';
+    if (Math.abs(x - 8) < 0.8 && z < 18 && z > 16.5) return 'red';
+    return { m: 'door', shift: Math.floor(x) % 3 === 0 ? -1 : 0 };
+  };
+  const mat: MatFn = (p) => {
+    const [x, y] = p;
+    const edge = Math.min(x - 3, 13 - x, y - 2, 13 - y);
+    return edge < 1.2 ? 'cream' : { m: 'fabric', shift: Math.floor(y) % 2 ? -1 : 0 };
+  };
+  return {
+    key: 'cabin_door_back', footprint: [1, 1],
+    parts: [
+      part(box(x0, 0, 0, x1, 0.5, 28), door, { castShadow: false }),
+      part(box(3, 2, 0, 13, 13, 0.4), mat, { castShadow: false }),
+    ],
+  };
+}
+
+export const CABIN_PARTS = (): ObjectRecipe[] => [cabinWindow('back'), cabinWindow('left'), cabinDoor()];
 
 // ----------------------------------------------------------------- furniture
 

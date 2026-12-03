@@ -7,10 +7,10 @@ import { MusicPlayer, music } from '@/game/audio/music';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Environment } from '@/game/env/environment';
-import { VillageRenderer } from '@/game/render/VillageRenderer';
+import { VillageRenderer, type WallSpot } from '@/game/render/VillageRenderer';
 import { STORY, composeStory } from '@/game/render/story';
 import { PLACE_ERROR_TEXT, checkPlacement, inStorage, pendingCost, wallRotFor } from '@/game/rules/placement';
-import { isWallItem, item, layerOf } from '@/game/world/catalog';
+import { cabinOf, isWallItem, item, layerOf } from '@/game/world/catalog';
 import { LocalVillageStore } from '@/game/world/store';
 import type { PlacedObject, Scene, Tile, VillageSource } from '@/game/world/types';
 import type { Mailbox, MailboxMessage } from '@/lib/api';
@@ -192,11 +192,13 @@ export default function VillageScreen(props: VillageScreenProps) {
 
   // handlers the renderer calls; kept in a ref so the renderer is created once
   const handlers = useRef({
-    onEditTap: (_t: Tile | null, _id: string | null) => {},
+    onEditTap: (_t: Tile | null, _id: string | null, _w: WallSpot | null) => {},
     onInteract: (_o: PlacedObject) => {},
     onExitDoor: () => {},
   });
-  handlers.current.onEditTap = (tile, id) => {
+  handlers.current.onEditTap = (tile, id, wall) => {
+    // moving the door and windows: only taps on the walls count
+    if (layoutMode) { if (wall) void tapWall(wall); return; }
     // carrying furniture over a rug or pond: the tap means "put it here", not "pick up the rug"
     const hit = id ? state.objects.find((o) => o.id === id) : null;
     const carrying = selectedItem ?? state.objects.find((o) => o.id === selectedId)?.item ?? null;
@@ -259,7 +261,7 @@ export default function VillageScreen(props: VillageScreenProps) {
     let cancelled = false;
     let r: VillageRenderer | null = null;
     VillageRenderer.create(holder.current!, store, {
-      onEditTap: (t, id) => handlers.current.onEditTap(t, id),
+      onEditTap: (t, id, w) => handlers.current.onEditTap(t, id, w),
       onInteract: (o) => handlers.current.onInteract(o),
       onExitDoor: () => handlers.current.onExitDoor(),
       onEnvironment: (e) => setEnv(e),
@@ -416,9 +418,9 @@ export default function VillageScreen(props: VillageScreenProps) {
   }, [editing, ready]);
 
   // wall items hang on whichever back wall the tapped tile touches
-  const placeRot = selectedItem && ghostAt && isWallItem(selectedItem) ? wallRotFor(ghostAt, ghostRot) ?? 0 : ghostRot;
+  const placeRot = selectedItem && ghostAt && isWallItem(selectedItem) ? wallRotFor(state, ghostAt, ghostRot) ?? 0 : ghostRot;
   const canTurnGhost = !!selectedItem && (isWallItem(selectedItem)
-    ? !!ghostAt && wallRotFor(ghostAt, 0) !== wallRotFor(ghostAt, 3)
+    ? !!ghostAt && wallRotFor(state, ghostAt, 0) !== wallRotFor(state, ghostAt, 3)
     : !!item(selectedItem).rotatable);
 
   const ghostError = useMemo(() => {
@@ -464,12 +466,53 @@ export default function VillageScreen(props: VillageScreenProps) {
     if (!selectedId || busy) return;
     const o = state.objects.find((x) => x.id === selectedId);
     if (!o) return;
-    const rot = isWallItem(o.item) ? wallRotFor(to, o.rot ?? 0) ?? undefined : undefined;
+    const rot = isWallItem(o.item) ? wallRotFor(state, to, o.rot ?? 0) ?? undefined : undefined;
     setBusy(true);
     const res = await store.move(selectedId, to, renderer.current?.characterTile(), rot);
     setBusy(false);
     if (!res.ok) { say(res.message); return; }
     say(`${eulReul(item(o.item).name)} 옮겼어요.`);
+  };
+
+  // cabin: a bigger room, and a mode where tapping a wall puts a window in or moves the door
+  const [layoutMode, setLayoutMode] = useState<'window' | 'door' | null>(null);
+  useEffect(() => { if (!editing || scene !== 'cabin') setLayoutMode(null); }, [editing, scene]);
+  const expandCabin = async () => {
+    if (!store.expandCabin || busy) return;
+    setBusy(true);
+    const res = await store.expandCabin();
+    setBusy(false);
+    if (!res.ok) { say(res.message); return; }
+    const n = cabinOf(store.get().cabin).size[0];
+    say(`방이 넓어졌어요! 이제 ${n}×${n} 크기예요.`);
+  };
+  const tapWall = async (w: WallSpot) => {
+    if (!store.setCabinLayout || busy) return;
+    const c = cabinOf(state.cabin).layout;
+    let door = c.door;
+    let back = c.windows.back;
+    let left = c.windows.left;
+    let done: string;
+    if (layoutMode === 'door') {
+      if (w.side === 'left') { say('문은 오른쪽 뒤 벽에만 달 수 있어요.'); return; }
+      if (w.k === door) return;
+      back = back.filter((k) => k !== w.k);
+      door = w.k;
+      done = '문을 옮겼어요.';
+    } else if (w.side === 'back' && w.k === door) {
+      say('문이 있는 자리예요. 문은 \'문 옮기기\'로 옮겨요.');
+      return;
+    } else {
+      const list = w.side === 'back' ? back : left;
+      const has = list.includes(w.k);
+      const next = has ? list.filter((k) => k !== w.k) : [...list, w.k];
+      if (w.side === 'back') back = next; else left = next;
+      done = has ? '창문을 뗐어요.' : '창문을 달았어요.';
+    }
+    setBusy(true);
+    const res = await store.setCabinLayout(door, { back: [...back].sort((a, b) => a - b), left: [...left].sort((a, b) => a - b) });
+    setBusy(false);
+    say(res.ok ? done : res.message);
   };
 
   const expandLand = async () => {
@@ -723,6 +766,10 @@ export default function VillageScreen(props: VillageScreenProps) {
             canTurnGhost={canTurnGhost}
             wardrobe={wardrobe}
             land={store.expandLand ? { size: state.size, expand: expandLand, busy } : undefined}
+            room={store.expandCabin ? {
+              size: cabinOf(state.cabin).size[0], expand: expandCabin, busy,
+              layoutMode, setLayout: store.setCabinLayout ? (m) => { setLayoutMode(m); setSelectedItem(null); setGhostAt(null); setSelectedId(null); } : undefined,
+            } : undefined}
             stored={(k) => inStorage(state, k)}
             pending={pendingCost(state)}
             onBuy={buyPending}

@@ -12,7 +12,7 @@ import { TILE, render, rotateParts, rotatePoint, toScreen, type Rendered, type V
 import { readFileSync } from 'node:fs';
 import { paletteSize } from '../pixel/palette.ts';
 import { ALL_OBJECTS, island, type ObjectRecipe } from './objects.ts';
-import { INTERIOR_OBJECTS, room } from './interior.ts';
+import { CABIN_PARTS, INTERIOR_OBJECTS, room } from './interior.ts';
 import { CHARACTER_FRAME_NAMES, ORNAMENT_COLORS, ornament, star } from './pixelmaps.ts';
 import { avatarLayers } from './avatar.ts';
 import { rgb } from '../pixel/palette.ts';
@@ -54,7 +54,7 @@ export function renderRecipe(r: ObjectRecipe): Rendered {
   return render(r.parts, {
     glow: r.glow,
     groundLights: r.groundLights,
-    groundShadow: !r.key.startsWith('island') && !r.key.startsWith('room'),
+    groundShadow: !r.key.startsWith('island') && !r.key.startsWith('room') && !r.key.startsWith('cabin_'),
     innerLines: true,
   });
 }
@@ -126,7 +126,8 @@ export function buildAll(): Record<string, unknown> {
   // every island size a village can grow to (8x8 up to the limit, one tile at a time)
   const economy = JSON.parse(readFileSync('src/config/economy.json', 'utf8'));
   const islands = Array.from({ length: economy.maxIslandSize - 7 }, (_, k) => island(8 + k, 8 + k));
-  const recipes = [...base, ...rotated, ...islands, room(6, 6)];
+  const rooms = Array.from({ length: economy.maxCabinSize - 5 }, (_, k) => room(6 + k, 6 + k));
+  const recipes = [...base, ...rotated, ...islands, ...rooms, ...CABIN_PARTS()];
   for (const r of recipes) {
     const t0 = Date.now();
     const out = renderRecipe(r);

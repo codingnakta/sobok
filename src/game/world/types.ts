@@ -1,4 +1,5 @@
 import type { Look, Slot } from './cosmetics';
+import type { CabinLayout } from './catalog';
 export type Tile = [number, number];
 export type Scene = 'outside' | 'cabin';
 
@@ -42,6 +43,8 @@ export interface VillageState {
   /** The owner's character and wardrobe ("slot:key" for bought things). */
   look?: Partial<Look>;
   ownedCosmetics?: string[];
+  /** Room size and where its windows and door are (default layout when missing). */
+  cabin?: CabinLayout;
   unlockAt?: string;
 }
 
@@ -69,6 +72,10 @@ export interface VillageSource {
   storeAll?(scene: Scene): Promise<{ ok: true; stored: number } | { ok: false; message: string }>;
   /** Grow the island one tile wider and deeper (owner and demo). */
   expandLand?(): Promise<{ ok: true } | { ok: false; message: string }>;
+  /** Grow the cabin room one tile each way (owner and demo). */
+  expandCabin?(): Promise<Outcome>;
+  /** Move the door or put windows in and take them out (owner and demo). */
+  setCabinLayout?(door: number, windows: { back: number[]; left: number[] }): Promise<Outcome>;
   /** Dress-up (owner and demo). */
   buyCosmetic?(slot: Slot, key: string): Promise<{ ok: true } | { ok: false; message: string }>;
   saveLook?(look: Look): Promise<{ ok: true } | { ok: false; message: string }>;

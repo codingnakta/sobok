@@ -1,9 +1,9 @@
 // Placement and economy rules. Pure functions so the server can reuse them later.
-import { CABIN, ECONOMY, footprintOf, isFloorItem, isWallItem, item, layerOf, sceneOf, sceneOfItem, type Layer } from '../world/catalog';
+import { cabinOf, type CabinLayout, ECONOMY, footprintOf, isFloorItem, isWallItem, item, layerOf, sceneOf, sceneOfItem, type Layer } from '../world/catalog';
 import { Grid } from '../world/grid';
 import type { PendingCost, Scene, Tile, VillageState } from '../world/types';
 
-export type PlaceError = 'not_for_sale' | 'not_enough' | 'not_enough_bread' | 'occupied' | 'blocks_path' | 'out_of_bounds' | 'not_on_wall';
+export type PlaceError = 'not_for_sale' | 'not_enough' | 'not_enough_bread' | 'occupied' | 'blocks_path' | 'out_of_bounds' | 'not_on_wall' | 'blocks_door';
 
 export const PLACE_ERROR_TEXT: Record<PlaceError, string> = {
   not_for_sale: '이 아이템은 살 수 없어요.',
@@ -13,10 +13,11 @@ export const PLACE_ERROR_TEXT: Record<PlaceError, string> = {
   blocks_path: '여기에 두면 길이 막혀요.',
   out_of_bounds: '섬 밖에는 둘 수 없어요.',
   not_on_wall: '뒤쪽 벽에 붙은 칸 중 창문과 문이 없는 곳에 걸 수 있어요.',
+  blocks_door: '문 앞은 비워 둬야 드나들 수 있어요.',
 };
 
 export function sceneSize(v: VillageState, scene: Scene): Tile {
-  return scene === 'cabin' ? CABIN.size : v.size;
+  return scene === 'cabin' ? cabinOf(v.cabin).size : v.size;
 }
 
 /** Tiles taken in one layer of a scene (rugs and wall decorations never block walking). */
@@ -56,9 +57,10 @@ export function inStorage(v: VillageState, itemKey: string): number {
  * Which way a wall item hangs at `at`: 0 = on the back wall (j = 0), 3 = on the left wall (i = 0).
  * The corner tile fits both; `preferred` decides there. Null when the tile is not by a free wall spot.
  */
-export function wallRotFor(at: Tile, preferred = 0): 0 | 3 | null {
-  const back = at[1] === 0 && CABIN.wallSlots.back.includes(at[0]);
-  const left = at[0] === 0 && CABIN.wallSlots.left.includes(at[1]);
+export function wallRotFor(v: VillageState, at: Tile, preferred = 0): 0 | 3 | null {
+  const slots = cabinOf(v.cabin).wallSlots;
+  const back = at[1] === 0 && slots.back.includes(at[0]);
+  const left = at[0] === 0 && slots.left.includes(at[1]);
   if (back && left) return preferred === 3 ? 3 : 0;
   if (back) return 0;
   if (left) return 3;
@@ -82,7 +84,8 @@ export function checkPlacement(v: VillageState, itemKey: string, at: Tile, stand
   const size = sceneSize(v, scene);
   if (at[0] < 0 || at[1] < 0 || at[0] + fp[0] > size[0] || at[1] + fp[1] > size[1]) return 'out_of_bounds';
   if (isWallItem(itemKey)) {
-    const onWall = rot === 0 ? at[1] === 0 && CABIN.wallSlots.back.includes(at[0]) : rot === 3 ? at[0] === 0 && CABIN.wallSlots.left.includes(at[1]) : false;
+    const slots = cabinOf(v.cabin).wallSlots;
+    const onWall = rot === 0 ? at[1] === 0 && slots.back.includes(at[0]) : rot === 3 ? at[0] === 0 && slots.left.includes(at[1]) : false;
     if (scene !== 'cabin' || !onWall) return 'not_on_wall';
     const taken = v.objects.some((o) => o.id !== excludeId && sceneOf(o) === scene && isWallItem(o.item) && o.at[0] === at[0] && o.at[1] === at[1] && (o.rot ?? 0) === rot);
     return taken ? 'occupied' : null;
@@ -90,6 +93,10 @@ export function checkPlacement(v: VillageState, itemKey: string, at: Tile, stand
   if (isFloorItem(itemKey)) return gridOf(v, scene, 'floor', excludeId).fits(at, fp) ? null : 'occupied';
   const g = gridOf(v, scene, 'object', excludeId);
   if (!g.fits(at, fp)) return 'occupied';
+  if (scene === 'cabin') {
+    const [di, dj] = cabinOf(v.cabin).door;
+    if (di >= at[0] && di < at[0] + fp[0] && dj >= at[1] && dj < at[1] + fp[1]) return 'blocks_door';
+  }
   const after = g.clone();
   after.fill(at, fp, 'new');
   if (standingOn && !after.free(standingOn[0], standingOn[1])) return 'occupied';
@@ -100,4 +107,30 @@ export function checkPlacement(v: VillageState, itemKey: string, at: Tile, stand
 export function refundFor(itemKey: string): number {
   const p = item(itemKey).price;
   return p === null ? 0 : Math.floor(p * ECONOMY.refundRate);
+}
+
+export type LayoutError = 'invalid_input' | 'wall_item_there' | 'door_blocked';
+
+export const LAYOUT_ERROR_TEXT: Record<LayoutError, string> = {
+  invalid_input: '그렇게는 바꿀 수 없어요.',
+  wall_item_there: '그 벽에 장식이 걸려 있어요. 장식을 먼저 옮겨 주세요.',
+  door_blocked: '그 자리 앞에 가구가 있어서 문을 옮길 수 없어요.',
+};
+
+/** Can the cabin's door and windows move to these spots? (Same rules as set_cabin_layout.) */
+export function cabinLayoutError(v: VillageState, next: Pick<CabinLayout, 'door' | 'windows'>): LayoutError | null {
+  const n = cabinOf(v.cabin).size[0];
+  const ok = (k: number) => Number.isInteger(k) && k >= 0 && k < n;
+  const { back, left } = next.windows;
+  if (!ok(next.door) || !back.every(ok) || !left.every(ok)) return 'invalid_input';
+  if (new Set(back).size !== back.length || new Set(left).size !== left.length || back.includes(next.door)) return 'invalid_input';
+  const inCabin = v.objects.filter((o) => sceneOf(o) === 'cabin');
+  const hung = inCabin.filter((o) => isWallItem(o.item));
+  if (hung.some((o) => ((o.rot ?? 0) === 3 ? left.includes(o.at[1]) : o.at[0] === next.door || back.includes(o.at[0])))) return 'wall_item_there';
+  const blocked = inCabin.some((o) => {
+    if (layerOf(o.item) !== 'object') return false;
+    const fp = footprintOf(o.item, o.rot ?? 0);
+    return next.door >= o.at[0] && next.door < o.at[0] + fp[0] && o.at[1] === 0;
+  });
+  return blocked ? 'door_blocked' : null;
 }

@@ -425,6 +425,50 @@ test('the island grows one tile each way for snowflakes, up to a limit', { skip 
   assert.equal(as('stranger', 'select public.expand_village()').error, 'no_village');
 });
 
+test('the cabin room grows and its door and windows move', { skip }, () => {
+  const F = USERS.friend;
+  psql(dbUrl, `update private.profiles set snowflakes = 10 where id = '${F}'`);
+  psql(dbUrl, `insert into private.snowflake_ledger (user_id, delta, reason) select '${F}', 10 - coalesce(sum(delta), 0), 'admin' from private.snowflake_ledger where user_id = '${F}'`);
+  const v0 = as('friend', 'select public.my_village()');
+  assert.deepEqual(v0.cabin, { size: 6, door: 4, windows: { back: [1, 2], left: [3, 4] } });
+  // visitors see the layout too (they can walk in)
+  assert.deepEqual(as('anon', `select public.get_village('${v0.slug}')`).cabin, v0.cabin);
+  // the tile in front of the door stays clear
+  assert.equal(as('friend', "select public.place_object('stand_lamp', 4, 0)").error, 'blocks_door');
+  assert.equal(as('friend', "select public.place_object('sofa', 3, 0)").error, 'blocks_door');
+  // grow the room: costs snowflakes, new tiles can be used
+  assert.equal(as('friend', 'select public.expand_cabin()').error, 'not_enough');
+  psql(dbUrl, `update private.profiles set snowflakes = snowflakes + 100 where id = '${F}'`);
+  psql(dbUrl, `insert into private.snowflake_ledger (user_id, delta, reason) values ('${F}', 100, 'admin')`);
+  const g = as('friend', 'select public.expand_cabin()');
+  assert.deepEqual([g.ok, g.snowflakes, g.cabin.size], [true, 70, 7]);
+  assert.equal(as('friend', "select public.place_object('stand_lamp', 6, 6)").ok, true);
+  // move the door and the windows
+  const lamp = as('friend', "select public.place_object('stand_lamp', 5, 0)");
+  assert.equal(lamp.ok, true);
+  assert.equal(as('friend', `select public.set_cabin_layout(5, '{"back":[1],"left":[2]}')`).error, 'door_blocked');
+  assert.equal(as('friend', `select public.set_cabin_layout(6, '{"back":[6],"left":[]}')`).error, 'invalid_input');
+  assert.equal(as('friend', `select public.set_cabin_layout(7, '{"back":[],"left":[]}')`).error, 'invalid_input');
+  assert.equal(as('friend', `select public.set_cabin_layout(6, '{"back":["x"],"left":[]}')`).error, 'invalid_input');
+  const r = as('friend', `select public.set_cabin_layout(6, '{"back":[4,1],"left":[0]}')`);
+  assert.deepEqual(r.cabin, { size: 7, door: 6, windows: { back: [1, 4], left: [0] } });
+  // the old door spot is free now, the new one is not; wall spots follow the windows
+  assert.equal(as('friend', "select public.place_object('cocoa_table', 4, 1)").ok, true);
+  assert.equal(as('friend', "select public.place_object('poinsettia', 6, 0)").error, 'blocks_door');
+  assert.equal(as('friend', "select public.place_object('wreath', 4, 0, 0)").error, 'not_on_wall');
+  assert.equal(as('friend', "select public.place_object('wreath', 0, 0, 3)").error, 'not_on_wall');
+  const w = as('friend', "select public.place_object('wreath', 0, 3, 3)");
+  assert.equal(w.ok, true);
+  // a window cannot go where a decoration hangs
+  assert.equal(as('friend', `select public.set_cabin_layout(6, '{"back":[1,4],"left":[3]}')`).error, 'wall_item_there');
+  assert.equal(as('stranger', 'select public.expand_cabin()').error, 'no_village');
+  assert.equal(as('stranger', `select public.set_cabin_layout(1, '{"back":[],"left":[]}')`).error, 'no_village');
+  // never bigger than the limit
+  psql(dbUrl, `update private.villages set cabin_size = 10 where owner_id = '${F}'`);
+  assert.equal(as('friend', 'select public.expand_cabin()').error, 'max_room');
+  psql(dbUrl, `update private.villages set cabin_size = 7 where owner_id = '${F}'`);
+});
+
 test('wishes to Santa are private and limited', { skip }, () => {
   assert.deepEqual(as('owner', 'select public.my_wishes()').wishes, []);
   const w = as('owner', "select public.make_wish('내년에는 시험에 꼭 합격하고 싶어요')");

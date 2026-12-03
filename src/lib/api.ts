@@ -2,6 +2,7 @@
 // these wrappers only shape inputs and translate error codes into friendly Korean.
 import type { BakeryStatus, Tile, VillageState } from '@/game/world/types';
 import type { Look } from '@/game/world/cosmetics';
+import type { CabinLayout } from '@/game/world/catalog';
 import type { VillageLink } from './recent';
 import { supabaseBrowser } from './supabase/client';
 
@@ -30,6 +31,8 @@ export interface VillageView {
   bread?: number;
   /** Owner only: the storage box. */
   inventory?: Record<string, number>;
+  /** The cabin room's size and where its door and windows are. */
+  cabin?: CabinLayout;
 }
 
 export interface MailboxMessage {
@@ -78,6 +81,10 @@ const ERROR_TEXT: Record<string, string> = {
   contact: '모르는 사람에게 보내는 편지에는 연락처나 링크를 적을 수 없어요.',
   no_receiver: '지금은 편지를 받을 마을이 없어요. 조금 뒤에 다시 보내 주세요.',
   gift_limit: '오늘은 더 선물할 수 없어요. 내일 다시 선물해 주세요.',
+  blocks_door: '문 앞은 비워 둬야 드나들 수 있어요.',
+  max_room: '이미 가장 큰 방이에요.',
+  wall_item_there: '그 벽에 장식이 걸려 있어요. 장식을 먼저 옮겨 주세요.',
+  door_blocked: '그 자리 앞에 가구가 있어서 문을 옮길 수 없어요.',
 };
 
 export function errorText(code: string | undefined): string {
@@ -143,6 +150,9 @@ export const api = {
   myWishes: () => rpc<{ serverTime: string; unlockAt: string; wishes: { id: string; content: string; createdAt: string }[] }>('my_wishes'),
   deleteWish: (id: string) => rpc<{ ok: boolean; error?: string }>('delete_wish', { p_id: id }),
   expandVillage: () => rpc<{ ok: boolean; error?: string; snowflakes?: number; size?: Tile }>('expand_village'),
+  expandCabin: () => rpc<{ ok: boolean; error?: string; snowflakes?: number; cabin?: CabinLayout }>('expand_cabin'),
+  setCabinLayout: (door: number, windows: { back: number[]; left: number[] }) =>
+    rpc<{ ok: boolean; error?: string; cabin?: CabinLayout }>('set_cabin_layout', { p_door: door, p_windows: windows }),
   randomVillage: (exclude: string | null) => rpc<{ slug: string; name: string } | null>('random_village', { p_exclude: exclude }),
   buyCosmetic: (slot: string, key: string) => rpc<{ ok: boolean; error?: string; snowflakes?: number }>('buy_cosmetic', { p_slot: slot, p_key: key }),
   setLook: (look: Look) => rpc<{ ok: boolean; error?: string; look?: Look }>('set_look', { p_look: look }),
@@ -171,6 +181,7 @@ export function toVillageState(v: VillageView): VillageState {
     ownedCosmetics: v.ownedCosmetics,
     bread: v.bread,
     inventory: v.inventory,
+    cabin: v.cabin,
   };
 }
 
