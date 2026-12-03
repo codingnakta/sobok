@@ -68,7 +68,8 @@ export default function Landing() {
                 {configured ? '카카오로 시작하기' : '마을 둘러보기'}
               </button>
             )}
-            <a className={s.button} href="/demo">먼저 둘러보기</a>
+            <a className={s.button} href="/letter">모르는 누군가에게 편지 보내기</a>
+            <a className={s.textLink} href="/demo">먼저 둘러보기</a>
           </div>
         </div>
       </section>

@@ -15,11 +15,13 @@ export interface LetterInput {
 }
 
 export type LetterResult =
-  | { ok: true; reward: number; masked: boolean }
+  | { ok: true; reward: number; masked: boolean; arrived?: { slug: string; name: string; ownerNickname?: string } }
   | { ok: false; message: string };
 
 interface Props {
   villageName: string;
+  /** Letter to a stranger: contact details are blocked and the village is chosen by the server. */
+  toStranger?: boolean;
   defaultName: string;
   /** Signed in with a village of their own: letters earn snowflakes. */
   earnsReward: boolean;
@@ -41,13 +43,11 @@ export default function LetterSheet(p: Props) {
   const [decoration, setDecoration] = useState(letters.decorations[0].key);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ reward: number; masked: boolean } | null>(null);
+  const [done, setDone] = useState<{ reward: number; masked: boolean; arrived?: { slug: string; name: string; ownerNickname?: string } } | null>(null);
 
-  const warning = useMemo(() => {
-    const v = check(`${name}\n${content}`).verdict;
-    return v === 'ok' ? null : FILTER_MESSAGES[v];
-  }, [name, content]);
-  const blocked = check(`${name}\n${content}`).verdict === 'reject';
+  const verdict = useMemo(() => check(`${name}\n${content}`, { blockContact: p.toStranger }).verdict, [name, content, p.toStranger]);
+  const warning = verdict === 'ok' ? null : FILTER_MESSAGES[verdict];
+  const blocked = verdict === 'reject' || verdict === 'contact';
   const canSend = name.trim().length > 0 && content.trim().length > 0 && !blocked && !sending;
 
   const submit = async (e: React.FormEvent) => {
@@ -57,7 +57,7 @@ export default function LetterSheet(p: Props) {
     setError(null);
     const r = await p.onSend({ senderName: name.trim(), content: content.trim(), anonymous, decoration, kind });
     setSending(false);
-    if (r.ok) setDone({ reward: r.reward, masked: r.masked });
+    if (r.ok) setDone({ reward: r.reward, masked: r.masked, arrived: r.arrived });
     else setError(r.message);
   };
 
@@ -66,9 +66,11 @@ export default function LetterSheet(p: Props) {
       <div className={`${s.panel} ${s.sheet}`} role="dialog" aria-label="편지 보내기 완료">
         <div className={s.doneBox}>
           <PixelIcon name={decoration as IconName} size={4} />
-          <p className={s.doneTitle}>당신의 따뜻한 마음이 작은 마을에 도착했어요.</p>
+          <p className={s.doneTitle}>
+            {done.arrived ? `${done.arrived.name}에 도착했어요!` : '당신의 따뜻한 마음이 작은 마을에 도착했어요.'}
+          </p>
           <p className={s.hint}>
-            {p.villageName}의 소원 트리에 장식이 하나 걸렸어요. 편지는 크리스마스에 열려요.
+            {done.arrived ? `${done.arrived.ownerNickname ? `${done.arrived.ownerNickname}의 ` : ''}마을` : p.villageName}의 소원 트리에 장식이 하나 걸렸어요. 편지는 크리스마스에 열려요.
             {done.masked ? ' 거친 말은 ♡♡로 바꿔서 보냈어요.' : ''}
           </p>
           {done.reward > 0 ? (
@@ -78,13 +80,21 @@ export default function LetterSheet(p: Props) {
           ) : null}
         </div>
         <div className={s.stack}>
+          {done.arrived && (
+            <a className={s.button} href={`/v/${done.arrived.slug}`}>그 마을 구경하기</a>
+          )}
           <a className={`${s.button} ${s.primary}`} href={p.myVillageHref}>
             <PixelIcon name="house" /> {p.myVillageLabel}
           </a>
           <div className={s.bar2}>
-            <button className={s.button} onClick={p.onShare}><PixelIcon name="share" /> 마을 공유</button>
+            {done.arrived ? (
+              <button className={s.button} onClick={() => { setDone(null); setContent(''); }}>한 통 더 보내기</button>
+            ) : (
+              <button className={s.button} onClick={p.onShare}><PixelIcon name="share" /> 마을 공유</button>
+            )}
             <button className={s.button} onClick={p.onClose}>닫기</button>
           </div>
+          {!p.toStranger && <a className={s.textLink} href="/letter">모르는 누군가에게도 마음 보내기</a>}
         </div>
       </div>
     );
@@ -93,11 +103,16 @@ export default function LetterSheet(p: Props) {
   return (
     <form className={`${s.panel} ${s.sheet} ${s.tall}`} onSubmit={submit} aria-label="마음 남기기">
       <div className={s.sheetHead}>
-        <span className={s.sheetTitle}>{p.villageName}에 마음 남기기</span>
+        <span className={s.sheetTitle}>{p.toStranger ? '모르는 누군가에게 마음 보내기' : `${p.villageName}에 마음 남기기`}</span>
         <button type="button" className={`${s.button} ${s.small}`} onClick={p.onClose}>닫기</button>
       </div>
 
       <div className={s.scrollArea}>
+        {p.toStranger && (
+          <p className={s.hint}>
+            편지를 받을 마을은 무작위로 정해져요. 편지를 적게 받은 마을에 더 자주 가요. 모르는 사람에게 가는 편지라서 연락처, 아이디, 링크는 적을 수 없어요.
+          </p>
+        )}
         <label className={s.field} htmlFor="letter-name">
           <span className={s.label}>보내는 사람</span>
           <input

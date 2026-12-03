@@ -50,6 +50,8 @@ const ERROR_TEXT: Record<string, string> = {
   blocks_path: '여기에 두면 길이 막혀요.',
   out_of_bounds: '섬 밖에는 둘 수 없어요.',
   fixed: '옮길 수 없는 물건이에요.',
+  contact: '모르는 사람에게 보내는 편지에는 연락처나 링크를 적을 수 없어요.',
+  no_receiver: '지금은 편지를 받을 마을이 없어요. 조금 뒤에 다시 보내 주세요.',
 };
 
 export function errorText(code: string | undefined): string {
@@ -81,6 +83,11 @@ export const api = {
       p_decoration: l.decoration,
       p_kind: l.kind ?? null,
     }),
+  sendRandomLetter: (l: { senderName: string; content: string; anonymous: boolean; decoration: string; kind?: string | null }) =>
+    rpc<{ ok: boolean; error?: string; masked?: boolean; reward?: number; village?: { slug: string; name: string; ownerNickname: string } }>(
+      'send_random_letter',
+      { p_sender_name: l.senderName, p_content: l.content, p_anonymous: l.anonymous, p_decoration: l.decoration, p_kind: l.kind ?? null },
+    ),
   mailbox: () => rpc<Mailbox | null>('mailbox'),
   markRead: (id: string) => rpc<{ ok: boolean; error?: string }>('mark_read', { p_id: id }),
   hideMessage: (id: string, report: boolean) => rpc<{ ok: boolean; error?: string }>('hide_message', { p_id: id, p_report: report }),

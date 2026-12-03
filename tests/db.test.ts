@@ -45,6 +45,7 @@ before(() => {
   psql(dbUrl, '', 'supabase/migrations/20261202000001_schema.sql');
   psql(dbUrl, '', 'supabase/migrations/20261202000002_config.sql');
   psql(dbUrl, '', 'supabase/migrations/20261203000001_mailbox.sql');
+  psql(dbUrl, '', 'supabase/migrations/20261203000002_random_letters.sql');
   psql(dbUrl, `insert into auth.users (id) values ('${USERS.owner}'), ('${USERS.friend}'), ('${USERS.stranger}')`);
 });
 
@@ -170,6 +171,27 @@ test('read, hide and report only work for the owner after unlock', { skip }, () 
   assert.equal(psql(dbUrl, `select status from private.messages where id = '${id}'`), 'reported');
   assert.throws(() => as('anon', `select public.mark_read('${id}')`), /permission denied/);
   psql(dbUrl, "update private.villages set unlock_at = '2026-12-25T00:00:00+09:00'");
+});
+
+test('random letters go to someone else, never twice in a row, and block contact details', { skip }, () => {
+  const ownerSlug = as('owner', 'select public.my_village()').slug;
+  const friendSlug = as('friend', 'select public.my_village()').slug;
+  // the friend already wrote to the owner and never gets their own village
+  assert.equal(as('friend', "select public.send_random_letter('친구', '모르는 누군가에게 보내는 편지', false, 'ribbon')").error, 'no_receiver');
+  // a signed-in sender without a village reaches both villages, one after the other
+  const first = as('stranger', "select public.send_random_letter('나그네', '모르는 누군가에게 보내는 따뜻한 편지', false, 'ribbon')");
+  const second = as('stranger', "select public.send_random_letter('나그네', '두 번째로 보내는 따뜻한 편지예요', false, 'ribbon')");
+  assert.equal(first.ok && second.ok, true);
+  assert.deepEqual([first.village.slug, second.village.slug].sort(), [ownerSlug, friendSlug].sort());
+  assert.equal(as('stranger', "select public.send_random_letter('나그네', '세 번째 편지도 보내 볼게요', false, 'ribbon')").error, 'no_receiver');
+  assert.equal(psql(dbUrl, "select distinct source from private.messages where decoration = 'ribbon'"), 'random');
+  // contact details are blocked for strangers, but fine in a friend letter
+  assert.equal(as('anon', "select public.send_random_letter('익명', '카톡 아이디 알려줘', false, 'star')", '10.8.8.8').error, 'contact');
+  assert.equal(as('anon', `select public.send_letter('${ownerSlug}', '익명', '카톡으로 연락해!', false, 'star')`, '10.8.8.9').ok, true);
+  // villages that opt out are skipped
+  psql(dbUrl, "update private.villages set accepts_random = false");
+  assert.equal(as('anon', "select public.send_random_letter('익명', '안녕하세요 메리 크리스마스', false, 'star')", '10.9.1.1').error, 'no_receiver');
+  psql(dbUrl, "update private.villages set accepts_random = true");
 });
 
 test('the ledger always matches balances', { skip }, () => {
