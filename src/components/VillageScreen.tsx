@@ -137,6 +137,16 @@ export default function VillageScreen(props: VillageScreenProps) {
   const [newGift, seeGift] = useNew('gift');
   const [newWish, seeWish] = useNew('wish');
   const [newBakery, seeBakery] = useNew('bakery');
+  // the ≡ menu under the top-right buttons (events live there)
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { if (sheet !== 'none') setMenuOpen(false); }, [sheet]);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e: PointerEvent) => { if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false); };
+    window.addEventListener('pointerdown', close);
+    return () => window.removeEventListener('pointerdown', close);
+  }, [menuOpen]);
   // the bakery event: the viewer's own bakery, or the demo's
   const demoBake = useMemo(() => (mode === 'demo' ? demoBakery(() => stateRef.current.bread ?? 0) : null), [mode]);
   const bakeryAccess = props.bakery ?? demoBake ?? undefined;
@@ -590,19 +600,27 @@ export default function VillageScreen(props: VillageScreenProps) {
       </header>
 
       {sheet === 'none' && !reveal && <Countdown />}
-      {sheet === 'none' && !reveal && scene === 'outside' && (wishActions || bakeryAccess) && (
-        <div className={s.eventButtons}>
-          {wishActions && (
-            <button className={s.button} onClick={() => { seeWish(); setSheet('wish'); }}>
-              <NewDot show={newWish} />
-              <PixelIcon name="star" /> 산타에게 소원 빌기
-            </button>
-          )}
-          {bakeryAccess && (
-            <button className={s.button} onClick={() => { seeBakery(); setSheet('bakery'); }}>
-              <NewDot show={newBakery} />
-              <PixelIcon name="croissant" /> 빵집 이벤트
-            </button>
+      {sheet === 'none' && !reveal && (wishActions || bakeryAccess) && (
+        <div ref={menuRef} className={s.menuWrap}>
+          <button className={`${s.button} ${s.iconButton}`} aria-label="이벤트 메뉴" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
+            <NewDot show={(!!wishActions && newWish) || (!!bakeryAccess && newBakery)} />
+            <PixelIcon name="menu" />
+          </button>
+          {menuOpen && (
+            <div className={`${s.panel} ${s.menuPanel}`} role="menu">
+              {wishActions && (
+                <button role="menuitem" className={s.menuItem} onClick={() => { seeWish(); setMenuOpen(false); setSheet('wish'); }}>
+                  <NewDot show={newWish} />
+                  <PixelIcon name="star" /> 산타에게 소원 빌기
+                </button>
+              )}
+              {bakeryAccess && (
+                <button role="menuitem" className={s.menuItem} onClick={() => { seeBakery(); setMenuOpen(false); setSheet('bakery'); }}>
+                  <NewDot show={newBakery} />
+                  <PixelIcon name="croissant" /> 빵집 이벤트
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}

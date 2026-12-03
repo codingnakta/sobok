@@ -92,6 +92,10 @@ const ICONS = {
     rows: ['.aaaaaaaa.', 'awwwwwwwwa', 'awbwwbwwwa', 'abbbrbbgba', 'abbbbbbbba', '.aaaaaaaa.'],
     colors: { a: '#6b3631', w: '#f6f9ff', b: '#d8902e', r: '#dd5149', g: '#4c9654' },
   },
+  menu: {
+    rows: ['aaaaaaaaa', 'aaaaaaaaa', '.........', 'aaaaaaaaa', 'aaaaaaaaa', '.........', 'aaaaaaaaa', 'aaaaaaaaa'],
+    colors: { a: '#2a1e2e' },
+  },
   gift_lid: {
     rows: ['...a...a...', '....a.a....', '.....a.....', 'bbbbbabbbbb', 'bcccbabcccb', 'bbbbbabbbbb'],
     colors: { a: '#f0c84c', b: '#b22b35', c: '#dd5149' },

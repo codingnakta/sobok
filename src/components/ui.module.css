@@ -1069,3 +1069,39 @@ a.button {
   font-size: 12px;
   line-height: 1.5;
 }
+
+/* ≡ event menu, under the top-right buttons */
+.menuWrap {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 62px);
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  z-index: 5;
+}
+.menuPanel {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  gap: 4px;
+  animation: sheetUp 0.14s ease-out;
+}
+.menuItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.menuItem:active {
+  background: var(--gold);
+}
