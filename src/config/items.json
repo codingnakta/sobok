@@ -41,6 +41,42 @@
       "rotatable": true
     },
     {
+      "key": "gnome_red",
+      "sprite": "gnome_red",
+      "name": "빨간 모자 노움",
+      "price": 5
+    },
+    {
+      "key": "gnome_lantern",
+      "sprite": "gnome_lantern",
+      "name": "등불 든 노움",
+      "price": 7
+    },
+    {
+      "key": "gnome_gift",
+      "sprite": "gnome_gift",
+      "name": "선물 든 노움",
+      "price": 7
+    },
+    {
+      "key": "gnome_trio",
+      "sprite": "gnome_trio",
+      "name": "꼬마 노움 삼총사",
+      "price": 9
+    },
+    {
+      "key": "gnome_mushroom",
+      "sprite": "gnome_mushroom",
+      "name": "버섯 위 노움",
+      "price": 8
+    },
+    {
+      "key": "gnome_chief",
+      "sprite": "gnome_chief",
+      "name": "대장 노움",
+      "price": 12
+    },
+    {
       "key": "gift_red",
       "sprite": "gift_red",
       "name": "빨간 선물",
@@ -487,6 +523,20 @@
       "scene": "cabin",
       "layer": "wall",
       "rotatable": true
+    },
+    {
+      "key": "gnome_book",
+      "sprite": "gnome_book",
+      "name": "책 읽는 노움",
+      "price": 6,
+      "scene": "cabin"
+    },
+    {
+      "key": "gnome_cookies",
+      "sprite": "gnome_cookies",
+      "name": "쿠키 든 노움",
+      "price": 6,
+      "scene": "cabin"
     }
   ]
 }

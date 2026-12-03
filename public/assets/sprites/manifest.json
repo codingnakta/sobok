@@ -2218,6 +2218,253 @@
         ]
       }
     },
+    "gnome_red": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gnome_red.png",
+        "anchor": [
+          10,
+          19
+        ],
+        "size": [
+          20,
+          32
+        ]
+      },
+      "shadow": {
+        "file": "gnome_red.shadow.png",
+        "anchor": [
+          11,
+          4
+        ],
+        "size": [
+          41,
+          22
+        ]
+      }
+    },
+    "gnome_lantern": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gnome_lantern.png",
+        "anchor": [
+          10,
+          19
+        ],
+        "size": [
+          20,
+          32
+        ]
+      },
+      "light": {
+        "file": "gnome_lantern.light.png",
+        "anchor": [
+          19,
+          26
+        ],
+        "size": [
+          38,
+          47
+        ]
+      },
+      "shadow": {
+        "file": "gnome_lantern.shadow.png",
+        "anchor": [
+          11,
+          4
+        ],
+        "size": [
+          43,
+          23
+        ]
+      },
+      "flicker": true
+    },
+    "gnome_gift": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gnome_gift.png",
+        "anchor": [
+          10,
+          20
+        ],
+        "size": [
+          20,
+          32
+        ]
+      },
+      "shadow": {
+        "file": "gnome_gift.shadow.png",
+        "anchor": [
+          11,
+          5
+        ],
+        "size": [
+          42,
+          23
+        ]
+      }
+    },
+    "gnome_trio": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gnome_trio.png",
+        "anchor": [
+          11,
+          11
+        ],
+        "size": [
+          20,
+          25
+        ]
+      },
+      "shadow": {
+        "file": "gnome_trio.shadow.png",
+        "anchor": [
+          12,
+          3
+        ],
+        "size": [
+          37,
+          20
+        ]
+      }
+    },
+    "gnome_mushroom": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gnome_mushroom.png",
+        "anchor": [
+          13,
+          17
+        ],
+        "size": [
+          26,
+          28
+        ]
+      },
+      "shadow": {
+        "file": "gnome_mushroom.shadow.png",
+        "anchor": [
+          13,
+          5
+        ],
+        "size": [
+          45,
+          24
+        ]
+      }
+    },
+    "gnome_chief": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gnome_chief.png",
+        "anchor": [
+          12,
+          26
+        ],
+        "size": [
+          24,
+          40
+        ]
+      },
+      "light": {
+        "file": "gnome_chief.light.png",
+        "anchor": [
+          17,
+          31
+        ],
+        "size": [
+          34,
+          50
+        ]
+      },
+      "shadow": {
+        "file": "gnome_chief.shadow.png",
+        "anchor": [
+          13,
+          7
+        ],
+        "size": [
+          53,
+          28
+        ]
+      }
+    },
+    "gnome_book": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gnome_book.png",
+        "anchor": [
+          9,
+          15
+        ],
+        "size": [
+          18,
+          26
+        ]
+      },
+      "shadow": {
+        "file": "gnome_book.shadow.png",
+        "anchor": [
+          10,
+          3
+        ],
+        "size": [
+          35,
+          19
+        ]
+      }
+    },
+    "gnome_cookies": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gnome_cookies.png",
+        "anchor": [
+          9,
+          15
+        ],
+        "size": [
+          18,
+          26
+        ]
+      },
+      "shadow": {
+        "file": "gnome_cookies.shadow.png",
+        "anchor": [
+          11,
+          3
+        ],
+        "size": [
+          37,
+          20
+        ]
+      }
+    },
     "cabin@1": {
       "footprint": [
         3,
