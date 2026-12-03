@@ -171,6 +171,27 @@
       "rotatable": true
     },
     {
+      "key": "stone_path",
+      "sprite": "stone_path",
+      "name": "돌길",
+      "price": 1,
+      "layer": "floor"
+    },
+    {
+      "key": "grass_path",
+      "sprite": "grass_path",
+      "name": "잔디길",
+      "price": 1,
+      "layer": "floor"
+    },
+    {
+      "key": "dirt_path",
+      "sprite": "dirt_path",
+      "name": "흙길",
+      "price": 1,
+      "layer": "floor"
+    },
+    {
       "key": "birdhouse",
       "sprite": "birdhouse",
       "name": "새집",
@@ -544,6 +565,87 @@
       "name": "쿠키 든 노움",
       "price": 6,
       "scene": "cabin"
+    },
+    {
+      "key": "queen_bed",
+      "sprite": "queen_bed",
+      "name": "퀸사이즈 침대",
+      "price": 16,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "wardrobe",
+      "sprite": "wardrobe",
+      "name": "옷장",
+      "price": 8,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "dining_set",
+      "sprite": "dining_set",
+      "name": "식탁 세트",
+      "price": 10,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "kitchen_stove",
+      "sprite": "kitchen_stove",
+      "name": "부엌 조리대",
+      "price": 14,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "standing_mirror",
+      "sprite": "standing_mirror",
+      "name": "전신 거울",
+      "price": 5,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "monstera",
+      "sprite": "monstera",
+      "name": "몬스테라 화분",
+      "price": 5,
+      "scene": "cabin"
+    },
+    {
+      "key": "radio",
+      "sprite": "radio",
+      "name": "옛날 라디오",
+      "price": 6,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "toy_box",
+      "sprite": "toy_box",
+      "name": "장난감 상자",
+      "price": 5,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "advent_calendar",
+      "sprite": "advent_calendar",
+      "name": "어드벤트 캘린더",
+      "price": 4,
+      "scene": "cabin",
+      "layer": "wall",
+      "rotatable": true
+    },
+    {
+      "key": "star_lights",
+      "sprite": "star_lights",
+      "name": "별 전구",
+      "price": 4,
+      "scene": "cabin",
+      "layer": "wall",
+      "rotatable": true
     }
   ]
 }

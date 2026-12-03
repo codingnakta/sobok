@@ -2513,6 +2513,346 @@
         }
       ]
     },
+    "stone_path": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "stone_path.png",
+        "anchor": [
+          17,
+          2
+        ],
+        "size": [
+          34,
+          19
+        ]
+      }
+    },
+    "grass_path": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "grass_path.png",
+        "anchor": [
+          17,
+          2
+        ],
+        "size": [
+          34,
+          19
+        ]
+      }
+    },
+    "dirt_path": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "dirt_path.png",
+        "anchor": [
+          17,
+          2
+        ],
+        "size": [
+          34,
+          19
+        ]
+      }
+    },
+    "queen_bed": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "queen_bed.png",
+        "anchor": [
+          31,
+          22
+        ],
+        "size": [
+          62,
+          54
+        ]
+      },
+      "shadow": {
+        "file": "queen_bed.shadow.png",
+        "anchor": [
+          32,
+          6
+        ],
+        "size": [
+          82,
+          43
+        ]
+      }
+    },
+    "wardrobe": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wardrobe.png",
+        "anchor": [
+          12,
+          31
+        ],
+        "size": [
+          26,
+          45
+        ]
+      },
+      "shadow": {
+        "file": "wardrobe.shadow.png",
+        "anchor": [
+          13,
+          8
+        ],
+        "size": [
+          55,
+          29
+        ]
+      }
+    },
+    "dining_set": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "dining_set.png",
+        "anchor": [
+          10,
+          12
+        ],
+        "size": [
+          36,
+          34
+        ]
+      },
+      "shadow": {
+        "file": "dining_set.shadow.png",
+        "anchor": [
+          13,
+          3
+        ],
+        "size": [
+          55,
+          29
+        ]
+      }
+    },
+    "kitchen_stove": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "kitchen_stove.png",
+        "anchor": [
+          13,
+          26
+        ],
+        "size": [
+          43,
+          49
+        ]
+      },
+      "shadow": {
+        "file": "kitchen_stove.shadow.png",
+        "anchor": [
+          13,
+          7
+        ],
+        "size": [
+          67,
+          35
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            14,
+            -3
+          ]
+        }
+      ]
+    },
+    "standing_mirror": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "standing_mirror.png",
+        "anchor": [
+          7,
+          22
+        ],
+        "size": [
+          15,
+          35
+        ]
+      },
+      "shadow": {
+        "file": "standing_mirror.shadow.png",
+        "anchor": [
+          11,
+          3
+        ],
+        "size": [
+          41,
+          22
+        ]
+      }
+    },
+    "monstera": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "monstera.png",
+        "anchor": [
+          12,
+          19
+        ],
+        "size": [
+          23,
+          32
+        ]
+      },
+      "shadow": {
+        "file": "monstera.shadow.png",
+        "anchor": [
+          15,
+          6
+        ],
+        "size": [
+          48,
+          26
+        ]
+      }
+    },
+    "radio": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "radio.png",
+        "anchor": [
+          12,
+          15
+        ],
+        "size": [
+          24,
+          29
+        ]
+      },
+      "light": {
+        "file": "radio.light.png",
+        "anchor": [
+          15,
+          18
+        ],
+        "size": [
+          30,
+          35
+        ]
+      },
+      "shadow": {
+        "file": "radio.shadow.png",
+        "anchor": [
+          12,
+          4
+        ],
+        "size": [
+          42,
+          22
+        ]
+      }
+    },
+    "toy_box": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "toy_box.png",
+        "anchor": [
+          12,
+          15
+        ],
+        "size": [
+          27,
+          30
+        ]
+      },
+      "shadow": {
+        "file": "toy_box.shadow.png",
+        "anchor": [
+          13,
+          4
+        ],
+        "size": [
+          41,
+          22
+        ]
+      }
+    },
+    "advent_calendar": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "advent_calendar.png",
+        "anchor": [
+          0,
+          31
+        ],
+        "size": [
+          14,
+          22
+        ]
+      }
+    },
+    "star_lights": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "star_lights.png",
+        "anchor": [
+          5,
+          35
+        ],
+        "size": [
+          23,
+          17
+        ]
+      },
+      "light": {
+        "file": "star_lights.light.png",
+        "anchor": [
+          10,
+          40
+        ],
+        "size": [
+          33,
+          27
+        ]
+      }
+    },
     "cabin@1": {
       "footprint": [
         3,
