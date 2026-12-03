@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Environment } from '@/game/env/environment';
 import { VillageRenderer } from '@/game/render/VillageRenderer';
+import { STORY, composeStory } from '@/game/render/story';
 import { PLACE_ERROR_TEXT, checkPlacement } from '@/game/rules/placement';
 import { item } from '@/game/world/catalog';
 import { LocalVillageStore } from '@/game/world/store';
@@ -20,6 +21,7 @@ import LetterSheet, { type LetterInput, type LetterResult } from './LetterSheet'
 import MailboxSheet from './MailboxSheet';
 import PixelIcon from './PixelIcon';
 import SettingsSheet, { type Settings } from './SettingsSheet';
+import ShareSheet from './ShareSheet';
 import s from './ui.module.css';
 
 // Test panel only exists in development builds and the shareable test preview (NEXT_PUBLIC_TEST_PANEL=1).
@@ -28,7 +30,7 @@ const DevPanel =
     ? dynamic(() => import('./DevPanel'), { ssr: false })
     : null;
 
-type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox';
+type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share';
 export type ScreenMode = 'demo' | 'owner' | 'visitor';
 
 const SETTINGS_KEY = 'sobok.settings.v1';
@@ -237,6 +239,21 @@ export default function VillageScreen(props: VillageScreenProps) {
     return { ok: true, reward: 0, masked: false };
   };
 
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const villageUrl = () => (stateRef.current.slug ? `${window.location.origin}/v/${stateRef.current.slug}` : window.location.href);
+  const makeStoryImage = useCallback(async () => {
+    const r = renderer.current;
+    if (!r) throw new Error('renderer not ready');
+    const st = stateRef.current;
+    const scene = r.captureVillage(STORY);
+    return composeStory(scene, { villageName: st.name, ownerNickname: st.ownerNickname, messageCount: st.messageCount, url: villageUrl() });
+  }, []);
+  useEffect(() => {
+    // dev/test hook for the share image
+    if (process.env.NODE_ENV === 'development') (window as unknown as { __sobokStory?: () => Promise<Blob> }).__sobokStory = makeStoryImage;
+  }, [makeStoryImage]);
+
   const selectedObject = selectedId ? state.objects.find((o) => o.id === selectedId) ?? null : null;
   const localStore = store instanceof LocalVillageStore ? store : null;
 
@@ -310,6 +327,9 @@ export default function VillageScreen(props: VillageScreenProps) {
           />
         )}
         {sheet === 'mailbox' && props.loadMailbox && <MailboxSheet load={props.loadMailbox} onClose={() => setSheet('none')} />}
+        {sheet === 'share' && (
+          <ShareSheet url={villageUrl()} villageName={state.name} makeImage={makeStoryImage} onClose={() => setSheet('none')} say={say} />
+        )}
 
         {sheet === 'none' && mode === 'owner' && (
           <nav className={s.bar}>
@@ -319,7 +339,7 @@ export default function VillageScreen(props: VillageScreenProps) {
             <button className={s.button} onClick={() => setSheet('edit')}>
               <PixelIcon name="brush" /> 꾸미기
             </button>
-            <button className={s.button} onClick={share}>
+            <button className={s.button} onClick={() => setSheet('share')}>
               <PixelIcon name="share" /> 공유
             </button>
           </nav>

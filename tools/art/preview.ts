@@ -8,7 +8,10 @@ import { decodePNG } from '../pixel/png.ts';
 
 const SPR = 'public/assets/sprites';
 const OUT = 'docs/style-test';
-const W = 270, H = 480; // portrait phone: 1 art px = 4 device px on a 1080x1920 screen
+// Canvas size in art pixels. Portrait phone by default: 1 art px = 4 device px on 1080x1920.
+let W = 270, H = 480;
+/** Vertical positions below were tuned for H = 480; scale them for other canvases. */
+const vy = (y: number) => Math.round((y / 480) * H);
 
 type Manifest = {
   character: { file: string };
@@ -31,7 +34,7 @@ function load(file: string): Img {
 }
 
 // ------------------------------------------------------------ sample layout
-const ORIGIN: [number, number] = [135, 196]; // screen position of the island's top corner
+let ORIGIN: [number, number] = [135, 196]; // screen position of the island's top corner
 const tileToScreen = (i: number, j: number): [number, number] => [Math.round(ORIGIN[0] + (i - j) * 16), Math.round(ORIGIN[1] + (i + j) * 8)];
 
 const PLACED: { key: string; at: [number, number] }[] = [
@@ -108,7 +111,7 @@ const ENVS: Env[] = [
 
 function drawSky(img: Img, env: Env): void {
   const bands = env.sky.map(hexToRgb);
-  const horizon = 200;
+  const horizon = vy(200);
   for (let y = 0; y < H; y++) {
     const t = Math.min(0.999, y / horizon) * (bands.length - 1);
     const i = Math.floor(t);
@@ -121,14 +124,14 @@ function drawSky(img: Img, env: Env): void {
   if (env.stars) {
     const r = rng(7);
     for (let k = 0; k < 90; k++) {
-      const x = Math.floor(r() * W), y = Math.floor(r() * 170);
+      const x = Math.floor(r() * W), y = Math.floor(r() * vy(170));
       const big = r() < 0.12;
       const c = hexToRgb(r() < 0.3 ? '#fff3b0' : '#e6ecff');
       img.set(x, y, c);
       if (big) { img.set(x - 1, y, hexToRgb('#7d8cc4')); img.set(x + 1, y, hexToRgb('#7d8cc4')); img.set(x, y - 1, hexToRgb('#7d8cc4')); img.set(x, y + 1, hexToRgb('#7d8cc4')); }
     }
     // moon
-    const [mx, my, mr] = [214, 46, 10];
+    const [mx, my, mr] = [Math.round(W * 0.79), vy(46), 10];
     for (let y = -mr - 4; y <= mr + 4; y++) for (let x = -mr - 4; x <= mr + 4; x++) {
       const d = Math.hypot(x, y);
       if (d <= mr) {
@@ -157,12 +160,12 @@ function drawMountains(img: Img, env: Env): void {
       }
     }
   };
-  ridge(236, 60, 3, env.mountainsFar);
-  ridge(254, 44, 11, env.mountainsNear);
+  ridge(vy(236), 60, 3, env.mountainsFar);
+  ridge(vy(254), 44, 11, env.mountainsNear);
   const mist = hexToRgb(env.mist);
-  for (let y = 248; y < H; y++) {
+  for (let y = vy(248); y < H; y++) {
     for (let x = 0; x < W; x++) {
-      const t = Math.min(1, (y - 248) / 36);
+      const t = Math.min(1, (y - vy(248)) / 36);
       if (t > bayer(x, y)) img.set(x, y, mist);
     }
   }
@@ -170,7 +173,7 @@ function drawMountains(img: Img, env: Env): void {
   const [cloudHi, cloudLo] = env.cloud.map(hexToRgb) as [RGB, RGB];
   const r = rng(21);
   for (let k = 0; k < 26; k++) {
-    const cx = r() * (W + 40) - 20, cy = 330 + r() * 130, rad = 10 + r() * 16;
+    const cx = r() * (W + 40) - 20, cy = vy(330) + r() * vy(130), rad = 10 + r() * 16;
     for (let y = -rad; y <= 0; y++) for (let x = -rad * 1.8; x <= rad * 1.8; x++) {
       if ((x / 1.8) ** 2 + y * y > rad * rad) continue;
       const px = Math.round(cx + x), py = Math.round(cy + y);
@@ -272,6 +275,17 @@ function compose(m: Manifest, env: Env): Img {
   return canvas;
 }
 
+/** Render the sample village on a canvas of any size (used by the share/OG image tool). */
+export function renderScene(envName: string, size: [number, number], origin: [number, number]): Img {
+  const prev = { W, H, ORIGIN };
+  W = size[0]; H = size[1]; ORIGIN = origin;
+  const m = JSON.parse(readFileSync(`${SPR}/manifest.json`, 'utf8')) as Manifest;
+  const img = compose(m, ENVS.find((e) => e.name === envName)!);
+  ({ W, H, ORIGIN } = prev);
+  return img;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
 const m = buildAll() as Manifest;
 for (const env of ENVS) {
   const img = compose(m, env);
@@ -280,3 +294,4 @@ for (const env of ENVS) {
   scaleNearest(crop(img, 25, 120, 220, 220), 5).save(`${OUT}/${env.name}-closeup.png`);
 }
 console.log('preview written to', OUT);
+}

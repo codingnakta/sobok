@@ -529,3 +529,17 @@ a.button {
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* ---- share image ---- */
+.storyPreview {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+}
+.storyPreview img {
+  height: min(42dvh, 400px);
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}

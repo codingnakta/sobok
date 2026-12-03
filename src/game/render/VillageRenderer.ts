@@ -1,6 +1,6 @@
 // Draws a village with PixiJS and handles camera + touch input.
 // It reads state from VillageSource and reports taps; it never changes rules itself.
-import { Application, Container, Sprite, Texture, TextureStyle, type FederatedPointerEvent } from 'pixi.js';
+import { Application, Container, Rectangle, Sprite, Texture, TextureStyle, type FederatedPointerEvent } from 'pixi.js';
 import { loadAssets, footprintsFrom, type Assets, type ObjectSprite } from '../assets/manifest';
 import { now } from '../env/clock';
 import { environmentAt, toHexNumber, type Environment } from '../env/environment';
@@ -90,6 +90,12 @@ export class VillageRenderer {
   private dpr = 1;
   /** Screen space covered by UI (CSS px), so the island is framed in what is left. */
   private insets = { top: 0, bottom: 0 };
+  /** While capturing a share image the view is a virtual canvas instead of the real screen. */
+  private viewOverride: { w: number; h: number } | null = null;
+  private get viewW(): number { return this.viewOverride?.w ?? this.app.screen.width; }
+  private get viewH(): number { return this.viewOverride?.h ?? this.app.screen.height; }
+  /** Pixels per CSS pixel used to snap the camera (device pixels normally, whole art pixels in captures). */
+  private get snapScale(): number { return this.viewOverride ? 1 : this.dpr; }
 
   // edit mode
   private mode: 'play' | 'edit' = 'play';
@@ -265,6 +271,44 @@ export class VillageRenderer {
   debugTileToScreen(i: number, j: number): { x: number; y: number } {
     const w = tileToWorld(i + 0.5, j + 0.5);
     return { x: this.world.x + w.x * this.zoom, y: this.world.y + w.y * this.zoom };
+  }
+
+  /**
+   * Renders the whole village into a canvas for a 9:16 share image.
+   * `top`/`bottom` leave room (in art pixels) for text drawn on top afterwards.
+   * Each art pixel becomes `scale` x `scale` image pixels, so the art stays crisp.
+   */
+  captureVillage(size: { w: number; h: number; top: number; bottom: number; scale: number }): HTMLCanvasElement {
+    const prev = { zoom: this.zoom, cam: { ...this.cam }, follow: this.follow, insets: { ...this.insets } };
+    const hidden = [this.ghost, this.ghostMark, this.selectMark, this.gridOverlay].filter((d) => d.visible);
+    hidden.forEach((d) => (d.visible = false));
+    try {
+      this.viewOverride = { w: size.w, h: size.h };
+      this.insets = { top: size.top, bottom: size.bottom };
+      this.follow = false;
+      this.zoom = 1;
+      this.cam = this.homeCamera();
+      this.screenLayer.scale.set(1);
+      this.frontLayer.scale.set(1);
+      this.bg.resize(size.w, size.h);
+      this.snow.resize(size.w, size.h, this.settings.snow ? 0.8 : 0);
+      this.applyCamera();
+      this.bg.update(this.time, 0, false, 1);
+      return this.app.renderer.extract.canvas({
+        target: this.app.stage,
+        frame: new Rectangle(0, 0, size.w, size.h),
+        resolution: size.scale,
+        antialias: false,
+      }) as HTMLCanvasElement;
+    } finally {
+      this.viewOverride = null;
+      this.insets = prev.insets;
+      this.zoom = prev.zoom;
+      this.cam = prev.cam;
+      this.follow = prev.follow;
+      hidden.forEach((d) => (d.visible = true));
+      this.layout(false);
+    }
   }
 
   zoomBy(steps: number): void {
@@ -462,7 +506,7 @@ export class VillageRenderer {
   }
 
   private layout(refit = true): void {
-    const sw = this.app.screen.width, sh = this.app.screen.height;
+    const sw = this.viewW, sh = this.viewH;
     if (refit) {
       const b = this.islandBounds();
       const step = 1 / this.dpr;
@@ -485,7 +529,7 @@ export class VillageRenderer {
   }
 
   private applyCamera(): void {
-    const sw = this.app.screen.width, sh = this.app.screen.height;
+    const sw = this.viewW, sh = this.viewH;
     const z = this.zoom;
     const b = this.islandBounds();
     const vw = sw / z, vh = sh / z;
@@ -493,7 +537,7 @@ export class VillageRenderer {
     const cx = vw >= b.x1 - b.x0 ? (b.x0 + b.x1) / 2 : Math.min(b.x1 - vw / 2 + 16, Math.max(b.x0 + vw / 2 - 16, this.cam.x));
     const cy = Math.min(b.y1 - vh * 0.2, Math.max(b.y0 - vh * 0.1, this.cam.y));
     this.cam = { x: cx, y: cy };
-    const snap = (v: number) => Math.round(v * this.dpr) / this.dpr;
+    const snap = (v: number) => Math.round(v * this.snapScale) / this.snapScale;
     const centreY = this.insets.top + (sh - this.insets.top - this.insets.bottom) / 2;
     // Snap to device pixels (not art pixels): sprites stay crisp and the camera glides smoothly.
     const wx = snap(sw / 2 - cx * z);
@@ -512,11 +556,11 @@ export class VillageRenderer {
    * of the screen and only drifts when the character nears an edge.
    */
   private followCharacter(dt: number): void {
-    const sh = this.app.screen.height;
+    const sh = this.viewH;
     const z = this.zoom;
     const w = tileToWorld(this.character.pos.i, this.character.pos.j);
     const tx = w.x, ty = w.y - 12;
-    const vw = this.app.screen.width / z;
+    const vw = this.viewW / z;
     const vh = (sh - this.insets.top - this.insets.bottom) / z;
     const dzx = vw * 0.25, dzy = vh * 0.22;
     let gx = this.cam.x, gy = this.cam.y;
