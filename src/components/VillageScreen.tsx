@@ -15,7 +15,7 @@ import { LocalVillageStore } from '@/game/world/store';
 import type { PlacedObject, Scene, Tile, VillageSource } from '@/game/world/types';
 import type { Mailbox, MailboxMessage } from '@/lib/api';
 import { CHRISTMAS, now, onClockChange } from '@/game/env/clock';
-import { eulReul, ieyo } from '@/lib/korean';
+import { eulReul } from '@/lib/korean';
 import Countdown from './Countdown';
 import EditSheet from './EditSheet';
 import InstallHint from './InstallHint';
@@ -27,6 +27,8 @@ import SettingsSheet, { type Settings } from './SettingsSheet';
 import FriendsSheet, { type FriendsActions } from './FriendsSheet';
 import { normalizeLook, type Look } from '@/game/world/cosmetics';
 import type { WardrobeActions } from './Wardrobe';
+import { say as speak } from '@/game/world/lineBook';
+import SpeechBubble, { type Speech } from './SpeechBubble';
 import GiftSheet, { type GiftActions } from './GiftSheet';
 import SendSheet from './SendSheet';
 import ShareSheet from './ShareSheet';
@@ -116,6 +118,11 @@ export default function VillageScreen(props: VillageScreenProps) {
   const myVillageHref = props.myVillageHref ?? '/';
   const myVillageLabel = props.myVillageLabel ?? '내 마을 만들기';
 
+  // what the last tapped thing said
+  const [speech, setSpeech] = useState<Speech | null>(null);
+  const endSpeech = useCallback(() => setSpeech(null), []);
+  const speechAnchor = useCallback((id: string) => renderer.current?.speechAnchor(id) ?? null, []);
+
   // edit mode state
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const [ghostAt, setGhostAt] = useState<Tile | null>(null);
@@ -153,20 +160,21 @@ export default function VillageScreen(props: VillageScreenProps) {
     if (tile && selectedItem) setGhostAt(tile);
   };
   handlers.current.onInteract = (o) => {
-    const def = item(o.item);
-    if (o.item === 'wish_tree') {
-      if (mode === 'visitor') {
-        say(`소원 트리에 마음 ${state.messageCount}개가 걸려 있어요. 마음을 남기면 장식이 하나 더 걸려요.`);
-        if (state.acceptsMessages !== false) setSheet('letter');
-      } else {
-        say(`소원 트리에 마음 ${state.messageCount}개가 걸려 있어요. 크리스마스에 열어볼 수 있어요.`);
-      }
-    } else if (o.item === 'cabin') {
-      goTo('cabin');
-    } else if (o.item === 'fireplace') {
-      say('타닥타닥, 벽난로가 따뜻해요.');
-    } else {
-      say(`${ieyo(def.name)}.`);
+    if (o.item === 'cabin') { goTo('cabin'); return; }
+    const t = now();
+    const line = speak(o.item, {
+      night: (env?.lights ?? 0) >= 0.5,
+      visitor: mode === 'visitor',
+      christmas: t >= CHRISTMAS,
+      owner: state.ownerNickname ?? '',
+      village: state.name,
+      count: state.messageCount,
+      days: Math.max(0, Math.ceil((CHRISTMAS.getTime() - t.getTime()) / 86_400_000)),
+    });
+    setSpeech((prev) => ({ id: o.id, text: line, name: item(o.item).name, n: (prev?.n ?? 0) + 1 }));
+    // visitors at the wish tree are offered the letter form, after a moment to read the line
+    if (o.item === 'wish_tree' && mode === 'visitor' && state.acceptsMessages !== false) {
+      setTimeout(() => setSheet((sh) => (sh === 'none' ? 'letter' : sh)), 1400);
     }
   };
 
@@ -214,9 +222,13 @@ export default function VillageScreen(props: VillageScreenProps) {
     };
   }, [store, say]);
 
-  // tell the renderer how much of the screen the UI covers
+  // tell the renderer how much of the screen the UI covers. Only the decorate sheet makes room
+  // (you need to see the village while placing); other sheets slide up over the village.
+  const sheetRef = useRef(sheet);
+  sheetRef.current = sheet;
   useEffect(() => {
     const update = () => {
+      if (sheetRef.current !== 'none' && sheetRef.current !== 'edit') return;
       const top = headerRef.current?.getBoundingClientRect().bottom ?? 0;
       const bottomEl = bottomRef.current;
       const bottom = bottomEl ? window.innerHeight - bottomEl.getBoundingClientRect().top : 0;
@@ -477,6 +489,7 @@ export default function VillageScreen(props: VillageScreenProps) {
   return (
     <main className={s.screen}>
       <div ref={holder} className={s.canvas} aria-label={`${state.name} 픽셀 마을`} role="img" />
+      {speech && sheet !== 'edit' && <SpeechBubble key={speech.n} speech={speech} anchor={speechAnchor} onDone={endSpeech} />}
       {!ready && <div className={s.loading}>마을에 눈이 쌓이는 중…</div>}
 
       <header ref={headerRef} className={s.hud}>

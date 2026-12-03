@@ -6,6 +6,9 @@ import { useBlizzard } from './Blizzard';
 import PixelIcon from './PixelIcon';
 import s from './ui.module.css';
 
+const PER_PAGE = 3;
+const RECENT = 2;
+
 export interface FriendsActions {
   /** Signed in with a village: the list lives on the server and friends can be added. */
   canFriend: boolean;
@@ -38,7 +41,11 @@ export default function FriendsSheet({ actions, myVillageHref, currentSlug, onCl
   };
 
   const friends = list?.filter((v) => v.isFriend) ?? [];
-  const recent = list?.filter((v) => !v.isFriend) ?? [];
+  // only the two latest visits; friends three to a page
+  const recent = (list?.filter((v) => !v.isFriend) ?? []).slice(0, RECENT);
+  const pages = Math.max(1, Math.ceil(friends.length / PER_PAGE));
+  const [page, setPage] = useState(0);
+  const shown = friends.slice(Math.min(page, pages - 1) * PER_PAGE, Math.min(page, pages - 1) * PER_PAGE + PER_PAGE);
   const row = (v: VillageLink) => (
     <li key={v.slug} className={s.villageRow}>
       <a className={s.villageLink} href={`/v/${v.slug}`}>
@@ -75,7 +82,14 @@ export default function FriendsSheet({ actions, myVillageHref, currentSlug, onCl
         {friends.length > 0 && (
           <>
             <h3 className={s.listTitle}>친구</h3>
-            <ul className={s.villageList}>{friends.map(row)}</ul>
+            <ul className={s.villageList}>{shown.map(row)}</ul>
+            {pages > 1 && (
+              <div className={s.pager}>
+                <button className={`${s.button} ${s.small}`} aria-label="이전 친구" disabled={page <= 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>◀</button>
+                <span className={s.hint}>{Math.min(page, pages - 1) + 1} / {pages}</span>
+                <button className={`${s.button} ${s.small}`} aria-label="다음 친구" disabled={page >= pages - 1} onClick={() => setPage((p) => Math.min(pages - 1, p + 1))}>▶</button>
+              </div>
+            )}
           </>
         )}
         {recent.length > 0 && (

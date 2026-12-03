@@ -278,6 +278,19 @@ export class VillageRenderer {
     return this.character.headingTile;
   }
 
+  /**
+   * Where a speech bubble for this object should point: the top middle of its sprite,
+   * in CSS pixels from the canvas's top-left. Null if it is not on screen in this scene.
+   */
+  speechAnchor(id: string): { x: number; y: number } | null {
+    const d = this.displays.get(id);
+    if (!d) return null;
+    const b = d.sprite.base;
+    const wx = d.node.x - b.anchor[0] + b.size[0] / 2;
+    const wy = d.node.y - b.anchor[1] + 2;
+    return { x: wx * this.zoom + this.world.x, y: wy * this.zoom + this.world.y };
+  }
+
   /** Dress the walking character. */
   setLook(look: Look): void {
     this.look = look;
@@ -731,7 +744,8 @@ export class VillageRenderer {
   /** Front-most object whose opaque pixels are under the point. */
   private hitObject(wx: number, wy: number): Display | null {
     // furniture first; floor items (rugs) only matter while decorating
-    const list = [...this.displays.values()].filter((d) => !d.floor || this.mode === 'edit').sort((a, b) => b.z - a.z);
+    // things on the cabin walls can be tapped to hear what they say
+    const list = [...this.displays.values()].filter((d) => !d.floor || isWallItem(d.obj.item) || this.mode === 'edit').sort((a, b) => b.z - a.z);
     for (const d of list) {
       const t = this.assets.get(d.sprite.base.file);
       const lx = Math.floor(wx - d.node.x + d.sprite.base.anchor[0]);
