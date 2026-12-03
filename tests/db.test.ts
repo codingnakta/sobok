@@ -314,6 +314,25 @@ test('visited villages and friends are listed per owner', { skip }, () => {
   assert.equal(list[0].isFriend, true);
 });
 
+test('the operator account can give any amount without running out', { skip }, () => {
+  const ownerSlug = as('owner', 'select public.my_village()').slug;
+  const F = '22222222-2222-2222-2222-222222222222';
+  assert.equal(as('owner', 'select public.my_village()').isAdmin, false);
+  psql(dbUrl, `update private.profiles set is_admin = true where id = '${F}'`);
+  const me = as('friend', 'select public.my_village()');
+  assert.equal(me.isAdmin, true);
+  // visitors never see the flag
+  assert.equal(as('owner', `select public.get_village('${me.slug}')`).isAdmin, undefined);
+  const before = as('owner', 'select public.my_village()').snowflakes;
+  const g = as('friend', `select public.gift_snowflakes('${ownerSlug}', 777)`);
+  assert.deepEqual([g.ok, g.snowflakes], [true, me.snowflakes]);
+  assert.equal(as('owner', 'select public.my_village()').snowflakes, before + 777);
+  assert.equal(as('friend', `select public.gift_snowflakes('${ownerSlug}', 0)`).error, 'invalid_input');
+  assert.equal(as('friend', `select public.gift_snowflakes('${ownerSlug}', 10001)`).error, 'invalid_input');
+  assert.deepEqual(as('owner', 'select public.new_gifts()').map((n: any) => [n.from, n.amount]), [['친구', 777]]);
+  psql(dbUrl, `update private.profiles set is_admin = false where id = '${F}'`);
+});
+
 test('deleting an account removes its village but keeps letters it sent', { skip }, () => {
   const strangerSent = Number(psql(dbUrl, "select count(*) from private.messages where sender_key = 'u:33333333-3333-3333-3333-333333333333'"));
   assert.ok(strangerSent > 0);

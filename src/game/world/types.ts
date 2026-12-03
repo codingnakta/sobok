@@ -30,6 +30,8 @@ export interface VillageState {
   /** Owner only. */
   isPublic?: boolean;
   acceptsRandom?: boolean;
+  /** Operator account: shown as unlimited snowflakes. */
+  isAdmin?: boolean;
   unlockAt?: string;
 }
 

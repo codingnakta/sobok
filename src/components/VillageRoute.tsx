@@ -18,6 +18,7 @@ interface Loaded {
   isOwner: boolean;
   mySlug: string | null;
   myBalance: number;
+  myAdmin: boolean;
   senderName: string;
 }
 
@@ -46,6 +47,7 @@ export default function VillageRoute({ slug }: { slug: string }) {
           isOwner: view.isOwner,
           mySlug: mine?.slug ?? null,
           myBalance: mine?.snowflakes ?? 0,
+          myAdmin: !!mine?.isAdmin,
           senderName: mine?.nickname ?? kakaoNickname(user),
         });
       } catch {
@@ -87,6 +89,7 @@ export default function VillageRoute({ slug }: { slug: string }) {
   const gift: GiftActions | undefined = typeof loaded === 'object' && !loaded.isOwner && loaded.mySlug
     ? {
         balance: giftBalance ?? loaded.myBalance,
+        unlimited: loaded.myAdmin,
         send: async (amount) => {
           try {
             const r = await api.giftSnowflakes(slug, amount);

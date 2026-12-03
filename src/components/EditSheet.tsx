@@ -10,6 +10,8 @@ interface Props {
   /** Only items for this place are offered. */
   scene: Scene;
   snowflakes: number;
+  /** Operator account: show ∞ instead of the number. */
+  unlimited?: boolean;
   selectedItem: string | null;
   onSelectItem(key: string | null): void;
   ghost: { at: [number, number]; error: string | null } | null;
@@ -28,7 +30,7 @@ export default function EditSheet(p: Props) {
     <div className={`${s.panel} ${s.sheet}`} role="dialog" aria-label="마을 꾸미기">
       <div className={s.sheetHead}>
         <span className={s.sheetTitle}>{p.scene === 'cabin' ? '오두막 꾸미기' : '마을 꾸미기'}</span>
-        <span className={s.price}><PixelIcon name="snowflake" /> {p.snowflakes}</span>
+        <span className={s.price}><PixelIcon name="snowflake" /> {p.unlimited ? '∞' : p.snowflakes}</span>
         <button className={`${s.button} ${s.small}`} onClick={p.onDone}>완료</button>
       </div>
 

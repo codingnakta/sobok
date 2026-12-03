@@ -450,7 +450,7 @@ export default function VillageScreen(props: VillageScreenProps) {
         <div className={s.hudRight}>
           {canEdit && (
             <div className={`${s.panel} ${s.wallet}`} title="눈송이 (편지를 보내면 받아요)">
-              <PixelIcon name="snowflake" /> {state.snowflakes}
+              <PixelIcon name="snowflake" /> {state.isAdmin ? '∞' : state.snowflakes}
             </div>
           )}
           {props.friends && (
@@ -496,6 +496,7 @@ export default function VillageScreen(props: VillageScreenProps) {
           <EditSheet
             scene={scene}
             snowflakes={state.snowflakes}
+            unlimited={!!state.isAdmin}
             selectedItem={selectedItem}
             onSelectItem={(k) => { setSelectedItem(k); setGhostAt(null); setSelectedId(null); setGhostRot(0); }}
             ghost={ghostAt ? { at: ghostAt, error: ghostError } : null}

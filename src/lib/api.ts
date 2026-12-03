@@ -20,6 +20,8 @@ export interface VillageView {
   nickname?: string;
   isPublic?: boolean;
   acceptsRandom?: boolean;
+  /** Owner only: the operator account (snowflakes never run out when gifting). */
+  isAdmin?: boolean;
 }
 
 export interface MailboxMessage {
@@ -130,6 +132,7 @@ export function toVillageState(v: VillageView): VillageState {
     unlockAt: v.unlockAt,
     isPublic: v.isPublic,
     acceptsRandom: v.acceptsRandom,
+    isAdmin: v.isAdmin,
   };
 }
 
