@@ -344,6 +344,17 @@ export class VillageRenderer {
     this.lights.visible = true;
   }
 
+  /**
+   * Slide the view up so the island sits above a sheet `px` tall, without zooming
+   * (the village never shrinks; it just moves out from under the sheet).
+   */
+  setLift(px: number): void {
+    if (px === this.lift) return;
+    this.lift = px;
+    if (this.assets) this.applyCamera();
+  }
+  private lift = 0;
+
   setInsets(top: number, bottom: number): void {
     if (top === this.insets.top && bottom === this.insets.bottom) return;
     this.insets = { top, bottom };
@@ -646,7 +657,8 @@ export class VillageRenderer {
     const cy = Math.min(b.y1 - vh * 0.2, Math.max(b.y0 - vh * 0.1, this.cam.y));
     this.cam = { x: cx, y: cy };
     const snap = (v: number) => Math.round(v * this.snapScale) / this.snapScale;
-    const centreY = this.insets.top + (sh - this.insets.top - this.insets.bottom) / 2;
+    const bottom = Math.max(this.insets.bottom, this.lift);
+    const centreY = this.insets.top + (sh - this.insets.top - bottom) / 2;
     // Snap to device pixels (not art pixels): sprites stay crisp and the camera glides smoothly.
     const wx = snap(sw / 2 - cx * z);
     const wy = snap(centreY - cy * z);
@@ -891,7 +903,9 @@ export class VillageRenderer {
     // appear effect: blink in over ~0.4s (stepped, so it stays pixel-crisp)
     for (const d of this.displays.values()) {
       const age = this.time - d.bornAt;
-      d.node.alpha = age < 0.45 ? (Math.floor(age * 16) % 2 === 0 ? 0.35 : 1) : 1;
+      // not bought yet: a little see-through
+      const full = d.obj.pending ? 0.72 : 1;
+      d.node.alpha = age < 0.45 ? (Math.floor(age * 16) % 2 === 0 ? 0.35 : full) : full;
       let lightAlpha = 1;
       if (d.light && d.sprite.flicker && animate) {
         lightAlpha = 0.9 + 0.1 * Math.sin(this.time * 7.3 + d.obj.at[0]) * Math.sin(this.time * 3.1 + d.obj.at[1]);

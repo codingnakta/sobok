@@ -1,8 +1,7 @@
 'use client';
 import { ECONOMY, ITEMS, isWallItem, item } from '@/game/world/catalog';
-import { refundFor } from '@/game/rules/placement';
 import { SPRITE_BASE } from '@/game/assets/paths';
-import type { PlacedObject, Scene } from '@/game/world/types';
+import type { PendingCost, PlacedObject, Scene } from '@/game/world/types';
 import PixelIcon from './PixelIcon';
 import Wardrobe, { type WardrobeActions } from './Wardrobe';
 import { useEffect, useState } from 'react';
@@ -35,6 +34,16 @@ interface Props {
   /** Island: current size and a way to grow it. */
   land?: { size: [number, number]; expand(): void; busy: boolean };
   say?(t: string): void;
+  /** How many of an item wait in the storage box (free to place). */
+  stored?(key: string): number;
+  /** What the things placed but not bought yet will cost. */
+  pending?: PendingCost;
+  /** Buy everything placed (on 완료); resolves true when done. */
+  onBuy?(): Promise<boolean>;
+  /** Take back everything placed but not bought. */
+  onDiscard?(): void;
+  /** Put everything here into the storage box. */
+  onStoreAll?(): void;
 }
 
 export default function EditSheet(p: Props) {
@@ -44,7 +53,24 @@ export default function EditSheet(p: Props) {
   // the land row has been seen once the sheet closes
   const sawLand = p.scene === 'outside' && !!p.land;
   useEffect(() => () => { if (sawLand) markSeen('land'); }, [sawLand]);
-  const shop = ITEMS.filter((i) => !i.fixed && i.price !== null && (i.scene ?? 'outside') === p.scene);
+  const stored = (k: string) => p.stored?.(k) ?? 0;
+  // things in the storage box first
+  const shop = ITEMS.filter((i) => !i.fixed && i.price !== null && (i.scene ?? 'outside') === p.scene)
+    .map((it, k) => ({ it, k })).sort((a, b) => Number(stored(b.it.key) > 0) - Number(stored(a.it.key) > 0) || a.k - b.k).map((x) => x.it);
+  const [asking, setAsking] = useState<'buy' | 'storeAll' | null>(null);
+  const [buying, setBuying] = useState(false);
+  const pending = p.pending;
+  const done = () => {
+    if (pending && pending.count > 0) { setAsking('buy'); p.onSelectItem(null); p.onDeselect(); return; }
+    p.onDone();
+  };
+  const buy = async () => {
+    if (!p.onBuy || buying) return;
+    setBuying(true);
+    const ok = await p.onBuy();
+    setBuying(false);
+    if (ok) { setAsking(null); p.onDone(); }
+  };
   return (
     <div className={`${s.panel} ${s.sheet} ${tab === 'look' ? s.lookSheet : ''}`} role="dialog" aria-label="마을 꾸미기">
       <div className={s.sheetHead}>
@@ -53,7 +79,7 @@ export default function EditSheet(p: Props) {
           <PixelIcon name="snowflake" /> {p.unlimited ? '∞' : p.snowflakes}
           {shop.some((it) => it.currency === 'bread') && <> <PixelIcon name="croissant" /> {p.bread ?? 0}</>}
         </span>
-        <button className={`${s.button} ${s.small}`} onClick={p.onDone}>완료</button>
+        <button className={`${s.button} ${s.small} ${pending?.count ? s.primary : ''}`} onClick={done}>완료{pending?.count ? ` (${pending.count})` : ''}</button>
       </div>
 
       {p.wardrobe && (
@@ -69,6 +95,32 @@ export default function EditSheet(p: Props) {
         </div>
       )}
 
+      {asking === 'buy' && pending ? (
+        <div className={s.confirmBox}>
+          <b>새로 놓은 물건 {pending.count}개를 살까요?</b>
+          <span className={s.hint}>
+            {pending.snow > 0 && <><PixelIcon name="snowflake" size={1} /> {pending.snow} </>}
+            {pending.bread > 0 && <><PixelIcon name="croissant" size={1} /> {pending.bread} </>}
+            {pending.snow === 0 && pending.bread === 0 && '모두 보관함에서 꺼낸 거라 무료예요.'}
+            {pending.fromStorage > 0 && (pending.snow > 0 || pending.bread > 0) && ` · 보관함에서 ${pending.fromStorage}개는 무료`}
+          </span>
+          <span className={s.row}>
+            <button className={`${s.button} ${s.small}`} onClick={() => { p.onDiscard?.(); setAsking(null); p.onDone(); }}>안 사고 빼기</button>
+            <button className={`${s.button} ${s.small}`} onClick={() => setAsking(null)}>더 꾸미기</button>
+            <button className={`${s.button} ${s.small} ${s.primary}`} disabled={buying} onClick={buy}>{buying ? '사는 중…' : '사기'}</button>
+          </span>
+        </div>
+      ) : asking === 'storeAll' ? (
+        <div className={s.confirmBox}>
+          <b>{p.scene === 'cabin' ? '방' : '섬'}에 있는 물건을 모두 보관함에 넣을까요?</b>
+          <span className={s.hint}>넣은 물건은 언제든 다시 꺼내 놓을 수 있어요(무료). 소원 트리는 그대로 있어요.</span>
+          <span className={s.row}>
+            <button className={`${s.button} ${s.small}`} onClick={() => setAsking(null)}>취소</button>
+            <button className={`${s.button} ${s.small} ${s.primary}`} onClick={() => { setAsking(null); p.onStoreAll?.(); }}>모두 넣기</button>
+          </span>
+        </div>
+      ) : null}
+
       {tab === 'look' && p.wardrobe ? (
         <Wardrobe a={p.wardrobe} say={p.say ?? (() => {})} />
       ) : (<>
@@ -83,7 +135,9 @@ export default function EditSheet(p: Props) {
               <button className={`${s.button} ${s.small}`} onClick={p.onRotate} aria-label="돌리기">돌리기</button>
             )}
             <button className={`${s.button} ${s.small} ${s.primary}`} disabled={!!p.ghost.error} onClick={p.onConfirm}>
-              놓기 <PixelIcon name={item(p.selectedItem).currency === 'bread' ? 'croissant' : 'snowflake'} size={1} /> {item(p.selectedItem).price}
+              {stored(p.selectedItem) > 0
+                ? '놓기 (보관함)'
+                : <>놓기 <PixelIcon name={item(p.selectedItem).currency === 'bread' ? 'croissant' : 'snowflake'} size={1} /> {item(p.selectedItem).price}</>}
             </button>
           </span>
         </div>
@@ -93,8 +147,13 @@ export default function EditSheet(p: Props) {
             ? isWallItem(p.selectedItem)
               ? '뒤쪽 벽에 붙은 바닥 칸을 누르면 그 벽에 걸려요.'
               : `${p.scene === 'cabin' ? '방' : '섬'}에서 놓을 곳을 눌러 주세요.`
-            : `아이템을 고르거나, ${p.scene === 'cabin' ? '방' : '섬'}의 물건을 눌러 옮기거나 치울 수 있어요.`}
+            : `아이템을 골라 놓거나, 놓인 물건을 눌러 옮기거나 보관함에 넣을 수 있어요. 산 건 완료를 누를 때 한꺼번에 계산해요.`}
         </span>
+      )}
+      {!p.selectedItem && !p.selectedObject && p.onStoreAll && (
+        <div className={s.row}>
+          <button className={`${s.button} ${s.small}`} onClick={() => setAsking('storeAll')}>모두 집어넣기</button>
+        </div>
       )}
 
       {p.scene === 'outside' && p.land && !p.selectedItem && !p.selectedObject && (
@@ -118,7 +177,7 @@ export default function EditSheet(p: Props) {
             key={it.key}
             className={s.item}
             aria-pressed={p.selectedItem === it.key}
-            disabled={(it.price ?? 0) > (it.currency === 'bread' ? p.bread ?? 0 : p.unlimited ? Infinity : p.snowflakes) && p.selectedItem !== it.key}
+            disabled={stored(it.key) === 0 && (it.price ?? 0) > (it.currency === 'bread' ? p.bread ?? 0 : p.unlimited ? Infinity : p.snowflakes) && p.selectedItem !== it.key}
             onClick={() => p.onSelectItem(p.selectedItem === it.key ? null : it.key)}
           >
             <span className={s.thumb}>
@@ -126,7 +185,9 @@ export default function EditSheet(p: Props) {
               <img src={`${SPRITE_BASE}${it.sprite}.png`} alt="" />
             </span>
             <span className={s.itemName}>{it.name}</span>
-            <span className={s.price}><PixelIcon name={it.currency === 'bread' ? 'croissant' : 'snowflake'} size={1} /> {it.price}</span>
+            {stored(it.key) > 0
+              ? <span className={s.storedTag}>보관함 {stored(it.key)}</span>
+              : <span className={s.price}><PixelIcon name={it.currency === 'bread' ? 'croissant' : 'snowflake'} size={1} /> {it.price}</span>}
           </button>
         ))}
       </div>
@@ -147,7 +208,7 @@ function SelectedObject({ obj, onRemove, onDeselect, onRotate }: { obj: PlacedOb
         {def.rotatable && !isWallItem(obj.item) && <button className={`${s.button} ${s.small}`} onClick={onRotate}>돌리기</button>}
         {!def.fixed && (
           <button className={`${s.button} ${s.small}`} onClick={onRemove}>
-            치우기 +{refundFor(obj.item)}
+            {obj.pending ? '빼기' : '집어넣기'}
           </button>
         )}
       </span>

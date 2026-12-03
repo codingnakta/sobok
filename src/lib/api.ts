@@ -28,6 +28,8 @@ export interface VillageView {
   ownedCosmetics?: string[];
   /** Owner only: bread received from friends. */
   bread?: number;
+  /** Owner only: the storage box. */
+  inventory?: Record<string, number>;
 }
 
 export interface MailboxMessage {
@@ -130,6 +132,10 @@ export const api = {
   recordVisit: (slug: string) => rpc<{ ok: boolean; error?: string; isFriend?: boolean }>('record_visit', { p_slug: slug }),
   setFriend: (slug: string, on: boolean) => rpc<{ ok: boolean; error?: string; isFriend?: boolean }>('set_friend', { p_slug: slug, p_on: on }),
   villageList: () => rpc<VillageLink[]>('village_list'),
+  placeObjects: (list: { item: string; i: number; j: number; rot: number }[]) =>
+    rpc<{ ok: boolean; error?: string; index?: number; ids?: string[]; snowflakes?: number; bread?: number; inventory?: Record<string, number> }>('place_objects', { p_list: list }),
+  storeObject: (id: string) => rpc<{ ok: boolean; error?: string; inventory?: Record<string, number> }>('store_object', { p_id: id }),
+  storeAll: (scene: string) => rpc<{ ok: boolean; error?: string; stored?: number; inventory?: Record<string, number> }>('store_all', { p_scene: scene }),
   bakeryStatus: () => rpc<BakeryStatus | null>('bakery_status'),
   drinkCoffee: (menu: string) => rpc<({ ok: boolean; error?: string; snowflakes?: number } & Partial<BakeryStatus>)>('drink_coffee', { p_menu: menu }),
   bakeBread: (kind: string) => rpc<({ ok: boolean; error?: string } & Partial<BakeryStatus>)>('bake_bread', { p_type: kind }),
@@ -164,6 +170,7 @@ export function toVillageState(v: VillageView): VillageState {
     look: v.look,
     ownedCosmetics: v.ownedCosmetics,
     bread: v.bread,
+    inventory: v.inventory,
   };
 }
 

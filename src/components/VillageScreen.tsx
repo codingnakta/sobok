@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import type { Environment } from '@/game/env/environment';
 import { VillageRenderer } from '@/game/render/VillageRenderer';
 import { STORY, composeStory } from '@/game/render/story';
-import { PLACE_ERROR_TEXT, checkPlacement, wallRotFor } from '@/game/rules/placement';
+import { PLACE_ERROR_TEXT, checkPlacement, inStorage, pendingCost, wallRotFor } from '@/game/rules/placement';
 import { isWallItem, item, layerOf } from '@/game/world/catalog';
 import { LocalVillageStore } from '@/game/world/store';
 import type { PlacedObject, Scene, Tile, VillageSource } from '@/game/world/types';
@@ -281,6 +281,21 @@ export default function VillageScreen(props: VillageScreenProps) {
     };
   }, [store, say]);
 
+  // while decorating, slide the village up above the sheet (same size, just moved)
+  useEffect(() => {
+    const r = renderer.current;
+    if (!r) return;
+    if (sheet !== 'edit') { r.setLift(0); return; }
+    const update = () => {
+      const el = bottomRef.current;
+      if (el) r.setLift(Math.round(window.innerHeight - el.getBoundingClientRect().top));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    if (bottomRef.current) ro.observe(bottomRef.current);
+    return () => ro.disconnect();
+  }, [sheet, ready]);
+
   // tell the renderer how much of the screen the UI covers: the header and the bottom button bar
   // only. Sheets and messages slide over the village and never make it shrink.
   const sheetRef = useRef(sheet);
@@ -423,10 +438,11 @@ export default function VillageScreen(props: VillageScreenProps) {
   const confirmPlace = async () => {
     if (!selectedItem || !ghostAt || busy) return;
     setBusy(true);
+    const fromStorage = inStorage(state, selectedItem) > 0;
     const res = await store.place(selectedItem, ghostAt, renderer.current?.characterTile(), placeRot);
     setBusy(false);
     if (!res.ok) { say(res.message); return; }
-    say(`${eulReul(item(selectedItem).name)} 놓았어요!`);
+    say(fromStorage ? `보관함에서 ${eulReul(item(selectedItem).name)} 꺼내 놓았어요.` : `${eulReul(item(selectedItem).name)} 놓았어요. 완료를 누르면 한꺼번에 사요.`);
     setGhostAt(null);
   };
 
@@ -465,6 +481,35 @@ export default function VillageScreen(props: VillageScreenProps) {
     say(`섬이 넓어졌어요! 이제 ${state.size[0] + 1}×${state.size[1] + 1} 크기예요.`);
   };
 
+  // everything placed while decorating is bought at once, on 완료
+  const buyPending = async (): Promise<boolean> => {
+    if (!store.commitPending) return true;
+    setBusy(true);
+    const r = await store.commitPending();
+    setBusy(false);
+    if (!r.ok) { say(r.message); return false; }
+    const { count, snow, bread } = r.cost;
+    if (count) say(`${count}개를 샀어요!${snow ? ` 눈송이 ${snow}개` : ''}${bread ? ` 빵 ${bread}개` : ''}${!snow && !bread ? ' 모두 보관함에서 꺼냈어요.' : ''}`);
+    return true;
+  };
+  const storeAll = async () => {
+    if (!store.storeAll) return;
+    setBusy(true);
+    const r = await store.storeAll(scene);
+    setBusy(false);
+    setSelectedId(null);
+    say(r.ok ? `${r.stored}개를 보관함에 넣었어요.` : r.message);
+  };
+  // leaving the decorate sheet some other way: things not bought are taken back
+  const prevSheet = useRef(sheet);
+  useEffect(() => {
+    if (prevSheet.current === 'edit' && sheet !== 'edit' && stateRef.current.objects.some((o) => o.pending)) {
+      store.discardPending?.();
+      say('사지 않은 물건은 다시 뺐어요.');
+    }
+    prevSheet.current = sheet;
+  }, [sheet, store, say]);
+
   const removeSelected = async () => {
     if (!selectedId || busy) return;
     const o = state.objects.find((x) => x.id === selectedId);
@@ -472,7 +517,7 @@ export default function VillageScreen(props: VillageScreenProps) {
     const res = await store.remove(selectedId);
     setBusy(false);
     if (!res.ok) { say(res.message); return; }
-    if (o) say(`${eulReul(item(o.item).name)} 치웠어요. ${res.currency === 'bread' ? '빵' : '눈송이'} ${res.refund}개를 돌려받았어요.`);
+    if (o) say(o.pending ? `${eulReul(item(o.item).name)} 뺐어요.` : `${eulReul(item(o.item).name)} 보관함에 넣었어요. 언제든 다시 꺼낼 수 있어요.`);
     setSelectedId(null);
   };
 
@@ -678,6 +723,11 @@ export default function VillageScreen(props: VillageScreenProps) {
             canTurnGhost={canTurnGhost}
             wardrobe={wardrobe}
             land={store.expandLand ? { size: state.size, expand: expandLand, busy } : undefined}
+            stored={(k) => inStorage(state, k)}
+            pending={pendingCost(state)}
+            onBuy={buyPending}
+            onDiscard={() => store.discardPending?.()}
+            onStoreAll={store.storeAll ? storeAll : undefined}
             say={say}
             selectedObject={selectedObject}
             onRemove={removeSelected}

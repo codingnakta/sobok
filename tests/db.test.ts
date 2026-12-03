@@ -150,9 +150,9 @@ test('buying and placing follows prices and keeps every tile reachable', { skip 
   const wall = as('owner', "select public.place_object('pine_small', 6, 7)");
   assert.equal(wall.error, 'blocks_path');
 
+  // putting it away keeps it in the storage box (no money back)
   const removed = as('owner', `select public.remove_object('${placed.id}')`);
-  assert.equal(removed.refund, 8);
-  assert.equal(removed.snowflakes, before.snowflakes);
+  assert.deepEqual([removed.refund, removed.snowflakes, removed.inventory.snowman], [0, before.snowflakes - 8, 1]);
   const tree = before.objects.find((o: any) => o.item === 'wish_tree');
   assert.equal(as('owner', `select public.remove_object('${tree.id}')`).error, 'fixed');
   assert.equal(as('friend', `select public.remove_object('${before.objects[1].id}')`).error, 'not_found');
@@ -475,8 +475,12 @@ test('bake bread, send it in a letter, spend received bread on bread-only things
   const basket = as('friend', "select public.place_object('bread_basket', 2, 4)");
   assert.deepEqual([basket.ok, basket.bread, basket.snowflakes], [true, 0, snow]);
   assert.equal(as('friend', "select public.place_object('bread_basket', 3, 4)").error, 'not_enough_bread');
-  const back = as('friend', `select public.remove_object('${basket.id}')`);
-  assert.deepEqual([back.currency, back.bread, back.snowflakes], ['bread', 1, snow]);
+  // put away, it waits in the storage box and comes back out without more bread
+  const back = as('friend', `select public.store_object('${basket.id}')`);
+  assert.deepEqual([back.ok, back.inventory.bread_basket], [true, 1]);
+  const again = as('friend', `select public.place_objects('[{"item":"bread_basket","i":2,"j":4}]'::jsonb)`);
+  assert.deepEqual([again.ok, again.bread, again.inventory], [true, 0, {}]);
+  as('friend', `select public.store_object('${again.ids[0]}')`);
   // the bread books add up
   const rows = psql(dbUrl, `select p.bread, coalesce(sum(b.delta) filter (where b.kind in ('receive', 'buy', 'refund', 'admin')), 0)
     from private.profiles p left join private.bread_ledger b on b.user_id = p.id group by p.id, p.bread`);
@@ -503,6 +507,38 @@ test('a coffee from your own coffee shop lets you bake again today', { skip }, (
   // only your own coffee shop counts
   assert.equal(as('friend', "select public.drink_coffee('latte')").error, 'no_cafe');
   as('owner', `select public.remove_object('${shop.id}')`);
+});
+
+test('decorating: storage box, put everything away, buy what was placed all at once', { skip }, () => {
+  const O = '11111111-1111-1111-1111-111111111111';
+  psql(dbUrl, `update private.profiles set snowflakes = snowflakes + 40 where id = '${O}'`);
+  psql(dbUrl, `insert into private.snowflake_ledger (user_id, delta, reason) values ('${O}', 40, 'admin')`);
+  const v0 = as('owner', 'select public.my_village()');
+  const outside0 = v0.objects.filter((o: any) => o.scene === 'outside');
+  // put away everything on the island except the wish tree
+  const all = as('owner', "select public.store_all('outside')");
+  assert.equal(all.stored, outside0.length - 1);
+  const v1 = as('owner', 'select public.my_village()');
+  assert.deepEqual(v1.objects.filter((o: any) => o.scene === 'outside').map((o: any) => o.item), ['wish_tree']);
+  assert.equal(v1.snowflakes, v0.snowflakes);
+  assert.ok(v1.inventory.cabin >= 1 && v1.inventory.lamp >= 1);
+  // several at once: stored things are free, new ones are bought; one bad spot undoes everything
+  const bad = as('owner', `select public.place_objects('[{"item":"cabin","i":5,"j":0},{"item":"gift_red","i":3,"j":3}]'::jsonb)`);
+  assert.deepEqual([bad.ok, bad.error, bad.index], [false, 'occupied', 1]);
+  assert.equal(as('owner', 'select public.my_village()').objects.length, v1.objects.length);
+  const lamps = v1.inventory.lamp;
+  const ok = as('owner', `select public.place_objects('[{"item":"cabin","i":5,"j":0},{"item":"lamp","i":1,"j":4},{"item":"gift_red","i":0,"j":6},{"item":"gift_red","i":1,"j":6}]'::jsonb)`);
+  assert.equal(ok.ok, true, JSON.stringify(ok));
+  assert.equal(ok.ids.length, 4);
+  // cabin and lamp came from storage; the two gifts cost 2 each (unless gifts were stored too)
+  const storedGifts = v1.inventory.gift_red ?? 0;
+  assert.equal(ok.snowflakes, v1.snowflakes - 2 * Math.max(0, 2 - storedGifts));
+  assert.equal(ok.inventory.lamp ?? 0, lamps - 1);
+  // not enough money: nothing happens
+  const tooMuch = as('owner', `select public.place_objects('${JSON.stringify(Array.from({ length: 30 }, (_, k) => ({ item: 'bakery', i: k % 8, j: 7 })))}'::jsonb)`);
+  assert.equal(tooMuch.error, 'not_enough');
+  assert.equal(as('friend', "select public.store_all('outside')").ok, true);
+  assert.equal(as('stranger', "select public.place_objects('[]'::jsonb)").error, 'no_village');
 });
 
 test('deleting an account removes its village but keeps letters it sent', { skip }, () => {

@@ -1,7 +1,7 @@
 // Placement and economy rules. Pure functions so the server can reuse them later.
 import { CABIN, ECONOMY, footprintOf, isFloorItem, isWallItem, item, layerOf, sceneOf, sceneOfItem, type Layer } from '../world/catalog';
 import { Grid } from '../world/grid';
-import type { Scene, Tile, VillageState } from '../world/types';
+import type { PendingCost, Scene, Tile, VillageState } from '../world/types';
 
 export type PlaceError = 'not_for_sale' | 'not_enough' | 'not_enough_bread' | 'occupied' | 'blocks_path' | 'out_of_bounds' | 'not_on_wall';
 
@@ -29,6 +29,29 @@ export function gridOf(v: VillageState, scene: Scene = 'outside', layer: Layer =
  * Can the item go at `at`, turned `rot`? Pass `excludeId` to check an existing object
  * in a new orientation (no price check then).
  */
+/** What the not-yet-bought things would cost. Things in the storage box come out first, for free. */
+export function pendingCost(v: VillageState): PendingCost {
+  const used: Record<string, number> = {};
+  const out: PendingCost = { count: 0, snow: 0, bread: 0, fromStorage: 0 };
+  for (const o of v.objects) {
+    if (!o.pending) continue;
+    out.count++;
+    const k = o.item;
+    used[k] = (used[k] ?? 0) + 1;
+    if (used[k] <= (v.inventory?.[k] ?? 0)) { out.fromStorage++; continue; }
+    const def = item(k);
+    if (def.currency === 'bread') out.bread += def.price ?? 0;
+    else out.snow += def.price ?? 0;
+  }
+  return out;
+}
+
+/** How many of this item are still in the storage box, after the pending ones. */
+export function inStorage(v: VillageState, itemKey: string): number {
+  const pending = v.objects.filter((o) => o.pending && o.item === itemKey).length;
+  return Math.max(0, (v.inventory?.[itemKey] ?? 0) - pending);
+}
+
 /**
  * Which way a wall item hangs at `at`: 0 = on the back wall (j = 0), 3 = on the left wall (i = 0).
  * The corner tile fits both; `preferred` decides there. Null when the tile is not by a free wall spot.
@@ -46,7 +69,13 @@ export function checkPlacement(v: VillageState, itemKey: string, at: Tile, stand
   const def = item(itemKey);
   if (!excludeId) {
     if (def.price === null) return 'not_for_sale';
-    if (def.currency === 'bread' ? (v.bread ?? 0) < def.price : v.snowflakes < def.price) return def.currency === 'bread' ? 'not_enough_bread' : 'not_enough';
+    if (inStorage(v, itemKey) === 0) {
+      // the new one plus everything already waiting to be bought
+      const owed = pendingCost(v);
+      if (def.currency === 'bread' ? (v.bread ?? 0) - owed.bread < def.price : v.snowflakes - owed.snow < def.price) {
+        return def.currency === 'bread' ? 'not_enough_bread' : 'not_enough';
+      }
+    }
   }
   const fp = footprintOf(itemKey, rot);
   const scene = sceneOfItem(itemKey);

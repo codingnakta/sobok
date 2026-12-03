@@ -11,6 +11,8 @@ export interface PlacedObject {
   scene?: Scene;
   /** Quarter turns (0-3); odd turns swap the footprint. */
   rot?: number;
+  /** Placed while decorating but not bought yet (bought together on 완료). */
+  pending?: boolean;
 }
 
 export interface VillageState {
@@ -35,6 +37,8 @@ export interface VillageState {
   isAdmin?: boolean;
   /** Bread received from friends, to spend on bread-only things. */
   bread?: number;
+  /** Storage box: things put away, by item, that come back out for free. */
+  inventory?: Record<string, number>;
   /** The owner's character and wardrobe ("slot:key" for bought things). */
   look?: Partial<Look>;
   ownedCosmetics?: string[];
@@ -43,6 +47,8 @@ export interface VillageState {
 
 export type PlaceResult = { ok: true; object: PlacedObject } | { ok: false; message: string };
 export type RemoveResult = { ok: true; refund: number; currency?: 'snow' | 'bread' } | { ok: false; message: string };
+export type Outcome = { ok: true } | { ok: false; message: string };
+export interface PendingCost { count: number; snow: number; bread: number; fromStorage: number }
 
 /** What the screen and renderer need from a village, whether stored locally or on the server. */
 export interface VillageSource {
@@ -55,6 +61,12 @@ export interface VillageSource {
   move(id: string, at: Tile, standingOn?: Tile, rot?: number): Promise<{ ok: true } | { ok: false; message: string }>;
   /** Bakery (owner and demo): bake bread to put in letters. */
   bakery?: BakeryAccess;
+  /** Buy everything placed while decorating (pending), all at once. */
+  commitPending?(): Promise<{ ok: true; cost: PendingCost } | { ok: false; message: string }>;
+  /** Take back everything placed but not bought. */
+  discardPending?(): void;
+  /** Put every (non-fixed) thing in a place into the storage box. */
+  storeAll?(scene: Scene): Promise<{ ok: true; stored: number } | { ok: false; message: string }>;
   /** Grow the island one tile wider and deeper (owner and demo). */
   expandLand?(): Promise<{ ok: true } | { ok: false; message: string }>;
   /** Dress-up (owner and demo). */

@@ -1118,3 +1118,19 @@ a.button {
   padding: 10px;
   animation: sheetUp 0.3s ease-out;
 }
+
+/* decorating: confirm boxes and storage tags */
+.confirmBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid var(--ink);
+  background: #fff6e6;
+  animation: sheetUp 0.14s ease-out;
+}
+.storedTag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #2c7048;
+}

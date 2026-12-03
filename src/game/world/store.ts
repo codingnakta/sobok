@@ -1,9 +1,9 @@
 // Demo village kept in localStorage (used for the landing page, /demo and the offline preview).
 import starter from '@/config/starter-village.json';
 import letters from '@/config/letters.json';
-import { ECONOMY, footprintOf, item, sceneOfItem } from './catalog';
-import { PLACE_ERROR_TEXT, checkPlacement, refundFor } from '../rules/placement';
-import type { PlaceResult, PlacedObject, RemoveResult, Tile, VillageSource, VillageState } from './types';
+import { ECONOMY, footprintOf, item, sceneOf, sceneOfItem } from './catalog';
+import { PLACE_ERROR_TEXT, checkPlacement, pendingCost } from '../rules/placement';
+import type { PendingCost, PlaceResult, PlacedObject, RemoveResult, Scene, Tile, VillageSource, VillageState } from './types';
 import { cosmetic, isOwned, type Look, type Slot } from './cosmetics';
 import { CHRISTMAS, now } from '../env/clock';
 import type { Mailbox, MailboxMessage } from '@/lib/api';
@@ -88,30 +88,53 @@ export class LocalVillageStore implements VillageSource {
   async place(itemKey: string, at: Tile, standingOn?: Tile, rot = 0): Promise<PlaceResult> {
     const err = checkPlacement(this.state, itemKey, at, standingOn, rot);
     if (err) return { ok: false, message: PLACE_ERROR_TEXT[err] };
-    const obj: PlacedObject = { id: `o${nextId++}`, item: itemKey, at, scene: sceneOfItem(itemKey), rot };
-    const price = item(itemKey).price ?? 0;
-    const bread = item(itemKey).currency === 'bread';
-    this.set({
-      ...this.state,
-      objects: [...this.state.objects, obj],
-      snowflakes: this.state.snowflakes - (bread ? 0 : price),
-      bread: (this.state.bread ?? 0) - (bread ? price : 0),
-    });
+    // not bought yet: everything placed while decorating is bought together on 완료
+    const obj: PlacedObject = { id: `p${nextId++}`, item: itemKey, at, scene: sceneOfItem(itemKey), rot, pending: true };
+    this.set({ ...this.state, objects: [...this.state.objects, obj] });
     return { ok: true, object: obj };
   }
 
   async remove(id: string): Promise<RemoveResult> {
     const o = this.state.objects.find((x) => x.id === id);
     if (!o || item(o.item).fixed) return { ok: false, message: '옮길 수 없는 물건이에요.' };
-    const refund = refundFor(o.item);
-    const bread = item(o.item).currency === 'bread';
+    const objects = this.state.objects.filter((x) => x.id !== id);
+    if (o.pending) { this.set({ ...this.state, objects }); return { ok: true, refund: 0 }; }
+    // into the storage box
+    const inventory = { ...(this.state.inventory ?? {}), [o.item]: (this.state.inventory?.[o.item] ?? 0) + 1 };
+    this.set({ ...this.state, objects, inventory });
+    return { ok: true, refund: 0 };
+  }
+
+  async commitPending(): Promise<{ ok: true; cost: PendingCost } | { ok: false; message: string }> {
+    const cost = pendingCost(this.state);
+    if (this.state.snowflakes < cost.snow) return { ok: false, message: PLACE_ERROR_TEXT.not_enough };
+    if ((this.state.bread ?? 0) < cost.bread) return { ok: false, message: PLACE_ERROR_TEXT.not_enough_bread };
+    const inventory = { ...(this.state.inventory ?? {}) };
+    for (const o of this.state.objects) if (o.pending && (inventory[o.item] ?? 0) > 0) inventory[o.item]--;
     this.set({
       ...this.state,
-      objects: this.state.objects.filter((x) => x.id !== id),
-      snowflakes: this.state.snowflakes + (bread ? 0 : refund),
-      bread: (this.state.bread ?? 0) + (bread ? refund : 0),
+      objects: this.state.objects.map((o) => (o.pending ? { ...o, id: `o${nextId++}`, pending: false } : o)),
+      snowflakes: this.state.snowflakes - cost.snow,
+      bread: (this.state.bread ?? 0) - cost.bread,
+      inventory,
     });
-    return { ok: true, refund, currency: bread ? 'bread' : 'snow' };
+    return { ok: true, cost };
+  }
+
+  discardPending(): void {
+    if (this.state.objects.some((o) => o.pending)) this.set({ ...this.state, objects: this.state.objects.filter((o) => !o.pending) });
+  }
+
+  async storeAll(scene: Scene): Promise<{ ok: true; stored: number } | { ok: false; message: string }> {
+    const inventory = { ...(this.state.inventory ?? {}) };
+    let stored = 0;
+    const objects = this.state.objects.filter((o) => {
+      if (sceneOf(o) !== scene || item(o.item).fixed) return true;
+      if (!o.pending) { inventory[o.item] = (inventory[o.item] ?? 0) + 1; stored++; }
+      return false;
+    });
+    this.set({ ...this.state, objects, inventory });
+    return { ok: true, stored };
   }
 
   async rotate(id: string, rot: number, standingOn?: Tile): Promise<{ ok: true } | { ok: false; message: string }> {
