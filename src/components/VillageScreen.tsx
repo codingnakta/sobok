@@ -9,8 +9,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import type { Environment } from '@/game/env/environment';
 import { VillageRenderer } from '@/game/render/VillageRenderer';
 import { STORY, composeStory } from '@/game/render/story';
-import { PLACE_ERROR_TEXT, checkPlacement } from '@/game/rules/placement';
-import { isFloorItem, item } from '@/game/world/catalog';
+import { PLACE_ERROR_TEXT, checkPlacement, wallRotFor } from '@/game/rules/placement';
+import { isWallItem, item, layerOf } from '@/game/world/catalog';
 import { LocalVillageStore } from '@/game/world/store';
 import type { PlacedObject, Scene, Tile, VillageSource } from '@/game/world/types';
 import type { Mailbox, MailboxMessage } from '@/lib/api';
@@ -134,7 +134,9 @@ export default function VillageScreen(props: VillageScreenProps) {
     // carrying furniture over a rug or pond: the tap means "put it here", not "pick up the rug"
     const hit = id ? state.objects.find((o) => o.id === id) : null;
     const carrying = selectedItem ?? state.objects.find((o) => o.id === selectedId)?.item ?? null;
-    if (hit && tile && id !== selectedId && isFloorItem(hit.item) && carrying && !isFloorItem(carrying)) id = null;
+    if (hit && tile && id !== selectedId && layerOf(hit.item) !== 'object' && carrying && layerOf(carrying) !== layerOf(hit.item)) id = null;
+    // carrying a wall decoration: furniture standing against the wall must not get in the way
+    if (tile && carrying && isWallItem(carrying) && (!hit || !isWallItem(hit.item))) id = null;
     if (id) {
       setSelectedId(id);
       setSelectedItem(null);
@@ -279,15 +281,21 @@ export default function VillageScreen(props: VillageScreenProps) {
     if (!editing) { setSelectedItem(null); setGhostAt(null); setSelectedId(null); }
   }, [editing, ready]);
 
+  // wall items hang on whichever back wall the tapped tile touches
+  const placeRot = selectedItem && ghostAt && isWallItem(selectedItem) ? wallRotFor(ghostAt, ghostRot) ?? 0 : ghostRot;
+  const canTurnGhost = !!selectedItem && (isWallItem(selectedItem)
+    ? !!ghostAt && wallRotFor(ghostAt, 0) !== wallRotFor(ghostAt, 3)
+    : !!item(selectedItem).rotatable);
+
   const ghostError = useMemo(() => {
     if (!selectedItem || !ghostAt) return null;
-    const err = checkPlacement(state, selectedItem, ghostAt, renderer.current?.characterTile(), ghostRot);
+    const err = checkPlacement(state, selectedItem, ghostAt, renderer.current?.characterTile(), placeRot);
     return err ? PLACE_ERROR_TEXT[err] : null;
-  }, [state, selectedItem, ghostAt, ghostRot]);
+  }, [state, selectedItem, ghostAt, placeRot]);
 
   useEffect(() => {
-    renderer.current?.setGhost(selectedItem && ghostAt ? { item: selectedItem, at: ghostAt, valid: !ghostError, rot: ghostRot } : null);
-  }, [selectedItem, ghostAt, ghostError, ghostRot, ready]);
+    renderer.current?.setGhost(selectedItem && ghostAt ? { item: selectedItem, at: ghostAt, valid: !ghostError, rot: placeRot } : null);
+  }, [selectedItem, ghostAt, ghostError, placeRot, ready]);
 
   useEffect(() => {
     renderer.current?.setSelected(selectedId);
@@ -296,7 +304,7 @@ export default function VillageScreen(props: VillageScreenProps) {
   const confirmPlace = async () => {
     if (!selectedItem || !ghostAt || busy) return;
     setBusy(true);
-    const res = await store.place(selectedItem, ghostAt, renderer.current?.characterTile(), ghostRot);
+    const res = await store.place(selectedItem, ghostAt, renderer.current?.characterTile(), placeRot);
     setBusy(false);
     if (!res.ok) { say(res.message); return; }
     say(`${eulReul(item(selectedItem).name)} 놓았어요!`);
@@ -313,15 +321,17 @@ export default function VillageScreen(props: VillageScreenProps) {
       if (!res.ok) say(res.message);
       return;
     }
-    setGhostRot((r) => (r + 1) % 4);
+    // wall items only choose between the two walls (at the corner)
+    setGhostRot((r) => (selectedItem && isWallItem(selectedItem) ? (placeRot === 3 ? 0 : 3) : (r + 1) % 4));
   };
 
   const moveSelected = async (to: Tile) => {
     if (!selectedId || busy) return;
     const o = state.objects.find((x) => x.id === selectedId);
     if (!o) return;
+    const rot = isWallItem(o.item) ? wallRotFor(to, o.rot ?? 0) ?? undefined : undefined;
     setBusy(true);
-    const res = await store.move(selectedId, to, renderer.current?.characterTile());
+    const res = await store.move(selectedId, to, renderer.current?.characterTile(), rot);
     setBusy(false);
     if (!res.ok) { say(res.message); return; }
     say(`${eulReul(item(o.item).name)} 옮겼어요.`);
@@ -502,6 +512,7 @@ export default function VillageScreen(props: VillageScreenProps) {
             ghost={ghostAt ? { at: ghostAt, error: ghostError } : null}
             onConfirm={confirmPlace}
             onRotate={rotate}
+            canTurnGhost={canTurnGhost}
             selectedObject={selectedObject}
             onRemove={removeSelected}
             onDeselect={() => setSelectedId(null)}

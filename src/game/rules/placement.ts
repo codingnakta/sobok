@@ -1,9 +1,9 @@
 // Placement and economy rules. Pure functions so the server can reuse them later.
-import { CABIN, ECONOMY, footprintOf, isFloorItem, item, sceneOf, sceneOfItem } from '../world/catalog';
+import { CABIN, ECONOMY, footprintOf, isFloorItem, isWallItem, item, layerOf, sceneOf, sceneOfItem, type Layer } from '../world/catalog';
 import { Grid } from '../world/grid';
 import type { Scene, Tile, VillageState } from '../world/types';
 
-export type PlaceError = 'not_for_sale' | 'not_enough' | 'occupied' | 'blocks_path' | 'out_of_bounds';
+export type PlaceError = 'not_for_sale' | 'not_enough' | 'occupied' | 'blocks_path' | 'out_of_bounds' | 'not_on_wall';
 
 export const PLACE_ERROR_TEXT: Record<PlaceError, string> = {
   not_for_sale: '이 아이템은 살 수 없어요.',
@@ -11,15 +11,16 @@ export const PLACE_ERROR_TEXT: Record<PlaceError, string> = {
   occupied: '이미 다른 물건이 있어요.',
   blocks_path: '여기에 두면 길이 막혀요.',
   out_of_bounds: '섬 밖에는 둘 수 없어요.',
+  not_on_wall: '뒤쪽 벽에 붙은 칸 중 창문과 문이 없는 곳에 걸 수 있어요.',
 };
 
 export function sceneSize(v: VillageState, scene: Scene): Tile {
   return scene === 'cabin' ? CABIN.size : v.size;
 }
 
-/** Tiles taken by furniture in a scene (floor items such as rugs never block). */
-export function gridOf(v: VillageState, scene: Scene = 'outside', layer: 'object' | 'floor' = 'object', excludeId?: string): Grid {
-  const objs = v.objects.filter((o) => o.id !== excludeId && sceneOf(o) === scene && isFloorItem(o.item) === (layer === 'floor'));
+/** Tiles taken in one layer of a scene (rugs and wall decorations never block walking). */
+export function gridOf(v: VillageState, scene: Scene = 'outside', layer: Layer = 'object', excludeId?: string): Grid {
+  const objs = v.objects.filter((o) => o.id !== excludeId && sceneOf(o) === scene && layerOf(o.item) === layer);
   return Grid.from(sceneSize(v, scene), objs, footprintOf);
 }
 
@@ -27,6 +28,19 @@ export function gridOf(v: VillageState, scene: Scene = 'outside', layer: 'object
  * Can the item go at `at`, turned `rot`? Pass `excludeId` to check an existing object
  * in a new orientation (no price check then).
  */
+/**
+ * Which way a wall item hangs at `at`: 0 = on the back wall (j = 0), 3 = on the left wall (i = 0).
+ * The corner tile fits both; `preferred` decides there. Null when the tile is not by a free wall spot.
+ */
+export function wallRotFor(at: Tile, preferred = 0): 0 | 3 | null {
+  const back = at[1] === 0 && CABIN.wallSlots.back.includes(at[0]);
+  const left = at[0] === 0 && CABIN.wallSlots.left.includes(at[1]);
+  if (back && left) return preferred === 3 ? 3 : 0;
+  if (back) return 0;
+  if (left) return 3;
+  return null;
+}
+
 export function checkPlacement(v: VillageState, itemKey: string, at: Tile, standingOn?: Tile, rot = 0, excludeId?: string): PlaceError | null {
   const def = item(itemKey);
   if (!excludeId) {
@@ -37,6 +51,12 @@ export function checkPlacement(v: VillageState, itemKey: string, at: Tile, stand
   const scene = sceneOfItem(itemKey);
   const size = sceneSize(v, scene);
   if (at[0] < 0 || at[1] < 0 || at[0] + fp[0] > size[0] || at[1] + fp[1] > size[1]) return 'out_of_bounds';
+  if (isWallItem(itemKey)) {
+    const onWall = rot === 0 ? at[1] === 0 && CABIN.wallSlots.back.includes(at[0]) : rot === 3 ? at[0] === 0 && CABIN.wallSlots.left.includes(at[1]) : false;
+    if (scene !== 'cabin' || !onWall) return 'not_on_wall';
+    const taken = v.objects.some((o) => o.id !== excludeId && sceneOf(o) === scene && isWallItem(o.item) && o.at[0] === at[0] && o.at[1] === at[1] && (o.rot ?? 0) === rot);
+    return taken ? 'occupied' : null;
+  }
   if (isFloorItem(itemKey)) return gridOf(v, scene, 'floor', excludeId).fits(at, fp) ? null : 'occupied';
   const g = gridOf(v, scene, 'object', excludeId);
   if (!g.fits(at, fp)) return 'occupied';

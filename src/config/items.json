@@ -108,6 +108,94 @@
       "rotatable": true
     },
     {
+      "key": "light_tree",
+      "sprite": "light_tree",
+      "name": "전구 트리",
+      "price": 9
+    },
+    {
+      "key": "lantern_post",
+      "sprite": "lantern_post",
+      "name": "랜턴 기둥",
+      "price": 5,
+      "rotatable": true
+    },
+    {
+      "key": "snowy_rocks",
+      "sprite": "snowy_rocks",
+      "name": "눈 덮인 바위",
+      "price": 2
+    },
+    {
+      "key": "snow_angel",
+      "sprite": "snow_angel",
+      "name": "스노우 엔젤",
+      "price": 2,
+      "layer": "floor",
+      "rotatable": true
+    },
+    {
+      "key": "birdhouse",
+      "sprite": "birdhouse",
+      "name": "새집",
+      "price": 6,
+      "rotatable": true
+    },
+    {
+      "key": "penguin",
+      "sprite": "penguin",
+      "name": "펭귄",
+      "price": 9,
+      "rotatable": true
+    },
+    {
+      "key": "campfire",
+      "sprite": "campfire",
+      "name": "모닥불",
+      "price": 12
+    },
+    {
+      "key": "well",
+      "sprite": "well",
+      "name": "우물",
+      "price": 14,
+      "rotatable": true
+    },
+    {
+      "key": "ice_sculpture",
+      "sprite": "ice_sculpture",
+      "name": "얼음 조각상",
+      "price": 11,
+      "rotatable": true
+    },
+    {
+      "key": "giant_gift",
+      "sprite": "giant_gift",
+      "name": "커다란 선물",
+      "price": 16
+    },
+    {
+      "key": "polar_bear",
+      "sprite": "polar_bear",
+      "name": "북극곰",
+      "price": 18,
+      "rotatable": true
+    },
+    {
+      "key": "market_stall",
+      "sprite": "market_stall",
+      "name": "크리스마스 마켓",
+      "price": 22,
+      "rotatable": true
+    },
+    {
+      "key": "bakery",
+      "sprite": "bakery",
+      "name": "빵집",
+      "price": 38,
+      "rotatable": true
+    },
+    {
       "key": "fireplace",
       "sprite": "fireplace",
       "name": "벽난로",
@@ -228,6 +316,126 @@
       "name": "고양이 바구니",
       "price": 7,
       "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "log_basket",
+      "sprite": "log_basket",
+      "name": "장작 바구니",
+      "price": 3,
+      "scene": "cabin"
+    },
+    {
+      "key": "cookie_stool",
+      "sprite": "cookie_stool",
+      "name": "산타 쿠키",
+      "price": 4,
+      "scene": "cabin"
+    },
+    {
+      "key": "coat_rack",
+      "sprite": "coat_rack",
+      "name": "옷걸이",
+      "price": 5,
+      "scene": "cabin"
+    },
+    {
+      "key": "snow_globe",
+      "sprite": "snow_globe",
+      "name": "스노우볼",
+      "price": 6,
+      "scene": "cabin"
+    },
+    {
+      "key": "armchair",
+      "sprite": "armchair",
+      "name": "안락의자",
+      "price": 8,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "gingerbread_house",
+      "sprite": "gingerbread_house",
+      "name": "진저브레드 하우스",
+      "price": 8,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "rocking_horse",
+      "sprite": "rocking_horse",
+      "name": "흔들목마",
+      "price": 9,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "toy_train",
+      "sprite": "toy_train",
+      "name": "장난감 기차",
+      "price": 10,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "writing_desk",
+      "sprite": "writing_desk",
+      "name": "편지 책상",
+      "price": 10,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "big_tree",
+      "sprite": "big_tree",
+      "name": "큰 크리스마스 트리",
+      "price": 18,
+      "scene": "cabin"
+    },
+    {
+      "key": "wreath",
+      "sprite": "wreath",
+      "name": "크리스마스 리스",
+      "price": 6,
+      "scene": "cabin",
+      "layer": "wall",
+      "rotatable": true
+    },
+    {
+      "key": "light_garland",
+      "sprite": "light_garland",
+      "name": "전구 가랜드",
+      "price": 4,
+      "scene": "cabin",
+      "layer": "wall",
+      "rotatable": true
+    },
+    {
+      "key": "wall_stocking",
+      "sprite": "wall_stocking",
+      "name": "벽 양말",
+      "price": 3,
+      "scene": "cabin",
+      "layer": "wall",
+      "rotatable": true
+    },
+    {
+      "key": "painting",
+      "sprite": "painting",
+      "name": "눈 마을 그림",
+      "price": 9,
+      "scene": "cabin",
+      "layer": "wall",
+      "rotatable": true
+    },
+    {
+      "key": "cuckoo_clock",
+      "sprite": "cuckoo_clock",
+      "name": "뻐꾸기 시계",
+      "price": 11,
+      "scene": "cabin",
+      "layer": "wall",
       "rotatable": true
     }
   ]

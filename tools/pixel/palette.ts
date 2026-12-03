@@ -71,6 +71,8 @@ export const MATERIALS = {
   fire: { ramp: 'warm', light: 'warm' },
   bulb: { ramp: 'gold', light: 'warm' },
   bulbRed: { ramp: 'red', light: 'warm' },
+  bulbBlue: { ramp: 'ice', light: 'ice' },
+  bulbGreen: { ramp: 'green', light: 'green' },
   shade: { ramp: 'cream', light: 'warm' },
 } as const satisfies Record<string, Material>;
 

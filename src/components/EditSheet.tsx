@@ -1,5 +1,5 @@
 'use client';
-import { ITEMS, isRotatable, item } from '@/game/world/catalog';
+import { ITEMS, isWallItem, item } from '@/game/world/catalog';
 import { refundFor } from '@/game/rules/placement';
 import { SPRITE_BASE } from '@/game/assets/paths';
 import type { PlacedObject, Scene } from '@/game/world/types';
@@ -18,6 +18,8 @@ interface Props {
   onConfirm(): void;
   /** Turn the item being placed, or the selected object. */
   onRotate(): void;
+  /** The item being placed can be turned here (wall items only at the corner). */
+  canTurnGhost: boolean;
   selectedObject: PlacedObject | null;
   onRemove(): void;
   onDeselect(): void;
@@ -41,7 +43,7 @@ export default function EditSheet(p: Props) {
           {p.ghost.error ? <span className={s.error}>{p.ghost.error}</span> : <span className={s.hint}>여기에 둘까요?</span>}
           <span className={s.row}>
             <button className={`${s.button} ${s.small}`} onClick={() => p.onSelectItem(null)}>취소</button>
-            {isRotatable(p.selectedItem) && (
+            {p.canTurnGhost && (
               <button className={`${s.button} ${s.small}`} onClick={p.onRotate} aria-label="돌리기">돌리기</button>
             )}
             <button className={`${s.button} ${s.small} ${s.primary}`} disabled={!!p.ghost.error} onClick={p.onConfirm}>
@@ -52,7 +54,9 @@ export default function EditSheet(p: Props) {
       ) : (
         <span className={s.hint}>
           {p.selectedItem
-            ? `${p.scene === 'cabin' ? '방' : '섬'}에서 놓을 곳을 눌러 주세요.`
+            ? isWallItem(p.selectedItem)
+              ? '뒤쪽 벽에 붙은 바닥 칸을 누르면 그 벽에 걸려요.'
+              : `${p.scene === 'cabin' ? '방' : '섬'}에서 놓을 곳을 눌러 주세요.`
             : `아이템을 고르거나, ${p.scene === 'cabin' ? '방' : '섬'}의 물건을 눌러 옮기거나 치울 수 있어요.`}
         </span>
       )}
@@ -88,7 +92,7 @@ function SelectedObject({ obj, onRemove, onDeselect, onRotate }: { obj: PlacedOb
       </span>
       <span className={s.row}>
         <button className={`${s.button} ${s.small}`} onClick={onDeselect}>닫기</button>
-        {def.rotatable && <button className={`${s.button} ${s.small}`} onClick={onRotate}>돌리기</button>}
+        {def.rotatable && !isWallItem(obj.item) && <button className={`${s.button} ${s.small}`} onClick={onRotate}>돌리기</button>}
         {!def.fixed && (
           <button className={`${s.button} ${s.small}`} onClick={onRemove}>
             치우기 +{refundFor(obj.item)}

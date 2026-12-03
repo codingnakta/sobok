@@ -4,6 +4,8 @@ import economy from '@/config/economy.json';
 import starter from '@/config/starter-village.json';
 import type { PlacedObject, Scene, Tile } from './types';
 
+export type Layer = 'object' | 'floor' | 'wall';
+
 export interface ItemDef {
   key: string;
   sprite: string;
@@ -12,8 +14,8 @@ export interface ItemDef {
   fixed?: boolean;
   hint?: string;
   scene?: Scene;
-  /** 'floor' items (rugs) lie under furniture and can be walked over. */
-  layer?: 'object' | 'floor';
+  /** 'floor' items (rugs) lie under furniture and can be walked over; 'wall' items hang on the cabin's back walls. */
+  layer?: Layer;
   /** Can face 4 ways (sprites key@1..3 exist). */
   rotatable?: boolean;
 }
@@ -29,10 +31,17 @@ export function item(key: string): ItemDef {
 
 export const ECONOMY = economy;
 
-export const CABIN = { size: starter.cabin.size as Tile, spawn: starter.cabin.spawn as Tile };
+export const CABIN = {
+  size: starter.cabin.size as Tile,
+  spawn: starter.cabin.spawn as Tile,
+  /** Wall tiles free of windows and the door: along the back wall (j = 0) and the left wall (i = 0). */
+  wallSlots: starter.cabin.wallSlots as { back: number[]; left: number[] },
+};
 
 export const sceneOfItem = (key: string): Scene => item(key).scene ?? 'outside';
+export const layerOf = (key: string): Layer => item(key).layer ?? 'object';
 export const isFloorItem = (key: string): boolean => item(key).layer === 'floor';
+export const isWallItem = (key: string): boolean => item(key).layer === 'wall';
 export const sceneOf = (o: PlacedObject): Scene => o.scene ?? 'outside';
 
 /** Footprints come from the sprite manifest so art and rules never disagree. */

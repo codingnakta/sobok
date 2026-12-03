@@ -333,6 +333,31 @@ test('the operator account can give any amount without running out', { skip }, (
   psql(dbUrl, `update private.profiles set is_admin = false where id = '${F}'`);
 });
 
+test('wall decorations hang on free back-wall spots and never block the floor', { skip }, () => {
+  const O = '11111111-1111-1111-1111-111111111111';
+  psql(dbUrl, `update private.profiles set snowflakes = snowflakes + 50 where id = '${O}'`);
+  psql(dbUrl, `insert into private.snowflake_ledger (user_id, delta, reason) values ('${O}', 50, 'admin')`);
+  assert.equal(as('owner', "select public.place_object('wreath', 1, 0, 0)").error, 'not_on_wall'); // window there
+  assert.equal(as('owner', "select public.place_object('wreath', 2, 2, 0)").error, 'not_on_wall'); // middle of the room
+  assert.equal(as('owner', "select public.place_object('wreath', 0, 3, 3)").error, 'not_on_wall'); // left-wall window
+  const w = as('owner', "select public.place_object('wreath', 3, 0, 0)");
+  assert.equal(w.ok, true);
+  assert.equal(as('owner', "select public.place_object('painting', 3, 0, 0)").error, 'occupied');
+  // furniture can stand under it
+  const lamp = as('owner', "select public.place_object('stand_lamp', 3, 0)");
+  assert.equal(lamp.ok, true);
+  // moving it to the left wall turns it to face the room
+  assert.equal(as('owner', `select public.move_object('${w.id}', 0, 2, 0)`).error, 'not_on_wall');
+  assert.equal(as('owner', `select public.move_object('${w.id}', 0, 2, 3)`).ok, true);
+  const v = as('owner', 'select public.my_village()');
+  const moved = v.objects.find((o: any) => o.id === w.id);
+  assert.deepEqual([moved.at, moved.rot], [[0, 2], 3]);
+  // furniture cannot be turned by a move unless it turns
+  assert.equal(as('owner', `select public.move_object('${lamp.id}', 3, 0, 2)`).ok, true);
+  as('owner', `select public.remove_object('${w.id}')`);
+  as('owner', `select public.remove_object('${lamp.id}')`);
+});
+
 test('deleting an account removes its village but keeps letters it sent', { skip }, () => {
   const strangerSent = Number(psql(dbUrl, "select count(*) from private.messages where sender_key = 'u:33333333-3333-3333-3333-333333333333'"));
   assert.ok(strangerSent > 0);

@@ -45,7 +45,7 @@ const settings: Record<string, unknown> = {
   economy,
   letters,
   starter_village: { size: starter.size, spawn: starter.spawn },
-  cabin: { size: starter.cabin.size, spawn: starter.cabin.spawn },
+  cabin: { size: starter.cabin.size, spawn: starter.cabin.spawn, wallSlots: starter.cabin.wallSlots },
   unlock_at: env.christmas,
 };
 for (const [k, v] of Object.entries(settings)) {

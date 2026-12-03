@@ -6,7 +6,7 @@ import { now } from '../env/clock';
 import { environmentAt, toHexNumber, type Environment } from '../env/environment';
 import { tileToWorld, worldToTile } from '../iso';
 import { gridOf } from '../rules/placement';
-import { CABIN, isFloorItem, sceneOf, setFootprints, spriteKeyOf } from '../world/catalog';
+import { CABIN, isFloorItem, isWallItem, sceneOf, setFootprints, spriteKeyOf } from '../world/catalog';
 import type { Grid } from '../world/grid';
 import type { VillageSource } from '../world/types';
 import type { PlacedObject, Scene, Tile, VillageState } from '../world/types';
@@ -36,7 +36,7 @@ export interface RendererSettings {
 
 interface Display {
   obj: PlacedObject;
-  /** Rugs and other floor items: drawn under everything, never block or get tapped in play. */
+  /** Rugs and wall decorations: drawn behind all furniture, never block or get tapped in play. */
   floor: boolean;
   sprite: ObjectSprite;
   node: Container;
@@ -448,7 +448,7 @@ export class VillageRenderer {
     node.addChild(base);
     this.objects.addChild(node);
 
-    const d: Display = { obj: o, sprite: spr, node, base, z: 0, floor: isFloorItem(o.item), bornAt: initial ? -10 : this.time };
+    const d: Display = { obj: o, sprite: spr, node, base, z: 0, floor: isFloorItem(o.item) || isWallItem(o.item), bornAt: initial ? -10 : this.time };
     if (spr.light) {
       const lc = new Container();
       lc.position.set(origin.x, origin.y);
@@ -511,7 +511,10 @@ export class VillageRenderer {
 
   /** Back-to-front order from footprints (works for multi-tile objects). */
   private sortObjects(): void {
-    [...this.displays.values()].filter((d) => d.floor).forEach((d, k) => { d.z = -1; d.node.zIndex = -10000 + k; });
+    // rugs first, then things on the back walls, then furniture
+    [...this.displays.values()].filter((d) => d.floor)
+      .sort((a, b) => Number(isWallItem(a.obj.item)) - Number(isWallItem(b.obj.item)))
+      .forEach((d, k) => { d.z = -1; d.node.zIndex = -10000 + k; });
     const list = [...this.displays.values()].filter((d) => !d.floor);
     const box = (d: Display) => ({ i0: d.obj.at[0], j0: d.obj.at[1], i1: d.obj.at[0] + d.sprite.footprint[0], j1: d.obj.at[1] + d.sprite.footprint[1] });
     const boxes = list.map(box);
@@ -731,11 +734,30 @@ export class VillageRenderer {
     return null;
   }
 
+  /**
+   * A tap on one of the cabin's back walls lands on the floor tile in front of that spot.
+   * (A point on the wall projects to floor coordinates just outside the room.)
+   */
+  private wallTile(i: number, j: number): Tile | null {
+    const [w, d] = CABIN.size;
+    const tallest = 44 / 16; // wall height in tiles
+    if (j < 0 && j >= -tallest && j <= i) {
+      const x = Math.floor(i - j);
+      if (x >= 0 && x < w) return [x, 0];
+    }
+    if (i < 0 && i >= -tallest) {
+      const y = Math.floor(j - i);
+      if (y >= 0 && y < d) return [0, y];
+    }
+    return null;
+  }
+
   private tap(gx: number, gy: number): void {
     const w = this.toWorld(gx, gy);
     const hit = this.hitObject(w.x, w.y);
     const tt = worldToTile(w.x, w.y);
-    const tile: Tile | null = this.grid.inside(Math.floor(tt.i), Math.floor(tt.j)) ? [Math.floor(tt.i), Math.floor(tt.j)] : null;
+    let tile: Tile | null = this.grid.inside(Math.floor(tt.i), Math.floor(tt.j)) ? [Math.floor(tt.i), Math.floor(tt.j)] : null;
+    if (!tile && this.scene === 'cabin') tile = this.wallTile(tt.i, tt.j);
 
     if (this.mode === 'edit') {
       this.events.onEditTap?.(tile, hit ? hit.obj.id : null);

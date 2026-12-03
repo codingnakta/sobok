@@ -22,7 +22,7 @@ function windowPane(u: number, z: number, u0: number, u1: number, z0: number, z1
   return { m: 'windowSky', shift: z > z1 - 6 ? -1 : z < z0 + 6 ? 1 : 0 };
 }
 
-/** Room with a plank floor and two papered back walls (window, wreath, door). */
+/** Room with a plank floor and two papered back walls (windows and a door). */
 export function room(w: number, d: number): ObjectRecipe {
   const W = w * TILE, D = d * TILE;
   const floorMat: MatFn = (p, n) => {
@@ -73,10 +73,6 @@ export function room(w: number, d: number): ObjectRecipe {
     if (n[0] > 0.5) {
       const win = windowPane(y, z, D - 48, D - 28, 17, 33);
       if (win) return win;
-      // a wreath between the windows
-      const r = Math.hypot(y - 30, z - 26);
-      if (r < 5 && r > 2.8) return 'pine';
-      if (r <= 2.8 && r > 2 && y > 30) return 'red';
       return wallMat(y, z, 0);
     }
     return { m: 'wood', shift: -1 };

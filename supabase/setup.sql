@@ -1679,6 +1679,158 @@ begin
   return jsonb_build_object('ok', true, 'snowflakes', balance, 'left', lim - given - p_amount);
 end $$;
 
+-- ===== 20261203000011_wall_items.sql
+-- Wall decorations for the cabin (wreaths, pictures, clocks). They hang on the two back walls,
+-- never block walking, and moving one can switch it to the other wall.
+
+alter table private.items drop constraint items_layer_check;
+alter table private.items add constraint items_layer_check check (layer in ('object', 'floor', 'wall'));
+
+create or replace function private.placement_error(p_village uuid, p_item text, p_i int, p_j int, p_rot int default 0, p_exclude uuid default null)
+returns text language plpgsql stable set search_path = '' as $$
+declare
+  it record;
+  o record;
+  sz int[];
+  w int; d int;
+  fw int; fd int;
+  occ boolean[];
+  seen boolean[];
+  queue int[];
+  head int := 1;
+  total_free int := 0;
+  reached int := 0;
+  start int := 0;
+  k int; ci int; cj int; ni int; nj int; nk int;
+begin
+  select fp_w, fp_d, scene, layer into it from private.items where key = p_item;
+  -- wall decorations: one per wall spot, only where the back walls have no window or door
+  if it.layer = 'wall' then
+    if not (
+      (p_rot = 0 and p_j = 0 and (private.setting('cabin') -> 'wallSlots' -> 'back') @> to_jsonb(p_i))
+      or (p_rot = 3 and p_i = 0 and (private.setting('cabin') -> 'wallSlots' -> 'left') @> to_jsonb(p_j))
+    ) then
+      return 'not_on_wall';
+    end if;
+    if exists (
+      select 1 from private.village_objects vo join private.items x on x.key = vo.item
+      where vo.village_id = p_village and vo.scene = it.scene and x.layer = 'wall'
+        and vo.i = p_i and vo.j = p_j and vo.rot = p_rot and vo.id is distinct from p_exclude
+    ) then
+      return 'occupied';
+    end if;
+    return null;
+  end if;
+  fw := case when p_rot % 2 = 1 then it.fp_d else it.fp_w end;
+  fd := case when p_rot % 2 = 1 then it.fp_w else it.fp_d end;
+  sz := private.scene_size(p_village, it.scene);
+  w := sz[1]; d := sz[2];
+  if p_i < 0 or p_j < 0 or p_i + fw > w or p_j + fd > d then
+    return 'out_of_bounds';
+  end if;
+
+  occ := array_fill(false, array[w * d]);
+  for o in
+    select vo.i, vo.j,
+      case when vo.rot % 2 = 1 then x.fp_d else x.fp_w end as ow,
+      case when vo.rot % 2 = 1 then x.fp_w else x.fp_d end as od
+    from private.village_objects vo join private.items x on x.key = vo.item
+    where vo.village_id = p_village and vo.scene = it.scene and x.layer = it.layer
+      and vo.id is distinct from p_exclude
+  loop
+    for dj in 0..o.od - 1 loop
+      for di in 0..o.ow - 1 loop
+        if o.i + di < w and o.j + dj < d then
+          occ[(o.j + dj) * w + (o.i + di) + 1] := true;
+        end if;
+      end loop;
+    end loop;
+  end loop;
+
+  for dj in 0..fd - 1 loop
+    for di in 0..fw - 1 loop
+      k := (p_j + dj) * w + (p_i + di) + 1;
+      if occ[k] then
+        return 'occupied';
+      end if;
+      occ[k] := true;
+    end loop;
+  end loop;
+
+  if it.layer = 'floor' then
+    return null;
+  end if;
+
+  seen := array_fill(false, array[w * d]);
+  for k in 1..w * d loop
+    if not occ[k] then
+      total_free := total_free + 1;
+      if start = 0 then start := k; end if;
+    end if;
+  end loop;
+  if total_free = 0 then
+    return null;
+  end if;
+  queue := array[start];
+  seen[start] := true;
+  while head <= coalesce(array_length(queue, 1), 0) loop
+    k := queue[head];
+    head := head + 1;
+    reached := reached + 1;
+    ci := (k - 1) % w;
+    cj := (k - 1) / w;
+    for dd in 0..3 loop
+      ni := ci + (array[1, -1, 0, 0])[dd + 1];
+      nj := cj + (array[0, 0, 1, -1])[dd + 1];
+      if ni >= 0 and nj >= 0 and ni < w and nj < d then
+        nk := nj * w + ni + 1;
+        if not occ[nk] and not seen[nk] then
+          seen[nk] := true;
+          queue := queue || nk;
+        end if;
+      end if;
+    end loop;
+  end loop;
+  if reached < total_free then
+    return 'blocks_path';
+  end if;
+  return null;
+end $$;
+
+drop function public.move_object(uuid, int, int);
+
+/** Move a placed object; `p_rot` may change its turn at the same time (wall items switching walls). */
+create function public.move_object(p_id uuid, p_i int, p_j int, p_rot int default null)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  o record;
+  err text;
+  turn int;
+begin
+  select vo.id, vo.village_id, vo.item, vo.rot, x.rotatable into o
+  from private.village_objects vo
+  join private.villages v on v.id = vo.village_id
+  join private.items x on x.key = vo.item
+  where vo.id = p_id and v.owner_id = auth.uid()
+  for update of vo;
+  if o.id is null then
+    return jsonb_build_object('ok', false, 'error', 'not_found');
+  end if;
+  turn := coalesce(p_rot, o.rot);
+  if p_i is null or p_j is null or turn not between 0 and 3 or (turn <> o.rot and not o.rotatable) then
+    return jsonb_build_object('ok', false, 'error', 'invalid_input');
+  end if;
+  err := private.placement_error(o.village_id, o.item, p_i, p_j, turn, o.id);
+  if err is not null then
+    return jsonb_build_object('ok', false, 'error', err);
+  end if;
+  update private.village_objects set i = p_i, j = p_j, rot = turn where id = o.id;
+  return jsonb_build_object('ok', true);
+end $$;
+
+revoke all on function public.move_object(uuid, int, int, int) from public, anon, authenticated;
+grant execute on function public.move_object(uuid, int, int, int) to authenticated;
+
 -- ===== 99990101000000_config.sql
 -- GENERATED by tools/db/generate.ts from src/config and the sprite manifest. Do not edit by hand.
 
@@ -1699,6 +1851,19 @@ insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatabl
 insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$igloo$q$, 15, 2, 2, false, $q$outside$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
 insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$postbox$q$, 6, 1, 1, false, $q$outside$q$, $q$object$q$, false) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
 insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$fence$q$, 1, 1, 1, false, $q$outside$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$light_tree$q$, 9, 1, 1, false, $q$outside$q$, $q$object$q$, false) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$lantern_post$q$, 5, 1, 1, false, $q$outside$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$snowy_rocks$q$, 2, 1, 1, false, $q$outside$q$, $q$object$q$, false) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$snow_angel$q$, 2, 1, 1, false, $q$outside$q$, $q$floor$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$birdhouse$q$, 6, 1, 1, false, $q$outside$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$penguin$q$, 9, 1, 1, false, $q$outside$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$campfire$q$, 12, 1, 1, false, $q$outside$q$, $q$object$q$, false) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$well$q$, 14, 1, 1, false, $q$outside$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$ice_sculpture$q$, 11, 1, 1, false, $q$outside$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$giant_gift$q$, 16, 2, 2, false, $q$outside$q$, $q$object$q$, false) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$polar_bear$q$, 18, 2, 1, false, $q$outside$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$market_stall$q$, 22, 2, 1, false, $q$outside$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$bakery$q$, 38, 2, 2, false, $q$outside$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
 insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$fireplace$q$, 15, 2, 1, false, $q$cabin$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
 insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$mini_tree$q$, 6, 1, 1, false, $q$cabin$q$, $q$object$q$, false) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
 insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$sofa$q$, 8, 2, 1, false, $q$cabin$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
@@ -1715,6 +1880,21 @@ insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatabl
 insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$round_rug$q$, 4, 2, 2, false, $q$cabin$q$, $q$floor$q$, false) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
 insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$candles$q$, 3, 1, 1, false, $q$cabin$q$, $q$object$q$, false) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
 insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$cat_bed$q$, 7, 1, 1, false, $q$cabin$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$log_basket$q$, 3, 1, 1, false, $q$cabin$q$, $q$object$q$, false) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$cookie_stool$q$, 4, 1, 1, false, $q$cabin$q$, $q$object$q$, false) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$coat_rack$q$, 5, 1, 1, false, $q$cabin$q$, $q$object$q$, false) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$snow_globe$q$, 6, 1, 1, false, $q$cabin$q$, $q$object$q$, false) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$armchair$q$, 8, 1, 1, false, $q$cabin$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$gingerbread_house$q$, 8, 1, 1, false, $q$cabin$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$rocking_horse$q$, 9, 1, 1, false, $q$cabin$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$toy_train$q$, 10, 2, 1, false, $q$cabin$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$writing_desk$q$, 10, 1, 1, false, $q$cabin$q$, $q$object$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$big_tree$q$, 18, 1, 1, false, $q$cabin$q$, $q$object$q$, false) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$wreath$q$, 6, 1, 1, false, $q$cabin$q$, $q$wall$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$light_garland$q$, 4, 1, 1, false, $q$cabin$q$, $q$wall$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$wall_stocking$q$, 3, 1, 1, false, $q$cabin$q$, $q$wall$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$painting$q$, 9, 1, 1, false, $q$cabin$q$, $q$wall$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
+insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values ($q$cuckoo_clock$q$, 11, 1, 1, false, $q$cabin$q$, $q$wall$q$, true) on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;
 
 -- starter layout for new villages
 truncate private.starter_objects;
@@ -1734,7 +1914,7 @@ insert into private.starter_objects (item, i, j, scene) values ($q$rug$q$, 1, 2,
 insert into private.settings (key, value) values ($q$economy$q$, $q${"starterSnowflakes":20,"rewardPerLetter":3,"dailyRewardLimit":10,"refundRate":1,"giftAmounts":[1,3,5,10],"giftDailyLimit":20}$q$::jsonb) on conflict (key) do update set value = excluded.value;
 insert into private.settings (key, value) values ($q$letters$q$, $q${"limits":{"nickname":12,"villageName":20,"content":300,"minRewardLength":10},"decorations":[{"key":"gift_red","name":"빨간 선물 상자","ornament":"red"},{"key":"gift_green","name":"초록 선물 상자","ornament":"green"},{"key":"star","name":"별","ornament":"gold"},{"key":"bell","name":"종","ornament":"gold"},{"key":"cookie","name":"쿠키","ornament":"brown"},{"key":"sock","name":"양말","ornament":"red"},{"key":"snowflake","name":"눈송이","ornament":"silver"},{"key":"ribbon","name":"리본","ornament":"blue"}],"kinds":["크리스마스 인사","감사 인사","새해 소원","응원 메시지","자유 메시지"],"rateLimits":{"perIpPerMinute":5,"perIpPerHour":40,"perSenderPerVillagePer10Min":3}}$q$::jsonb) on conflict (key) do update set value = excluded.value;
 insert into private.settings (key, value) values ($q$starter_village$q$, $q${"size":[8,8],"spawn":[3,6]}$q$::jsonb) on conflict (key) do update set value = excluded.value;
-insert into private.settings (key, value) values ($q$cabin$q$, $q${"size":[6,6],"spawn":[4,1]}$q$::jsonb) on conflict (key) do update set value = excluded.value;
+insert into private.settings (key, value) values ($q$cabin$q$, $q${"size":[6,6],"spawn":[4,1],"wallSlots":{"back":[0,3,5],"left":[0,1,2,5]}}$q$::jsonb) on conflict (key) do update set value = excluded.value;
 insert into private.settings (key, value) values ($q$unlock_at$q$, $q$"2026-12-25T00:00:00+09:00"$q$::jsonb) on conflict (key) do update set value = excluded.value;
 
 -- word filter

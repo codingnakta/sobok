@@ -56,6 +56,7 @@ const ERROR_TEXT: Record<string, string> = {
   blocks_path: '여기에 두면 길이 막혀요.',
   out_of_bounds: '섬 밖에는 둘 수 없어요.',
   fixed: '옮길 수 없는 물건이에요.',
+  not_on_wall: '뒤쪽 벽에 붙은 칸 중 창문과 문이 없는 곳에 걸 수 있어요.',
   contact: '모르는 사람에게 보내는 편지에는 연락처나 링크를 적을 수 없어요.',
   no_receiver: '지금은 편지를 받을 마을이 없어요. 조금 뒤에 다시 보내 주세요.',
   gift_limit: '오늘은 더 선물할 수 없어요. 내일 다시 선물해 주세요.',
@@ -80,7 +81,7 @@ export const api = {
   placeObject: (item: string, at: Tile, rot = 0) =>
     rpc<{ ok: boolean; error?: string; id?: string; snowflakes?: number }>('place_object', { p_item: item, p_i: at[0], p_j: at[1], p_rot: rot }),
   rotateObject: (id: string, rot: number) => rpc<{ ok: boolean; error?: string }>('rotate_object', { p_id: id, p_rot: rot }),
-  moveObject: (id: string, at: Tile) => rpc<{ ok: boolean; error?: string }>('move_object', { p_id: id, p_i: at[0], p_j: at[1] }),
+  moveObject: (id: string, at: Tile, rot: number) => rpc<{ ok: boolean; error?: string }>('move_object', { p_id: id, p_i: at[0], p_j: at[1], p_rot: rot }),
   removeObject: (id: string) =>
     rpc<{ ok: boolean; error?: string; refund?: number; snowflakes?: number }>('remove_object', { p_id: id }),
   sendLetter: (l: { slug: string; senderName: string; content: string; anonymous: boolean; decoration: string; kind?: string | null }) =>

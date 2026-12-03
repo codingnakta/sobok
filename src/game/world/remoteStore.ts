@@ -93,15 +93,16 @@ export class RemoteVillageStore implements VillageSource {
     }
   }
 
-  async move(id: string, at: Tile, standingOn?: Tile): Promise<{ ok: true } | { ok: false; message: string }> {
+  async move(id: string, at: Tile, standingOn?: Tile, rot?: number): Promise<{ ok: true } | { ok: false; message: string }> {
     const o = this.state.objects.find((x) => x.id === id);
     if (!o) return { ok: false, message: errorText('not_found') };
-    const local = checkPlacement(this.state, o.item, at, standingOn, o.rot ?? 0, id);
+    const turn = rot ?? o.rot ?? 0;
+    const local = checkPlacement(this.state, o.item, at, standingOn, turn, id);
     if (local) return { ok: false, message: PLACE_ERROR_TEXT[local] };
     try {
-      const r = await api.moveObject(id, at);
+      const r = await api.moveObject(id, at, turn);
       if (!r.ok) return { ok: false, message: errorText(r.error) };
-      this.set({ ...this.state, objects: this.state.objects.map((x) => (x.id === id ? { ...x, at } : x)) });
+      this.set({ ...this.state, objects: this.state.objects.map((x) => (x.id === id ? { ...x, at, rot: turn } : x)) });
       return { ok: true };
     } catch {
       return { ok: false, message: errorText(undefined) };

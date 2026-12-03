@@ -1170,6 +1170,855 @@
         ]
       }
     },
+    "market_stall": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "market_stall.png",
+        "anchor": [
+          16,
+          25
+        ],
+        "size": [
+          48,
+          49
+        ]
+      },
+      "light": {
+        "file": "market_stall.light.png",
+        "anchor": [
+          25,
+          30
+        ],
+        "size": [
+          62,
+          59
+        ]
+      },
+      "shadow": {
+        "file": "market_stall.shadow.png",
+        "anchor": [
+          16,
+          7
+        ],
+        "size": [
+          70,
+          36
+        ]
+      }
+    },
+    "campfire": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "campfire.png",
+        "anchor": [
+          12,
+          7
+        ],
+        "size": [
+          25,
+          22
+        ]
+      },
+      "light": {
+        "file": "campfire.light.png",
+        "anchor": [
+          45,
+          19
+        ],
+        "size": [
+          90,
+          50
+        ]
+      },
+      "shadow": {
+        "file": "campfire.shadow.png",
+        "anchor": [
+          15,
+          3
+        ],
+        "size": [
+          39,
+          21
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            0,
+            -3
+          ]
+        }
+      ],
+      "flicker": true
+    },
+    "well": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "well.png",
+        "anchor": [
+          13,
+          21
+        ],
+        "size": [
+          26,
+          36
+        ]
+      },
+      "shadow": {
+        "file": "well.shadow.png",
+        "anchor": [
+          14,
+          6
+        ],
+        "size": [
+          47,
+          26
+        ]
+      }
+    },
+    "snowy_rocks": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "snowy_rocks.png",
+        "anchor": [
+          10,
+          3
+        ],
+        "size": [
+          22,
+          18
+        ]
+      },
+      "shadow": {
+        "file": "snowy_rocks.shadow.png",
+        "anchor": [
+          12,
+          1
+        ],
+        "size": [
+          29,
+          17
+        ]
+      }
+    },
+    "birdhouse": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "birdhouse.png",
+        "anchor": [
+          11,
+          26
+        ],
+        "size": [
+          22,
+          38
+        ]
+      },
+      "shadow": {
+        "file": "birdhouse.shadow.png",
+        "anchor": [
+          13,
+          5
+        ],
+        "size": [
+          48,
+          25
+        ]
+      }
+    },
+    "penguin": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "penguin.png",
+        "anchor": [
+          9,
+          11
+        ],
+        "size": [
+          17,
+          24
+        ]
+      },
+      "shadow": {
+        "file": "penguin.shadow.png",
+        "anchor": [
+          10,
+          2
+        ],
+        "size": [
+          35,
+          19
+        ]
+      }
+    },
+    "giant_gift": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "giant_gift.png",
+        "anchor": [
+          25,
+          17
+        ],
+        "size": [
+          50,
+          45
+        ]
+      },
+      "shadow": {
+        "file": "giant_gift.shadow.png",
+        "anchor": [
+          25,
+          4
+        ],
+        "size": [
+          73,
+          38
+        ]
+      }
+    },
+    "snow_angel": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "snow_angel.png",
+        "anchor": [
+          17,
+          2
+        ],
+        "size": [
+          34,
+          19
+        ]
+      }
+    },
+    "lantern_post": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "lantern_post.png",
+        "anchor": [
+          9,
+          9
+        ],
+        "size": [
+          15,
+          21
+        ]
+      },
+      "light": {
+        "file": "lantern_post.light.png",
+        "anchor": [
+          28,
+          18
+        ],
+        "size": [
+          47,
+          41
+        ]
+      },
+      "shadow": {
+        "file": "lantern_post.shadow.png",
+        "anchor": [
+          10,
+          0
+        ],
+        "size": [
+          30,
+          17
+        ]
+      },
+      "flicker": true
+    },
+    "ice_sculpture": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "ice_sculpture.png",
+        "anchor": [
+          10,
+          17
+        ],
+        "size": [
+          20,
+          30
+        ]
+      },
+      "shadow": {
+        "file": "ice_sculpture.shadow.png",
+        "anchor": [
+          11,
+          4
+        ],
+        "size": [
+          39,
+          22
+        ]
+      }
+    },
+    "bakery": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "bakery.png",
+        "anchor": [
+          28,
+          25
+        ],
+        "size": [
+          56,
+          58
+        ]
+      },
+      "light": {
+        "file": "bakery.light.png",
+        "anchor": [
+          37,
+          30
+        ],
+        "size": [
+          70,
+          68
+        ]
+      },
+      "shadow": {
+        "file": "bakery.shadow.png",
+        "anchor": [
+          30,
+          7
+        ],
+        "size": [
+          86,
+          45
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            12,
+            -12
+          ]
+        }
+      ]
+    },
+    "polar_bear": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "polar_bear.png",
+        "anchor": [
+          12,
+          10
+        ],
+        "size": [
+          40,
+          33
+        ]
+      },
+      "shadow": {
+        "file": "polar_bear.shadow.png",
+        "anchor": [
+          14,
+          3
+        ],
+        "size": [
+          55,
+          29
+        ]
+      }
+    },
+    "light_tree": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "light_tree.png",
+        "anchor": [
+          19,
+          22
+        ],
+        "size": [
+          38,
+          37
+        ]
+      },
+      "light": {
+        "file": "light_tree.light.png",
+        "anchor": [
+          25,
+          28
+        ],
+        "size": [
+          50,
+          49
+        ]
+      },
+      "shadow": {
+        "file": "light_tree.shadow.png",
+        "anchor": [
+          19,
+          9
+        ],
+        "size": [
+          62,
+          32
+        ]
+      }
+    },
+    "big_tree": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "big_tree.png",
+        "anchor": [
+          20,
+          33
+        ],
+        "size": [
+          40,
+          49
+        ]
+      },
+      "light": {
+        "file": "big_tree.light.png",
+        "anchor": [
+          29,
+          40
+        ],
+        "size": [
+          58,
+          63
+        ]
+      },
+      "shadow": {
+        "file": "big_tree.shadow.png",
+        "anchor": [
+          20,
+          13
+        ],
+        "size": [
+          74,
+          38
+        ]
+      }
+    },
+    "gingerbread_house": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gingerbread_house.png",
+        "anchor": [
+          13,
+          16
+        ],
+        "size": [
+          26,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "gingerbread_house.shadow.png",
+        "anchor": [
+          13,
+          4
+        ],
+        "size": [
+          42,
+          23
+        ]
+      }
+    },
+    "rocking_horse": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "rocking_horse.png",
+        "anchor": [
+          12,
+          9
+        ],
+        "size": [
+          24,
+          23
+        ]
+      },
+      "shadow": {
+        "file": "rocking_horse.shadow.png",
+        "anchor": [
+          12,
+          3
+        ],
+        "size": [
+          39,
+          21
+        ]
+      }
+    },
+    "armchair": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "armchair.png",
+        "anchor": [
+          13,
+          15
+        ],
+        "size": [
+          26,
+          30
+        ]
+      },
+      "shadow": {
+        "file": "armchair.shadow.png",
+        "anchor": [
+          13,
+          4
+        ],
+        "size": [
+          41,
+          22
+        ]
+      }
+    },
+    "toy_train": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "toy_train.png",
+        "anchor": [
+          12,
+          4
+        ],
+        "size": [
+          40,
+          27
+        ]
+      },
+      "light": {
+        "file": "toy_train.light.png",
+        "anchor": [
+          15,
+          7
+        ],
+        "size": [
+          46,
+          33
+        ]
+      },
+      "shadow": {
+        "file": "toy_train.shadow.png",
+        "anchor": [
+          11,
+          1
+        ],
+        "size": [
+          49,
+          26
+        ]
+      }
+    },
+    "coat_rack": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "coat_rack.png",
+        "anchor": [
+          8,
+          25
+        ],
+        "size": [
+          15,
+          37
+        ]
+      },
+      "shadow": {
+        "file": "coat_rack.shadow.png",
+        "anchor": [
+          10,
+          5
+        ],
+        "size": [
+          46,
+          24
+        ]
+      }
+    },
+    "writing_desk": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "writing_desk.png",
+        "anchor": [
+          12,
+          14
+        ],
+        "size": [
+          27,
+          28
+        ]
+      },
+      "light": {
+        "file": "writing_desk.light.png",
+        "anchor": [
+          21,
+          20
+        ],
+        "size": [
+          42,
+          40
+        ]
+      },
+      "shadow": {
+        "file": "writing_desk.shadow.png",
+        "anchor": [
+          12,
+          4
+        ],
+        "size": [
+          41,
+          22
+        ]
+      },
+      "flicker": true
+    },
+    "log_basket": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "log_basket.png",
+        "anchor": [
+          11,
+          5
+        ],
+        "size": [
+          22,
+          19
+        ]
+      },
+      "shadow": {
+        "file": "log_basket.shadow.png",
+        "anchor": [
+          12,
+          1
+        ],
+        "size": [
+          31,
+          17
+        ]
+      }
+    },
+    "snow_globe": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "snow_globe.png",
+        "anchor": [
+          9,
+          12
+        ],
+        "size": [
+          18,
+          25
+        ]
+      },
+      "shadow": {
+        "file": "snow_globe.shadow.png",
+        "anchor": [
+          9,
+          1
+        ],
+        "size": [
+          31,
+          17
+        ]
+      }
+    },
+    "cookie_stool": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "cookie_stool.png",
+        "anchor": [
+          10,
+          6
+        ],
+        "size": [
+          20,
+          19
+        ]
+      },
+      "shadow": {
+        "file": "cookie_stool.shadow.png",
+        "anchor": [
+          10,
+          1
+        ],
+        "size": [
+          30,
+          17
+        ]
+      }
+    },
+    "wreath": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wreath.png",
+        "anchor": [
+          3,
+          35
+        ],
+        "size": [
+          19,
+          24
+        ]
+      }
+    },
+    "light_garland": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "light_garland.png",
+        "anchor": [
+          6,
+          38
+        ],
+        "size": [
+          24,
+          19
+        ]
+      },
+      "light": {
+        "file": "light_garland.light.png",
+        "anchor": [
+          10,
+          42
+        ],
+        "size": [
+          32,
+          27
+        ]
+      }
+    },
+    "painting": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "painting.png",
+        "anchor": [
+          1,
+          33
+        ],
+        "size": [
+          16,
+          24
+        ]
+      },
+      "light": {
+        "file": "painting.light.png",
+        "anchor": [
+          1,
+          33
+        ],
+        "size": [
+          16,
+          24
+        ]
+      }
+    },
+    "cuckoo_clock": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "cuckoo_clock.png",
+        "anchor": [
+          3,
+          32
+        ],
+        "size": [
+          18,
+          32
+        ]
+      }
+    },
+    "wall_stocking": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wall_stocking.png",
+        "anchor": [
+          -1,
+          29
+        ],
+        "size": [
+          13,
+          24
+        ]
+      }
+    },
     "cabin@1": {
       "footprint": [
         3,
@@ -2823,6 +3672,1624 @@
         "size": [
           35,
           19
+        ]
+      }
+    },
+    "market_stall@1": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "market_stall@1.png",
+        "anchor": [
+          32,
+          22
+        ],
+        "size": [
+          48,
+          45
+        ]
+      },
+      "light": {
+        "file": "market_stall@1.light.png",
+        "anchor": [
+          41,
+          27
+        ],
+        "size": [
+          62,
+          55
+        ]
+      },
+      "shadow": {
+        "file": "market_stall@1.shadow.png",
+        "anchor": [
+          32,
+          7
+        ],
+        "size": [
+          70,
+          36
+        ]
+      }
+    },
+    "market_stall@2": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "market_stall@2.png",
+        "anchor": [
+          16,
+          22
+        ],
+        "size": [
+          48,
+          45
+        ]
+      },
+      "light": {
+        "file": "market_stall@2.light.png",
+        "anchor": [
+          21,
+          27
+        ],
+        "size": [
+          62,
+          55
+        ]
+      },
+      "shadow": {
+        "file": "market_stall@2.shadow.png",
+        "anchor": [
+          16,
+          7
+        ],
+        "size": [
+          70,
+          36
+        ]
+      }
+    },
+    "market_stall@3": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "market_stall@3.png",
+        "anchor": [
+          32,
+          25
+        ],
+        "size": [
+          48,
+          49
+        ]
+      },
+      "light": {
+        "file": "market_stall@3.light.png",
+        "anchor": [
+          37,
+          30
+        ],
+        "size": [
+          62,
+          59
+        ]
+      },
+      "shadow": {
+        "file": "market_stall@3.shadow.png",
+        "anchor": [
+          32,
+          7
+        ],
+        "size": [
+          70,
+          36
+        ]
+      }
+    },
+    "well@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "well@1.png",
+        "anchor": [
+          13,
+          21
+        ],
+        "size": [
+          26,
+          36
+        ]
+      },
+      "shadow": {
+        "file": "well@1.shadow.png",
+        "anchor": [
+          14,
+          6
+        ],
+        "size": [
+          47,
+          26
+        ]
+      }
+    },
+    "well@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "well@2.png",
+        "anchor": [
+          13,
+          21
+        ],
+        "size": [
+          26,
+          36
+        ]
+      },
+      "shadow": {
+        "file": "well@2.shadow.png",
+        "anchor": [
+          14,
+          6
+        ],
+        "size": [
+          47,
+          26
+        ]
+      }
+    },
+    "well@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "well@3.png",
+        "anchor": [
+          13,
+          21
+        ],
+        "size": [
+          26,
+          36
+        ]
+      },
+      "shadow": {
+        "file": "well@3.shadow.png",
+        "anchor": [
+          14,
+          6
+        ],
+        "size": [
+          47,
+          26
+        ]
+      }
+    },
+    "birdhouse@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "birdhouse@1.png",
+        "anchor": [
+          11,
+          26
+        ],
+        "size": [
+          22,
+          38
+        ]
+      },
+      "shadow": {
+        "file": "birdhouse@1.shadow.png",
+        "anchor": [
+          13,
+          7
+        ],
+        "size": [
+          48,
+          26
+        ]
+      }
+    },
+    "birdhouse@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "birdhouse@2.png",
+        "anchor": [
+          11,
+          26
+        ],
+        "size": [
+          22,
+          38
+        ]
+      },
+      "shadow": {
+        "file": "birdhouse@2.shadow.png",
+        "anchor": [
+          11,
+          7
+        ],
+        "size": [
+          48,
+          26
+        ]
+      }
+    },
+    "birdhouse@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "birdhouse@3.png",
+        "anchor": [
+          11,
+          26
+        ],
+        "size": [
+          22,
+          38
+        ]
+      },
+      "shadow": {
+        "file": "birdhouse@3.shadow.png",
+        "anchor": [
+          11,
+          5
+        ],
+        "size": [
+          48,
+          25
+        ]
+      }
+    },
+    "penguin@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "penguin@1.png",
+        "anchor": [
+          8,
+          11
+        ],
+        "size": [
+          16,
+          24
+        ]
+      },
+      "shadow": {
+        "file": "penguin@1.shadow.png",
+        "anchor": [
+          11,
+          2
+        ],
+        "size": [
+          35,
+          19
+        ]
+      }
+    },
+    "penguin@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "penguin@2.png",
+        "anchor": [
+          8,
+          11
+        ],
+        "size": [
+          17,
+          24
+        ]
+      },
+      "shadow": {
+        "file": "penguin@2.shadow.png",
+        "anchor": [
+          11,
+          2
+        ],
+        "size": [
+          35,
+          19
+        ]
+      }
+    },
+    "penguin@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "penguin@3.png",
+        "anchor": [
+          8,
+          11
+        ],
+        "size": [
+          16,
+          24
+        ]
+      },
+      "shadow": {
+        "file": "penguin@3.shadow.png",
+        "anchor": [
+          10,
+          2
+        ],
+        "size": [
+          35,
+          19
+        ]
+      }
+    },
+    "snow_angel@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "snow_angel@1.png",
+        "anchor": [
+          17,
+          2
+        ],
+        "size": [
+          34,
+          19
+        ]
+      }
+    },
+    "snow_angel@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "snow_angel@2.png",
+        "anchor": [
+          17,
+          2
+        ],
+        "size": [
+          34,
+          19
+        ]
+      }
+    },
+    "snow_angel@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "snow_angel@3.png",
+        "anchor": [
+          17,
+          2
+        ],
+        "size": [
+          34,
+          19
+        ]
+      }
+    },
+    "lantern_post@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "lantern_post@1.png",
+        "anchor": [
+          10,
+          11
+        ],
+        "size": [
+          16,
+          23
+        ]
+      },
+      "light": {
+        "file": "lantern_post@1.light.png",
+        "anchor": [
+          28,
+          20
+        ],
+        "size": [
+          47,
+          41
+        ]
+      },
+      "shadow": {
+        "file": "lantern_post@1.shadow.png",
+        "anchor": [
+          10,
+          2
+        ],
+        "size": [
+          30,
+          17
+        ]
+      },
+      "flicker": true
+    },
+    "lantern_post@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "lantern_post@2.png",
+        "anchor": [
+          6,
+          11
+        ],
+        "size": [
+          16,
+          23
+        ]
+      },
+      "light": {
+        "file": "lantern_post@2.light.png",
+        "anchor": [
+          19,
+          20
+        ],
+        "size": [
+          47,
+          41
+        ]
+      },
+      "shadow": {
+        "file": "lantern_post@2.shadow.png",
+        "anchor": [
+          6,
+          2
+        ],
+        "size": [
+          30,
+          17
+        ]
+      },
+      "flicker": true
+    },
+    "lantern_post@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "lantern_post@3.png",
+        "anchor": [
+          6,
+          9
+        ],
+        "size": [
+          16,
+          21
+        ]
+      },
+      "light": {
+        "file": "lantern_post@3.light.png",
+        "anchor": [
+          19,
+          18
+        ],
+        "size": [
+          47,
+          41
+        ]
+      },
+      "shadow": {
+        "file": "lantern_post@3.shadow.png",
+        "anchor": [
+          6,
+          0
+        ],
+        "size": [
+          30,
+          17
+        ]
+      },
+      "flicker": true
+    },
+    "ice_sculpture@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "ice_sculpture@1.png",
+        "anchor": [
+          10,
+          17
+        ],
+        "size": [
+          20,
+          30
+        ]
+      },
+      "shadow": {
+        "file": "ice_sculpture@1.shadow.png",
+        "anchor": [
+          11,
+          4
+        ],
+        "size": [
+          39,
+          22
+        ]
+      }
+    },
+    "ice_sculpture@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "ice_sculpture@2.png",
+        "anchor": [
+          10,
+          17
+        ],
+        "size": [
+          20,
+          30
+        ]
+      },
+      "shadow": {
+        "file": "ice_sculpture@2.shadow.png",
+        "anchor": [
+          11,
+          4
+        ],
+        "size": [
+          39,
+          22
+        ]
+      }
+    },
+    "ice_sculpture@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "ice_sculpture@3.png",
+        "anchor": [
+          10,
+          17
+        ],
+        "size": [
+          20,
+          30
+        ]
+      },
+      "shadow": {
+        "file": "ice_sculpture@3.shadow.png",
+        "anchor": [
+          11,
+          4
+        ],
+        "size": [
+          39,
+          22
+        ]
+      }
+    },
+    "bakery@1": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "bakery@1.png",
+        "anchor": [
+          32,
+          25
+        ],
+        "size": [
+          60,
+          53
+        ]
+      },
+      "light": {
+        "file": "bakery@1.light.png",
+        "anchor": [
+          37,
+          30
+        ],
+        "size": [
+          70,
+          63
+        ]
+      },
+      "shadow": {
+        "file": "bakery@1.shadow.png",
+        "anchor": [
+          32,
+          8
+        ],
+        "size": [
+          86,
+          45
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            -2,
+            -7
+          ]
+        }
+      ]
+    },
+    "bakery@2": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "bakery@2.png",
+        "anchor": [
+          28,
+          25
+        ],
+        "size": [
+          56,
+          53
+        ]
+      },
+      "light": {
+        "file": "bakery@2.light.png",
+        "anchor": [
+          33,
+          30
+        ],
+        "size": [
+          70,
+          63
+        ]
+      },
+      "shadow": {
+        "file": "bakery@2.shadow.png",
+        "anchor": [
+          30,
+          9
+        ],
+        "size": [
+          86,
+          45
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            -12,
+            -14
+          ]
+        }
+      ]
+    },
+    "bakery@3": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "bakery@3.png",
+        "anchor": [
+          28,
+          25
+        ],
+        "size": [
+          60,
+          53
+        ]
+      },
+      "light": {
+        "file": "bakery@3.light.png",
+        "anchor": [
+          33,
+          30
+        ],
+        "size": [
+          70,
+          65
+        ]
+      },
+      "shadow": {
+        "file": "bakery@3.shadow.png",
+        "anchor": [
+          28,
+          8
+        ],
+        "size": [
+          86,
+          45
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            2,
+            -19
+          ]
+        }
+      ]
+    },
+    "polar_bear@1": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "polar_bear@1.png",
+        "anchor": [
+          28,
+          10
+        ],
+        "size": [
+          40,
+          33
+        ]
+      },
+      "shadow": {
+        "file": "polar_bear@1.shadow.png",
+        "anchor": [
+          31,
+          3
+        ],
+        "size": [
+          55,
+          29
+        ]
+      }
+    },
+    "polar_bear@2": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "polar_bear@2.png",
+        "anchor": [
+          12,
+          9
+        ],
+        "size": [
+          40,
+          32
+        ]
+      },
+      "shadow": {
+        "file": "polar_bear@2.shadow.png",
+        "anchor": [
+          15,
+          3
+        ],
+        "size": [
+          55,
+          29
+        ]
+      }
+    },
+    "polar_bear@3": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "polar_bear@3.png",
+        "anchor": [
+          28,
+          9
+        ],
+        "size": [
+          40,
+          32
+        ]
+      },
+      "shadow": {
+        "file": "polar_bear@3.shadow.png",
+        "anchor": [
+          30,
+          3
+        ],
+        "size": [
+          55,
+          29
+        ]
+      }
+    },
+    "gingerbread_house@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gingerbread_house@1.png",
+        "anchor": [
+          13,
+          16
+        ],
+        "size": [
+          26,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "gingerbread_house@1.shadow.png",
+        "anchor": [
+          13,
+          4
+        ],
+        "size": [
+          42,
+          23
+        ]
+      }
+    },
+    "gingerbread_house@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gingerbread_house@2.png",
+        "anchor": [
+          13,
+          16
+        ],
+        "size": [
+          26,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "gingerbread_house@2.shadow.png",
+        "anchor": [
+          13,
+          4
+        ],
+        "size": [
+          42,
+          23
+        ]
+      }
+    },
+    "gingerbread_house@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gingerbread_house@3.png",
+        "anchor": [
+          13,
+          16
+        ],
+        "size": [
+          26,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "gingerbread_house@3.shadow.png",
+        "anchor": [
+          13,
+          4
+        ],
+        "size": [
+          42,
+          23
+        ]
+      }
+    },
+    "rocking_horse@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "rocking_horse@1.png",
+        "anchor": [
+          12,
+          9
+        ],
+        "size": [
+          24,
+          23
+        ]
+      },
+      "shadow": {
+        "file": "rocking_horse@1.shadow.png",
+        "anchor": [
+          13,
+          3
+        ],
+        "size": [
+          39,
+          21
+        ]
+      }
+    },
+    "rocking_horse@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "rocking_horse@2.png",
+        "anchor": [
+          12,
+          13
+        ],
+        "size": [
+          24,
+          27
+        ]
+      },
+      "shadow": {
+        "file": "rocking_horse@2.shadow.png",
+        "anchor": [
+          13,
+          4
+        ],
+        "size": [
+          39,
+          21
+        ]
+      }
+    },
+    "rocking_horse@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "rocking_horse@3.png",
+        "anchor": [
+          12,
+          13
+        ],
+        "size": [
+          24,
+          27
+        ]
+      },
+      "shadow": {
+        "file": "rocking_horse@3.shadow.png",
+        "anchor": [
+          12,
+          4
+        ],
+        "size": [
+          39,
+          21
+        ]
+      }
+    },
+    "armchair@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "armchair@1.png",
+        "anchor": [
+          13,
+          11
+        ],
+        "size": [
+          26,
+          26
+        ]
+      },
+      "shadow": {
+        "file": "armchair@1.shadow.png",
+        "anchor": [
+          13,
+          4
+        ],
+        "size": [
+          41,
+          23
+        ]
+      }
+    },
+    "armchair@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "armchair@2.png",
+        "anchor": [
+          13,
+          11
+        ],
+        "size": [
+          26,
+          26
+        ]
+      },
+      "shadow": {
+        "file": "armchair@2.shadow.png",
+        "anchor": [
+          14,
+          4
+        ],
+        "size": [
+          41,
+          23
+        ]
+      }
+    },
+    "armchair@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "armchair@3.png",
+        "anchor": [
+          13,
+          15
+        ],
+        "size": [
+          26,
+          30
+        ]
+      },
+      "shadow": {
+        "file": "armchair@3.shadow.png",
+        "anchor": [
+          14,
+          4
+        ],
+        "size": [
+          41,
+          22
+        ]
+      }
+    },
+    "toy_train@1": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "toy_train@1.png",
+        "anchor": [
+          28,
+          4
+        ],
+        "size": [
+          40,
+          27
+        ]
+      },
+      "shadow": {
+        "file": "toy_train@1.shadow.png",
+        "anchor": [
+          28,
+          1
+        ],
+        "size": [
+          49,
+          26
+        ]
+      }
+    },
+    "toy_train@2": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "toy_train@2.png",
+        "anchor": [
+          12,
+          8
+        ],
+        "size": [
+          40,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "toy_train@2.shadow.png",
+        "anchor": [
+          12,
+          2
+        ],
+        "size": [
+          49,
+          26
+        ]
+      }
+    },
+    "toy_train@3": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "toy_train@3.png",
+        "anchor": [
+          28,
+          8
+        ],
+        "size": [
+          40,
+          31
+        ]
+      },
+      "light": {
+        "file": "toy_train@3.light.png",
+        "anchor": [
+          31,
+          11
+        ],
+        "size": [
+          46,
+          37
+        ]
+      },
+      "shadow": {
+        "file": "toy_train@3.shadow.png",
+        "anchor": [
+          27,
+          2
+        ],
+        "size": [
+          49,
+          26
+        ]
+      }
+    },
+    "writing_desk@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "writing_desk@1.png",
+        "anchor": [
+          12,
+          10
+        ],
+        "size": [
+          27,
+          25
+        ]
+      },
+      "light": {
+        "file": "writing_desk@1.light.png",
+        "anchor": [
+          18,
+          16
+        ],
+        "size": [
+          39,
+          37
+        ]
+      },
+      "shadow": {
+        "file": "writing_desk@1.shadow.png",
+        "anchor": [
+          12,
+          3
+        ],
+        "size": [
+          41,
+          22
+        ]
+      },
+      "flicker": true
+    },
+    "writing_desk@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "writing_desk@2.png",
+        "anchor": [
+          15,
+          12
+        ],
+        "size": [
+          27,
+          27
+        ]
+      },
+      "light": {
+        "file": "writing_desk@2.light.png",
+        "anchor": [
+          21,
+          18
+        ],
+        "size": [
+          42,
+          39
+        ]
+      },
+      "shadow": {
+        "file": "writing_desk@2.shadow.png",
+        "anchor": [
+          15,
+          3
+        ],
+        "size": [
+          41,
+          22
+        ]
+      },
+      "flicker": true
+    },
+    "writing_desk@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "writing_desk@3.png",
+        "anchor": [
+          15,
+          14
+        ],
+        "size": [
+          27,
+          28
+        ]
+      },
+      "light": {
+        "file": "writing_desk@3.light.png",
+        "anchor": [
+          21,
+          20
+        ],
+        "size": [
+          39,
+          40
+        ]
+      },
+      "shadow": {
+        "file": "writing_desk@3.shadow.png",
+        "anchor": [
+          15,
+          4
+        ],
+        "size": [
+          41,
+          22
+        ]
+      },
+      "flicker": true
+    },
+    "wreath@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wreath@1.png",
+        "anchor": [
+          3,
+          29
+        ],
+        "size": [
+          19,
+          24
+        ]
+      }
+    },
+    "wreath@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wreath@2.png",
+        "anchor": [
+          16,
+          29
+        ],
+        "size": [
+          19,
+          24
+        ]
+      }
+    },
+    "wreath@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wreath@3.png",
+        "anchor": [
+          16,
+          35
+        ],
+        "size": [
+          19,
+          24
+        ]
+      }
+    },
+    "light_garland@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "light_garland@1.png",
+        "anchor": [
+          6,
+          32
+        ],
+        "size": [
+          24,
+          18
+        ]
+      },
+      "light": {
+        "file": "light_garland@1.light.png",
+        "anchor": [
+          10,
+          36
+        ],
+        "size": [
+          32,
+          26
+        ]
+      }
+    },
+    "light_garland@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "light_garland@2.png",
+        "anchor": [
+          18,
+          32
+        ],
+        "size": [
+          24,
+          18
+        ]
+      },
+      "light": {
+        "file": "light_garland@2.light.png",
+        "anchor": [
+          22,
+          36
+        ],
+        "size": [
+          32,
+          26
+        ]
+      }
+    },
+    "light_garland@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "light_garland@3.png",
+        "anchor": [
+          18,
+          38
+        ],
+        "size": [
+          24,
+          19
+        ]
+      },
+      "light": {
+        "file": "light_garland@3.light.png",
+        "anchor": [
+          22,
+          42
+        ],
+        "size": [
+          32,
+          27
+        ]
+      }
+    },
+    "painting@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "painting@1.png",
+        "anchor": [
+          1,
+          26
+        ],
+        "size": [
+          16,
+          24
+        ]
+      }
+    },
+    "painting@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "painting@2.png",
+        "anchor": [
+          15,
+          26
+        ],
+        "size": [
+          16,
+          24
+        ]
+      }
+    },
+    "painting@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "painting@3.png",
+        "anchor": [
+          15,
+          33
+        ],
+        "size": [
+          16,
+          24
+        ]
+      },
+      "light": {
+        "file": "painting@3.light.png",
+        "anchor": [
+          15,
+          33
+        ],
+        "size": [
+          16,
+          24
+        ]
+      }
+    },
+    "cuckoo_clock@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "cuckoo_clock@1.png",
+        "anchor": [
+          3,
+          26
+        ],
+        "size": [
+          18,
+          32
+        ]
+      }
+    },
+    "cuckoo_clock@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "cuckoo_clock@2.png",
+        "anchor": [
+          15,
+          26
+        ],
+        "size": [
+          18,
+          34
+        ]
+      }
+    },
+    "cuckoo_clock@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "cuckoo_clock@3.png",
+        "anchor": [
+          15,
+          32
+        ],
+        "size": [
+          18,
+          34
+        ]
+      }
+    },
+    "wall_stocking@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wall_stocking@1.png",
+        "anchor": [
+          1,
+          23
+        ],
+        "size": [
+          13,
+          24
+        ]
+      }
+    },
+    "wall_stocking@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wall_stocking@2.png",
+        "anchor": [
+          14,
+          23
+        ],
+        "size": [
+          13,
+          23
+        ]
+      }
+    },
+    "wall_stocking@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wall_stocking@3.png",
+        "anchor": [
+          12,
+          29
+        ],
+        "size": [
+          13,
+          22
         ]
       }
     },
