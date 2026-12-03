@@ -371,7 +371,8 @@ a.button {
   background: var(--paper);
   cursor: pointer;
 }
-.chipButton[aria-pressed='true'] {
+.chipButton[aria-pressed='true'],
+.chipButton[aria-checked='true'] {
   background: var(--gold);
   font-weight: 700;
 }
@@ -698,4 +699,17 @@ a.button {
 .barOwner .button {
   padding: 0 4px;
   gap: 4px;
+}
+
+.chipButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.bar3 {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 48px;
+  gap: 8px;
+}
+.bar3 .button {
+  padding: 0 6px;
 }

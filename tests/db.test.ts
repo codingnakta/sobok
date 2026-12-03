@@ -256,6 +256,39 @@ test('owners see their settings and can change them; visitors cannot', { skip },
   as('owner', "select public.update_village(null, null, true, true)");
 });
 
+test('owners can gift snowflakes to other villages, within a daily limit', { skip }, () => {
+  const F = '22222222-2222-2222-2222-222222222222';
+  psql(dbUrl, `update private.profiles set snowflakes = snowflakes + 30 where id = '${F}'`);
+  psql(dbUrl, `insert into private.snowflake_ledger (user_id, delta, reason) values ('${F}', 30, 'admin')`);
+  const ownerSlug = as('owner', 'select public.my_village()').slug;
+  const friendSlug = as('friend', 'select public.my_village()').slug;
+  as('owner', 'select public.new_gifts()'); // clear anything earlier
+  const before = as('owner', 'select public.my_village()').snowflakes;
+  const fBefore = as('friend', 'select public.my_village()').snowflakes;
+
+  assert.equal(as('friend', `select public.gift_snowflakes('${ownerSlug}', 4)`).error, 'invalid_input');
+  assert.equal(as('friend', `select public.gift_snowflakes('${friendSlug}', 5)`).error, 'own_village');
+  assert.equal(as('stranger', `select public.gift_snowflakes('${ownerSlug}', 5)`).error, 'no_village');
+  assert.throws(() => as('anon', `select public.gift_snowflakes('${ownerSlug}', 5)`), /permission denied/);
+
+  const g = as('friend', `select public.gift_snowflakes('${ownerSlug}', 5)`);
+  assert.deepEqual([g.ok, g.snowflakes, g.left], [true, fBefore - 5, 15]);
+  assert.equal(as('friend', `select public.gift_snowflakes('${ownerSlug}', 10)`).ok, true);
+  assert.equal(as('friend', `select public.gift_snowflakes('${ownerSlug}', 5)`).ok, true);
+  const over = as('friend', `select public.gift_snowflakes('${ownerSlug}', 1)`);
+  assert.deepEqual([over.error, over.left], ['gift_limit', 0]);
+  assert.equal(as('owner', 'select public.my_village()').snowflakes, before + 20);
+
+  // the owner hears about it once
+  const news = as('owner', 'select public.new_gifts()');
+  assert.deepEqual(news.map((n: any) => [n.from, n.amount]), [['친구', 5], ['친구', 10], ['친구', 5]]);
+  assert.deepEqual(as('owner', 'select public.new_gifts()'), []);
+  // operator grants are announced too
+  psql(dbUrl, "insert into private.snowflake_ledger (user_id, delta, reason) values ('11111111-1111-1111-1111-111111111111', 100, 'admin')");
+  psql(dbUrl, "update private.profiles set snowflakes = snowflakes + 100 where id = '11111111-1111-1111-1111-111111111111'");
+  assert.deepEqual(as('owner', 'select public.new_gifts()').map((n: any) => [n.from, n.amount]), [['소복소복', 100]]);
+});
+
 test('deleting an account removes its village but keeps letters it sent', { skip }, () => {
   const strangerSent = Number(psql(dbUrl, "select count(*) from private.messages where sender_key = 'u:33333333-3333-3333-3333-333333333333'"));
   assert.ok(strangerSent > 0);

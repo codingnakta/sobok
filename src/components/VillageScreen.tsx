@@ -24,6 +24,7 @@ import MailboxSheet from './MailboxSheet';
 import RevealOverlay from './RevealOverlay';
 import PixelIcon from './PixelIcon';
 import SettingsSheet, { type Settings } from './SettingsSheet';
+import GiftSheet, { type GiftActions } from './GiftSheet';
 import SendSheet from './SendSheet';
 import ShareSheet from './ShareSheet';
 import ManageSheet, { type ManageActions } from './ManageSheet';
@@ -35,7 +36,7 @@ const DevPanel =
     ? dynamic(() => import('./DevPanel'), { ssr: false })
     : null;
 
-type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share' | 'manage' | 'send';
+type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share' | 'manage' | 'send' | 'gift';
 export type ScreenMode = 'demo' | 'owner' | 'visitor';
 
 const SETTINGS_KEY = 'sobok.settings.v1';
@@ -69,6 +70,10 @@ export interface VillageScreenProps {
   earnsReward?: boolean;
   /** Owner: rename, privacy toggles, sign out, delete account. */
   manage?: ManageActions;
+  /** Visitor with a village of their own: give snowflakes to this owner. */
+  gift?: GiftActions;
+  /** Owner: things to tell on arrival (gifts received). */
+  loadNotices?: () => Promise<string[]>;
 }
 
 export default function VillageScreen(props: VillageScreenProps) {
@@ -213,6 +218,17 @@ export default function VillageScreen(props: VillageScreenProps) {
     window.addEventListener('resize', update);
     return () => { ro.disconnect(); window.removeEventListener('resize', update); };
   }, [ready, sheet]);
+
+  // owner: tell about gifts that arrived while away
+  const loadNotices = props.loadNotices;
+  useEffect(() => {
+    if (!loadNotices || !ready) return;
+    let alive = true;
+    const t = setTimeout(() => {
+      loadNotices().then((list) => { if (alive && list.length) say(list.join(' ')); }).catch(() => {});
+    }, 1200);
+    return () => { alive = false; clearTimeout(t); };
+  }, [loadNotices, ready, say]);
 
   // background music: saved choice, day/night mood, pause while hidden
   useEffect(() => {
@@ -490,6 +506,9 @@ export default function VillageScreen(props: VillageScreenProps) {
         )}
 
         {sheet === 'send' && <SendSheet onClose={() => setSheet('none')} />}
+        {sheet === 'gift' && props.gift && (
+          <GiftSheet to={state.ownerNickname ?? state.name} actions={props.gift} onClose={() => setSheet('none')} say={say} />
+        )}
 
         {sheet === 'none' && mode === 'owner' && (
           <nav className={s.barOwner}>
@@ -508,7 +527,7 @@ export default function VillageScreen(props: VillageScreenProps) {
           </nav>
         )}
         {sheet === 'none' && mode === 'visitor' && (
-          <nav className={s.bar2}>
+          <nav className={props.gift ? s.bar3 : s.bar2}>
             <button
               className={`${s.button} ${s.primary}`}
               disabled={state.acceptsMessages === false}
@@ -516,8 +535,13 @@ export default function VillageScreen(props: VillageScreenProps) {
             >
               <PixelIcon name="letter" /> {state.acceptsMessages === false ? '편지를 받지 않아요' : '마음 남기기'}
             </button>
-            <a className={s.button} href={myVillageHref}>
-              <PixelIcon name="house" /> {myVillageLabel}
+            {props.gift && (
+              <button className={s.button} onClick={() => setSheet('gift')}>
+                <PixelIcon name="snowflake" /> 선물
+              </button>
+            )}
+            <a className={s.button} href={myVillageHref} aria-label={myVillageLabel}>
+              <PixelIcon name="house" />{props.gift ? '' : ` ${myVillageLabel}`}
             </a>
           </nav>
         )}

@@ -2,5 +2,7 @@
   "starterSnowflakes": 20,
   "rewardPerLetter": 3,
   "dailyRewardLimit": 10,
-  "refundRate": 1
+  "refundRate": 1,
+  "giftAmounts": [1, 3, 5, 10],
+  "giftDailyLimit": 20
 }

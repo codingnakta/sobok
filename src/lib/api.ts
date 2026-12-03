@@ -55,6 +55,7 @@ const ERROR_TEXT: Record<string, string> = {
   fixed: '옮길 수 없는 물건이에요.',
   contact: '모르는 사람에게 보내는 편지에는 연락처나 링크를 적을 수 없어요.',
   no_receiver: '지금은 편지를 받을 마을이 없어요. 조금 뒤에 다시 보내 주세요.',
+  gift_limit: '오늘은 더 선물할 수 없어요. 내일 다시 선물해 주세요.',
 };
 
 export function errorText(code: string | undefined): string {
@@ -102,6 +103,9 @@ export const api = {
       p_accepts_random: p.acceptsRandom ?? null,
     }),
   deleteAccount: () => rpc<{ ok: boolean; error?: string }>('delete_account'),
+  giftSnowflakes: (slug: string, amount: number) =>
+    rpc<{ ok: boolean; error?: string; snowflakes?: number; left?: number }>('gift_snowflakes', { p_slug: slug, p_amount: amount }),
+  newGifts: () => rpc<{ from: string; amount: number; at: string }[]>('new_gifts'),
   markRead: (id: string) => rpc<{ ok: boolean; error?: string }>('mark_read', { p_id: id }),
   hideMessage: (id: string, report: boolean) => rpc<{ ok: boolean; error?: string }>('hide_message', { p_id: id, p_report: report }),
 };

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { setServerOffset } from '@/game/env/clock';
 import { RemoteVillageStore } from '@/game/world/remoteStore';
 import { api, currentUser, errorText, kakaoNickname, signOut, toVillageState } from '@/lib/api';
+import type { GiftActions } from './GiftSheet';
 import type { ManageActions } from './ManageSheet';
 import type { LetterInput, LetterResult } from './LetterSheet';
 import VillageBackdrop from './VillageBackdrop';
@@ -14,11 +15,13 @@ interface Loaded {
   store: RemoteVillageStore;
   isOwner: boolean;
   mySlug: string | null;
+  myBalance: number;
   senderName: string;
 }
 
 export default function VillageRoute({ slug }: { slug: string }) {
   const [loaded, setLoaded] = useState<Loaded | 'loading' | 'missing' | 'error'>('loading');
+  const [giftBalance, setGiftBalance] = useState<number | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -35,6 +38,7 @@ export default function VillageRoute({ slug }: { slug: string }) {
           store: new RemoteVillageStore(toVillageState(source)),
           isOwner: view.isOwner,
           mySlug: mine?.slug ?? null,
+          myBalance: mine?.snowflakes ?? 0,
           senderName: mine?.nickname ?? kakaoNickname(user),
         });
       } catch {
@@ -73,6 +77,29 @@ export default function VillageRoute({ slug }: { slug: string }) {
         },
       }
     : undefined;
+  const gift: GiftActions | undefined = typeof loaded === 'object' && !loaded.isOwner && loaded.mySlug
+    ? {
+        balance: giftBalance ?? loaded.myBalance,
+        send: async (amount) => {
+          try {
+            const r = await api.giftSnowflakes(slug, amount);
+            if (!r.ok) return { ok: false, message: errorText(r.error) };
+            setGiftBalance(r.snowflakes ?? 0);
+            return { ok: true, balance: r.snowflakes ?? 0, left: r.left ?? 0 };
+          } catch {
+            return { ok: false, message: errorText(undefined) };
+          }
+        },
+      }
+    : undefined;
+  const loadNotices = useCallback(async () => {
+    const gifts = await api.newGifts();
+    if (!gifts?.length) return [];
+    void store?.refresh();
+    const byFrom = new Map<string, number>();
+    for (const g of gifts) byFrom.set(g.from, (byFrom.get(g.from) ?? 0) + g.amount);
+    return [...byFrom].map(([from, n]) => (from === '소복소복' ? `소복소복에서 눈송이 ${n}개를 선물했어요!` : `${from}님이 눈송이 ${n}개를 선물했어요!`));
+  }, [store]);
   const markRead = useCallback(async (id: string) => { await api.markRead(id).catch(() => null); }, []);
   const hideMessage = useCallback(async (id: string, report: boolean) => {
     const r = await api.hideMessage(id, report).catch(() => null);
@@ -110,6 +137,8 @@ export default function VillageRoute({ slug }: { slug: string }) {
       defaultSenderName={loaded.senderName}
       earnsReward={!!loaded.mySlug}
       manage={loaded.isOwner ? manage : undefined}
+      gift={gift}
+      loadNotices={loaded.isOwner ? loadNotices : undefined}
     />
   );
 }
