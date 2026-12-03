@@ -9,6 +9,7 @@ import s from './ui.module.css';
 
 export default function RandomLetter() {
   const [me, setMe] = useState<{ name: string; slug: string | null } | null>(null);
+  const [oven, setOven] = useState<Record<string, number> | undefined>(undefined);
 
   useEffect(() => {
     if (!isSupabaseConfigured()) { window.location.replace('/demo'); return; }
@@ -16,6 +17,8 @@ export default function RandomLetter() {
       const user = await currentUser().catch(() => null);
       const mine = user ? await api.myVillage().catch(() => null) : null;
       setMe({ name: mine?.nickname ?? kakaoNickname(user), slug: mine?.slug ?? null });
+      // bakery event: bread baked today can go in the letter too
+      if (mine) api.bakeryStatus().then((st) => setOven(st?.oven)).catch(() => {});
     })();
   }, []);
 
@@ -23,7 +26,7 @@ export default function RandomLetter() {
     try {
       const r = await api.sendRandomLetter(l);
       if (!r.ok || !r.village) return { ok: false, message: errorText(r.error) };
-      return { ok: true, reward: r.reward ?? 0, masked: !!r.masked, arrived: r.village };
+      return { ok: true, reward: r.reward ?? 0, masked: !!r.masked, arrived: r.village, bread: r.bread };
     } catch {
       return { ok: false, message: errorText(undefined) };
     }
@@ -44,6 +47,7 @@ export default function RandomLetter() {
             onShare={() => {}}
             myVillageHref={me.slug ? `/v/${me.slug}` : '/create'}
             myVillageLabel={me.slug ? '내 마을 가기' : '내 마을 만들기'}
+            oven={oven}
           />
         </div>
       )}

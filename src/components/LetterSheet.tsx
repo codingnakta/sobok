@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import filterConfig from '@/config/filter.json';
 import letters from '@/config/letters.json';
 import { FILTER_MESSAGES, createFilter } from '@/game/rules/filter';
+import bakery from '@/config/bakery.json';
 import PixelIcon, { type IconName } from './PixelIcon';
 import s from './ui.module.css';
 
@@ -12,10 +13,12 @@ export interface LetterInput {
   anonymous: boolean;
   decoration: string;
   kind: string | null;
+  /** A bread from your oven to tuck in (bakery event). */
+  bread?: string | null;
 }
 
 export type LetterResult =
-  | { ok: true; reward: number; masked: boolean; arrived?: { slug: string; name: string; ownerNickname?: string } }
+  | { ok: true; reward: number; masked: boolean; bread?: string; arrived?: { slug: string; name: string; ownerNickname?: string } }
   | { ok: false; message: string };
 
 interface Props {
@@ -30,6 +33,8 @@ interface Props {
   onShare(): void;
   myVillageHref: string;
   myVillageLabel: string;
+  /** Bread you baked, by kind (shown as "빵 함께 보내기"). */
+  oven?: Record<string, number>;
 }
 
 const check = createFilter(filterConfig);
@@ -41,9 +46,10 @@ export default function LetterSheet(p: Props) {
   const [kind, setKind] = useState<string | null>(null);
   const [content, setContent] = useState('');
   const [decoration, setDecoration] = useState(letters.decorations[0].key);
+  const [bread, setBread] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ reward: number; masked: boolean; arrived?: { slug: string; name: string; ownerNickname?: string } } | null>(null);
+  const [done, setDone] = useState<{ reward: number; masked: boolean; bread?: string; arrived?: { slug: string; name: string; ownerNickname?: string } } | null>(null);
 
   const verdict = useMemo(() => check(`${name}\n${content}`, { blockContact: p.toStranger }).verdict, [name, content, p.toStranger]);
   const warning = verdict === 'ok' ? null : FILTER_MESSAGES[verdict];
@@ -55,9 +61,9 @@ export default function LetterSheet(p: Props) {
     if (!canSend) return;
     setSending(true);
     setError(null);
-    const r = await p.onSend({ senderName: name.trim(), content: content.trim(), anonymous, decoration, kind });
+    const r = await p.onSend({ senderName: name.trim(), content: content.trim(), anonymous, decoration, kind, bread });
     setSending(false);
-    if (r.ok) setDone({ reward: r.reward, masked: r.masked, arrived: r.arrived });
+    if (r.ok) setDone({ reward: r.reward, masked: r.masked, arrived: r.arrived, bread: r.bread });
     else setError(r.message);
   };
 
@@ -73,6 +79,11 @@ export default function LetterSheet(p: Props) {
             {done.arrived ? `${done.arrived.ownerNickname ? `${done.arrived.ownerNickname}의 ` : ''}마을` : p.villageName}의 소원 트리에 장식이 하나 걸렸어요. 편지는 크리스마스에 열려요.
             {done.masked ? ' 거친 말은 ♡♡로 바꿔서 보냈어요.' : ''}
           </p>
+          {done.bread && (
+            <p className={s.reward}>
+              <PixelIcon name={done.bread as IconName} /> {bakery.types.find((t) => t.key === done.bread)?.name ?? '빵'}도 함께 보냈어요!
+            </p>
+          )}
           {done.reward > 0 ? (
             <p className={s.reward}><PixelIcon name="snowflake" /> 눈송이 {done.reward}개를 받았어요!</p>
           ) : !p.earnsReward ? (
@@ -176,6 +187,21 @@ export default function LetterSheet(p: Props) {
             ))}
           </div>
         </div>
+
+        {p.oven && (
+          <div className={s.field}>
+            <span className={s.label}>빵 함께 보내기 <span className={s.hint}>빵집에서 구운 빵을 하나 넣을 수 있어요</span></span>
+            <div className={s.chips}>
+              <button type="button" className={s.chipButton} aria-pressed={bread === null} onClick={() => setBread(null)}>안 넣기</button>
+              {bakery.types.map((t) => (
+                <button type="button" key={t.key} className={s.chipButton} aria-pressed={bread === t.key}
+                  disabled={!p.oven?.[t.key]} onClick={() => setBread(t.key)}>
+                  <PixelIcon name={t.key as IconName} size={1} /> {t.name} {p.oven?.[t.key] ?? 0}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {(warning || error) && <p className={blocked || error ? s.error : s.hint}>{error ?? warning}</p>}

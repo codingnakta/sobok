@@ -76,6 +76,22 @@ const ICONS = {
     rows: ['....a....', '...aba...', '...aba...', 'aaabbbaaa', '.abbbbba.', '..abbba..', '.abbabba.', '.aba.aba.', '.aa...aa.'],
     colors: { a: '#8a8496', b: '#e6e3ee' },
   },
+  bungeoppang: {
+    rows: ['..aaaa....', '.abbbba.a.', 'abcbbbbaba', 'abbbbbbbba', '.abbbbbaba', '..aaaa..a.'],
+    colors: { a: '#6b3631', b: '#e0a040', c: '#2a1e2e' },
+  },
+  gingerbread: {
+    rows: ['...aaa...', '..abbba..', '..bcbcb..', 'aabbbbbaa', 'abbbwbbba', '..bbwbb..', '..bbbbb..', '.bbb.bbb.', '.bb...bb.'],
+    colors: { a: '#6b3631', b: '#b06a30', c: '#2a1e2e', w: '#f6f9ff' },
+  },
+  croissant: {
+    rows: ['...aaaa...', '.aabcbcba.', 'abbcbbcbba', 'abba..abba', '.aa....aa.'],
+    colors: { a: '#8a5a1c', b: '#f0b050', c: '#c87a26' },
+  },
+  stollen: {
+    rows: ['.aaaaaaaa.', 'awwwwwwwwa', 'awbwwbwwwa', 'abbbrbbgba', 'abbbbbbbba', '.aaaaaaaa.'],
+    colors: { a: '#6b3631', w: '#f6f9ff', b: '#d8902e', r: '#dd5149', g: '#4c9654' },
+  },
   gift_lid: {
     rows: ['...a...a...', '....a.a....', '.....a.....', 'bbbbbabbbbb', 'bcccbabcccb', 'bbbbbabbbbb'],
     colors: { a: '#f0c84c', b: '#b22b35', c: '#dd5149' },

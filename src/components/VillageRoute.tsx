@@ -5,6 +5,8 @@ import { setServerOffset } from '@/game/env/clock';
 import { RemoteVillageStore } from '@/game/world/remoteStore';
 import { api, currentUser, errorText, kakaoNickname, signOut, toVillageState } from '@/lib/api';
 import { normalizeLook, type Look } from '@/game/world/cosmetics';
+import bakeryConfig from '@/config/bakery.json';
+import type { BakeryAccess } from '@/game/world/types';
 import type { FriendsActions } from './FriendsSheet';
 import type { GiftActions } from './GiftSheet';
 import type { WishActions } from './WishSheet';
@@ -14,6 +16,8 @@ import type { LetterInput, LetterResult } from './LetterSheet';
 import VillageBackdrop from './VillageBackdrop';
 import VillageScreen from './VillageScreen';
 import s from './ui.module.css';
+
+const BREAD_NAMES: Record<string, string> = Object.fromEntries(bakeryConfig.types.map((b) => [b.key, b.name]));
 
 interface Loaded {
   store: RemoteVillageStore;
@@ -67,7 +71,7 @@ export default function VillageRoute({ slug }: { slug: string }) {
       const r = await api.sendLetter({ slug, ...l });
       if (!r.ok) return { ok: false, message: errorText(r.error) };
       store?.letterArrived(l.decoration, r.messageCount);
-      return { ok: true, reward: r.reward ?? 0, masked: !!r.masked };
+      return { ok: true, reward: r.reward ?? 0, masked: !!r.masked, bread: r.bread };
     } catch {
       return { ok: false, message: errorText(undefined) };
     }
@@ -111,8 +115,18 @@ export default function VillageRoute({ slug }: { slug: string }) {
     if (!gifts?.length) return [];
     void store?.refresh();
     const byFrom = new Map<string, number>();
-    for (const g of gifts) byFrom.set(g.from, (byFrom.get(g.from) ?? 0) + g.amount);
-    return [...byFrom].map(([from, n]) => (from === '소복소복' ? `소복소복에서 눈송이 ${n}개를 선물했어요!` : `${from}님이 눈송이 ${n}개를 선물했어요!`));
+    const breads = new Map<string, number>();
+    for (const g of gifts) {
+      if (g.bread) breads.set(g.bread, (breads.get(g.bread) ?? 0) + g.amount);
+      else byFrom.set(g.from, (byFrom.get(g.from) ?? 0) + g.amount);
+    }
+    const notes = [...byFrom].map(([from, n]) => (from === '소복소복' ? `소복소복에서 눈송이 ${n}개를 선물했어요!` : `${from}님이 눈송이 ${n}개를 선물했어요!`));
+    // who sent bread stays a secret until the letters open on Christmas
+    if (breads.size) {
+      const what = [...breads].map(([k, n]) => `${BREAD_NAMES[k] ?? '빵'} ${n}개`).join(', ');
+      notes.push(`누군가 편지에 ${what}를 넣어 보냈어요! 빵 가게에서 쓸 수 있어요.`);
+    }
+    return notes;
   }, [store]);
   const hasVillage = typeof loaded === 'object' && !!loaded.mySlug;
   const friends: FriendsActions = useMemo(() => ({
@@ -136,6 +150,14 @@ export default function VillageRoute({ slug }: { slug: string }) {
       return r?.ok ? { ok: true as const } : { ok: false as const, message: errorText(r?.error) };
     },
   }), [ownerNick]);
+  const bakeryAccess: BakeryAccess | undefined = useMemo(() => (hasVillage ? {
+    status: async () => (await api.bakeryStatus()) ?? { oven: {}, bread: 0, bakedToday: 0, dailyBakes: bakeryConfig.dailyBakes },
+    bake: async (kind: string) => {
+      const r = await api.bakeBread(kind).catch(() => null);
+      if (!r?.ok) return { ok: false as const, message: errorText(r?.error) };
+      return { ok: true as const, status: { oven: r.oven ?? {}, bread: r.bread ?? 0, bakedToday: r.bakedToday ?? 0, dailyBakes: r.dailyBakes ?? bakeryConfig.dailyBakes } };
+    },
+  } : undefined), [hasVillage]);
   const markRead = useCallback(async (id: string) => { await api.markRead(id).catch(() => null); }, []);
   const hideMessage = useCallback(async (id: string, report: boolean) => {
     const r = await api.hideMessage(id, report).catch(() => null);
@@ -178,6 +200,7 @@ export default function VillageRoute({ slug }: { slug: string }) {
       isFriend={isFriend}
       viewerLook={loaded.myLook}
       wishes={loaded.isOwner ? wishes : undefined}
+      bakery={bakeryAccess}
       loadNotices={loaded.isOwner ? loadNotices : undefined}
     />
   );

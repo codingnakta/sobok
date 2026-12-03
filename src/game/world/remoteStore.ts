@@ -61,7 +61,7 @@ export class RemoteVillageStore implements VillageSource {
       const r = await api.placeObject(itemKey, at, rot);
       if (!r.ok || !r.id) return { ok: false, message: errorText(r.error) };
       const object = { id: r.id, item: itemKey, at, scene: sceneOfItem(itemKey), rot };
-      this.set({ ...this.state, objects: [...this.state.objects, object], snowflakes: r.snowflakes ?? this.state.snowflakes });
+      this.set({ ...this.state, objects: [...this.state.objects, object], snowflakes: r.snowflakes ?? this.state.snowflakes, bread: r.bread ?? this.state.bread });
       return { ok: true, object };
     } catch {
       return { ok: false, message: errorText(undefined) };
@@ -72,8 +72,8 @@ export class RemoteVillageStore implements VillageSource {
     try {
       const r = await api.removeObject(id);
       if (!r.ok) return { ok: false, message: errorText(r.error) };
-      this.set({ ...this.state, objects: this.state.objects.filter((o) => o.id !== id), snowflakes: r.snowflakes ?? this.state.snowflakes });
-      return { ok: true, refund: r.refund ?? 0 };
+      this.set({ ...this.state, objects: this.state.objects.filter((o) => o.id !== id), snowflakes: r.snowflakes ?? this.state.snowflakes, bread: r.bread ?? this.state.bread });
+      return { ok: true, refund: r.refund ?? 0, currency: r.currency === 'bread' ? 'bread' : 'snow' };
     } catch {
       return { ok: false, message: errorText(undefined) };
     }

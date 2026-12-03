@@ -196,6 +196,30 @@
       "rotatable": true
     },
     {
+      "key": "gingerbread_statue",
+      "sprite": "gingerbread_statue",
+      "name": "진저브레드맨 조각상",
+      "price": 2,
+      "currency": "bread",
+      "rotatable": true
+    },
+    {
+      "key": "bungeoppang_stall",
+      "sprite": "bungeoppang_stall",
+      "name": "붕어빵 노점",
+      "price": 3,
+      "currency": "bread",
+      "rotatable": true
+    },
+    {
+      "key": "cake_house",
+      "sprite": "cake_house",
+      "name": "케이크 하우스",
+      "price": 5,
+      "currency": "bread",
+      "rotatable": true
+    },
+    {
       "key": "fireplace",
       "sprite": "fireplace",
       "name": "벽난로",
@@ -434,6 +458,32 @@
       "sprite": "cuckoo_clock",
       "name": "뻐꾸기 시계",
       "price": 11,
+      "scene": "cabin",
+      "layer": "wall",
+      "rotatable": true
+    },
+    {
+      "key": "bread_basket",
+      "sprite": "bread_basket",
+      "name": "빵 바구니",
+      "price": 1,
+      "currency": "bread",
+      "scene": "cabin"
+    },
+    {
+      "key": "christmas_cake",
+      "sprite": "christmas_cake",
+      "name": "크리스마스 케이크",
+      "price": 2,
+      "currency": "bread",
+      "scene": "cabin"
+    },
+    {
+      "key": "gingerbread_garland",
+      "sprite": "gingerbread_garland",
+      "name": "진저브레드 가랜드",
+      "price": 1,
+      "currency": "bread",
       "scene": "cabin",
       "layer": "wall",
       "rotatable": true

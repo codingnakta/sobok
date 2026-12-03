@@ -1,6 +1,6 @@
 // Typed calls to the database functions (supabase/migrations). Every rule runs there;
 // these wrappers only shape inputs and translate error codes into friendly Korean.
-import type { Tile, VillageState } from '@/game/world/types';
+import type { BakeryStatus, Tile, VillageState } from '@/game/world/types';
 import type { Look } from '@/game/world/cosmetics';
 import type { VillageLink } from './recent';
 import { supabaseBrowser } from './supabase/client';
@@ -26,6 +26,8 @@ export interface VillageView {
   /** Owner only: the character's look and the clothes they own ("slot:key"). */
   look?: Partial<Look>;
   ownedCosmetics?: string[];
+  /** Owner only: bread received from friends. */
+  bread?: number;
 }
 
 export interface MailboxMessage {
@@ -62,6 +64,9 @@ const ERROR_TEXT: Record<string, string> = {
   fixed: '옮길 수 없는 물건이에요.',
   too_many_wishes: '소원은 5개까지 빌 수 있어요.',
   too_late: '크리스마스가 지나서 거둘 수 없어요.',
+  bake_limit: '오늘은 빵을 다 구웠어요. 내일 또 구워요!',
+  no_bread: '그 빵은 다 보냈어요. 빵집에서 더 구워 주세요.',
+  not_enough_bread: '빵이 모자라요. 빵은 친구가 편지에 넣어 보내 줘야 받을 수 있어요.',
   max_size: '이미 가장 큰 섬이에요.',
   not_owned: '아직 갖고 있지 않은 옷이에요.',
   not_on_wall: '뒤쪽 벽에 붙은 칸 중 창문과 문이 없는 곳에 걸 수 있어요.',
@@ -87,24 +92,25 @@ export const api = {
   createVillage: (name: string, nickname: string) =>
     rpc<{ ok: boolean; error?: string; village?: VillageView }>('create_village', { p_name: name, p_nickname: nickname }),
   placeObject: (item: string, at: Tile, rot = 0) =>
-    rpc<{ ok: boolean; error?: string; id?: string; snowflakes?: number }>('place_object', { p_item: item, p_i: at[0], p_j: at[1], p_rot: rot }),
+    rpc<{ ok: boolean; error?: string; id?: string; snowflakes?: number; bread?: number }>('place_object', { p_item: item, p_i: at[0], p_j: at[1], p_rot: rot }),
   rotateObject: (id: string, rot: number) => rpc<{ ok: boolean; error?: string }>('rotate_object', { p_id: id, p_rot: rot }),
   moveObject: (id: string, at: Tile, rot: number) => rpc<{ ok: boolean; error?: string }>('move_object', { p_id: id, p_i: at[0], p_j: at[1], p_rot: rot }),
   removeObject: (id: string) =>
-    rpc<{ ok: boolean; error?: string; refund?: number; snowflakes?: number }>('remove_object', { p_id: id }),
-  sendLetter: (l: { slug: string; senderName: string; content: string; anonymous: boolean; decoration: string; kind?: string | null }) =>
-    rpc<{ ok: boolean; error?: string; masked?: boolean; reward?: number; snowflakes?: number | null; messageCount?: number }>('send_letter', {
+    rpc<{ ok: boolean; error?: string; refund?: number; snowflakes?: number; bread?: number; currency?: string }>('remove_object', { p_id: id }),
+  sendLetter: (l: { slug: string; senderName: string; content: string; anonymous: boolean; decoration: string; kind?: string | null; bread?: string | null }) =>
+    rpc<{ ok: boolean; error?: string; masked?: boolean; reward?: number; snowflakes?: number | null; messageCount?: number; bread?: string }>('send_letter', {
       p_slug: l.slug,
       p_sender_name: l.senderName,
       p_content: l.content,
       p_anonymous: l.anonymous,
       p_decoration: l.decoration,
       p_kind: l.kind ?? null,
+      p_bread: l.bread ?? null,
     }),
-  sendRandomLetter: (l: { senderName: string; content: string; anonymous: boolean; decoration: string; kind?: string | null }) =>
-    rpc<{ ok: boolean; error?: string; masked?: boolean; reward?: number; village?: { slug: string; name: string; ownerNickname: string } }>(
+  sendRandomLetter: (l: { senderName: string; content: string; anonymous: boolean; decoration: string; kind?: string | null; bread?: string | null }) =>
+    rpc<{ ok: boolean; error?: string; masked?: boolean; reward?: number; bread?: string; village?: { slug: string; name: string; ownerNickname: string } }>(
       'send_random_letter',
-      { p_sender_name: l.senderName, p_content: l.content, p_anonymous: l.anonymous, p_decoration: l.decoration, p_kind: l.kind ?? null },
+      { p_sender_name: l.senderName, p_content: l.content, p_anonymous: l.anonymous, p_decoration: l.decoration, p_kind: l.kind ?? null, p_bread: l.bread ?? null },
     ),
   mailbox: () => rpc<Mailbox | null>('mailbox'),
   updateVillage: (p: { name?: string | null; isPublic?: boolean | null; acceptsMessages?: boolean | null; acceptsRandom?: boolean | null }) =>
@@ -117,10 +123,12 @@ export const api = {
   deleteAccount: () => rpc<{ ok: boolean; error?: string }>('delete_account'),
   giftSnowflakes: (slug: string, amount: number) =>
     rpc<{ ok: boolean; error?: string; snowflakes?: number; left?: number }>('gift_snowflakes', { p_slug: slug, p_amount: amount }),
-  newGifts: () => rpc<{ from: string; amount: number; at: string }[]>('new_gifts'),
+  newGifts: () => rpc<{ from: string; amount: number; at: string; bread?: string }[]>('new_gifts'),
   recordVisit: (slug: string) => rpc<{ ok: boolean; error?: string; isFriend?: boolean }>('record_visit', { p_slug: slug }),
   setFriend: (slug: string, on: boolean) => rpc<{ ok: boolean; error?: string; isFriend?: boolean }>('set_friend', { p_slug: slug, p_on: on }),
   villageList: () => rpc<VillageLink[]>('village_list'),
+  bakeryStatus: () => rpc<BakeryStatus | null>('bakery_status'),
+  bakeBread: (kind: string) => rpc<({ ok: boolean; error?: string } & Partial<BakeryStatus>)>('bake_bread', { p_type: kind }),
   makeWish: (content: string) => rpc<{ ok: boolean; error?: string; id?: string }>('make_wish', { p_content: content }),
   myWishes: () => rpc<{ serverTime: string; unlockAt: string; wishes: { id: string; content: string; createdAt: string }[] }>('my_wishes'),
   deleteWish: (id: string) => rpc<{ ok: boolean; error?: string }>('delete_wish', { p_id: id }),
@@ -151,6 +159,7 @@ export function toVillageState(v: VillageView): VillageState {
     isAdmin: v.isAdmin,
     look: v.look,
     ownedCosmetics: v.ownedCosmetics,
+    bread: v.bread,
   };
 }
 

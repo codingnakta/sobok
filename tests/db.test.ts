@@ -445,6 +445,39 @@ test('wishes to Santa are private and limited', { skip }, () => {
   assert.equal(as('owner', "select public.make_wish('다시 빈 소원')").ok, true);
 });
 
+test('bake bread, send it in a letter, spend received bread on bread-only things', { skip }, () => {
+  const friendSlug = as('friend', 'select public.my_village()').slug;
+  const s0 = as('owner', 'select public.bakery_status()');
+  assert.deepEqual([s0.bakedToday, s0.dailyBakes], [0, 3]);
+  assert.equal(as('owner', "select public.bake_bread('pizza')").error, 'invalid_input');
+  as('owner', "select public.bake_bread('bungeoppang')");
+  as('owner', "select public.bake_bread('bungeoppang')");
+  const s1 = as('owner', "select public.bake_bread('gingerbread')");
+  assert.deepEqual([s1.oven.bungeoppang, s1.oven.gingerbread, s1.bakedToday], [2, 1, 3]);
+  assert.equal(as('owner', "select public.bake_bread('croissant')").error, 'bake_limit');
+  // you need bread in the oven, and a village, to put bread in a letter
+  assert.equal(as('owner', `select public.send_letter('${friendSlug}', '다연', '빵을 담아 보내요 메리 크리스마스', false, 'star', null, 'croissant')`).error, 'no_bread');
+  assert.equal(as('anon', `select public.send_letter('${friendSlug}', '익명', '빵 있어요 메리 크리스마스', false, 'star', null, 'bungeoppang')`, '10.9.9.9').error, 'no_village');
+  as('friend', 'select public.new_gifts()');
+  const sent = as('owner', `select public.send_letter('${friendSlug}', '다연', '붕어빵 하나 넣었어 메리 크리스마스', false, 'star', null, 'bungeoppang')`);
+  assert.deepEqual([sent.ok, sent.bread], [true, 'bungeoppang']);
+  assert.equal(as('owner', 'select public.bakery_status()').oven.bungeoppang, 1);
+  assert.equal(as('friend', 'select public.my_village()').bread, 1);
+  // the friend hears that bread arrived, but not from whom
+  assert.deepEqual(as('friend', 'select public.new_gifts()').map((g: any) => [g.from, g.bread]), [['누군가', 'bungeoppang']]);
+  // bread buys bread things (not snowflake things), and comes back when removed
+  const snow = as('friend', 'select public.my_village()').snowflakes;
+  const basket = as('friend', "select public.place_object('bread_basket', 2, 4)");
+  assert.deepEqual([basket.ok, basket.bread, basket.snowflakes], [true, 0, snow]);
+  assert.equal(as('friend', "select public.place_object('bread_basket', 3, 4)").error, 'not_enough_bread');
+  const back = as('friend', `select public.remove_object('${basket.id}')`);
+  assert.deepEqual([back.currency, back.bread, back.snowflakes], ['bread', 1, snow]);
+  // the bread books add up
+  const rows = psql(dbUrl, `select p.bread, coalesce(sum(b.delta) filter (where b.kind in ('receive', 'buy', 'refund', 'admin')), 0)
+    from private.profiles p left join private.bread_ledger b on b.user_id = p.id group by p.id, p.bread`);
+  for (const line of rows.split('\n')) { const [have, sum] = line.split('|'); assert.equal(have, sum, line); }
+});
+
 test('deleting an account removes its village but keeps letters it sent', { skip }, () => {
   const strangerSent = Number(psql(dbUrl, "select count(*) from private.messages where sender_key = 'u:33333333-3333-3333-3333-333333333333'"));
   assert.ok(strangerSent > 0);

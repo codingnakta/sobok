@@ -33,6 +33,8 @@ export interface VillageState {
   acceptsRandom?: boolean;
   /** Operator account: shown as unlimited snowflakes. */
   isAdmin?: boolean;
+  /** Bread received from friends, to spend on bread-only things. */
+  bread?: number;
   /** The owner's character and wardrobe ("slot:key" for bought things). */
   look?: Partial<Look>;
   ownedCosmetics?: string[];
@@ -40,7 +42,7 @@ export interface VillageState {
 }
 
 export type PlaceResult = { ok: true; object: PlacedObject } | { ok: false; message: string };
-export type RemoveResult = { ok: true; refund: number } | { ok: false; message: string };
+export type RemoveResult = { ok: true; refund: number; currency?: 'snow' | 'bread' } | { ok: false; message: string };
 
 /** What the screen and renderer need from a village, whether stored locally or on the server. */
 export interface VillageSource {
@@ -51,9 +53,24 @@ export interface VillageSource {
   rotate(id: string, rot: number, standingOn?: Tile): Promise<{ ok: true } | { ok: false; message: string }>;
   /** Move a placed object to another tile in the same place. */
   move(id: string, at: Tile, standingOn?: Tile, rot?: number): Promise<{ ok: true } | { ok: false; message: string }>;
+  /** Bakery (owner and demo): bake bread to put in letters. */
+  bakery?: BakeryAccess;
   /** Grow the island one tile wider and deeper (owner and demo). */
   expandLand?(): Promise<{ ok: true } | { ok: false; message: string }>;
   /** Dress-up (owner and demo). */
   buyCosmetic?(slot: Slot, key: string): Promise<{ ok: true } | { ok: false; message: string }>;
   saveLook?(look: Look): Promise<{ ok: true } | { ok: false; message: string }>;
+}
+
+export interface BakeryStatus {
+  /** Bread baked and waiting to be given, by kind. */
+  oven: Record<string, number>;
+  /** Bread received from friends (to spend). */
+  bread: number;
+  bakedToday: number;
+  dailyBakes: number;
+}
+export interface BakeryAccess {
+  status(): Promise<BakeryStatus>;
+  bake(kind: string): Promise<{ ok: true; status: BakeryStatus } | { ok: false; message: string }>;
 }

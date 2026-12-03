@@ -29,8 +29,8 @@ for (const it of items) {
   const fp = manifest.objects[it.sprite]?.footprint;
   if (!fp) throw new Error(`no footprint for ${it.key}`);
   out.push(
-    `insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values (${lit(it.key)}, ${it.price ?? 'null'}, ${fp[0]}, ${fp[1]}, ${!!it.fixed}, ${lit(it.scene ?? 'outside')}, ${lit(it.layer ?? 'object')}, ${!!it.rotatable})` +
-      ` on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;`,
+    `insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable, currency) values (${lit(it.key)}, ${it.price ?? 'null'}, ${fp[0]}, ${fp[1]}, ${!!it.fixed}, ${lit(it.scene ?? 'outside')}, ${lit(it.layer ?? 'object')}, ${!!it.rotatable}, ${lit((it as { currency?: string }).currency ?? 'snow')})` +
+      ` on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable, currency = excluded.currency;`,
   );
 }
 
@@ -54,6 +54,7 @@ const settings: Record<string, unknown> = {
   cabin: { size: starter.cabin.size, spawn: starter.cabin.spawn, wallSlots: starter.cabin.wallSlots },
   unlock_at: env.christmas,
   santa: { maxWishes: read('src/config/santa.json').maxWishes },
+  bakery: { dailyBakes: read('src/config/bakery.json').dailyBakes, types: read('src/config/bakery.json').types.map((t: { key: string }) => t.key) },
   cosmetics: { default: cosmetics.default, hairColors: cosmetics.hairColors.map((c: { key: string }) => c.key) },
 };
 for (const [k, v] of Object.entries(settings)) {

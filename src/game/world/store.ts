@@ -89,10 +89,13 @@ export class LocalVillageStore implements VillageSource {
     const err = checkPlacement(this.state, itemKey, at, standingOn, rot);
     if (err) return { ok: false, message: PLACE_ERROR_TEXT[err] };
     const obj: PlacedObject = { id: `o${nextId++}`, item: itemKey, at, scene: sceneOfItem(itemKey), rot };
+    const price = item(itemKey).price ?? 0;
+    const bread = item(itemKey).currency === 'bread';
     this.set({
       ...this.state,
       objects: [...this.state.objects, obj],
-      snowflakes: this.state.snowflakes - (item(itemKey).price ?? 0),
+      snowflakes: this.state.snowflakes - (bread ? 0 : price),
+      bread: (this.state.bread ?? 0) - (bread ? price : 0),
     });
     return { ok: true, object: obj };
   }
@@ -101,12 +104,14 @@ export class LocalVillageStore implements VillageSource {
     const o = this.state.objects.find((x) => x.id === id);
     if (!o || item(o.item).fixed) return { ok: false, message: '옮길 수 없는 물건이에요.' };
     const refund = refundFor(o.item);
+    const bread = item(o.item).currency === 'bread';
     this.set({
       ...this.state,
       objects: this.state.objects.filter((x) => x.id !== id),
-      snowflakes: this.state.snowflakes + refund,
+      snowflakes: this.state.snowflakes + (bread ? 0 : refund),
+      bread: (this.state.bread ?? 0) + (bread ? refund : 0),
     });
-    return { ok: true, refund };
+    return { ok: true, refund, currency: bread ? 'bread' : 'snow' };
   }
 
   async rotate(id: string, rot: number, standingOn?: Tile): Promise<{ ok: true } | { ok: false; message: string }> {
@@ -190,6 +195,11 @@ export class LocalVillageStore implements VillageSource {
     if (!(['hair', 'top', 'hat'] as const).every((s) => isOwned(s, look[s], owned))) return { ok: false, message: '아직 갖고 있지 않은 옷이에요.' };
     this.set({ ...this.state, look });
     return { ok: true };
+  }
+
+  /** Demo: bread tucked into a letter arrives back in this village. */
+  receiveBread(): void {
+    this.set({ ...this.state, bread: (this.state.bread ?? 0) + 1 });
   }
 
   addSnowflakes(n: number): void {

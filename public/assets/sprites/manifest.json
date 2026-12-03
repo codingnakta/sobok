@@ -2019,6 +2019,205 @@
         ]
       }
     },
+    "gingerbread_statue": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gingerbread_statue.png",
+        "anchor": [
+          10,
+          15
+        ],
+        "size": [
+          20,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "gingerbread_statue.shadow.png",
+        "anchor": [
+          10,
+          3
+        ],
+        "size": [
+          37,
+          20
+        ]
+      }
+    },
+    "bungeoppang_stall": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "bungeoppang_stall.png",
+        "anchor": [
+          12,
+          22
+        ],
+        "size": [
+          41,
+          45
+        ]
+      },
+      "light": {
+        "file": "bungeoppang_stall.light.png",
+        "anchor": [
+          21,
+          22
+        ],
+        "size": [
+          50,
+          49
+        ]
+      },
+      "shadow": {
+        "file": "bungeoppang_stall.shadow.png",
+        "anchor": [
+          13,
+          5
+        ],
+        "size": [
+          62,
+          32
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            5,
+            -2
+          ]
+        }
+      ]
+    },
+    "cake_house": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "cake_house.png",
+        "anchor": [
+          26,
+          21
+        ],
+        "size": [
+          52,
+          49
+        ]
+      },
+      "light": {
+        "file": "cake_house.light.png",
+        "anchor": [
+          31,
+          26
+        ],
+        "size": [
+          62,
+          59
+        ]
+      },
+      "shadow": {
+        "file": "cake_house.shadow.png",
+        "anchor": [
+          26,
+          5
+        ],
+        "size": [
+          76,
+          40
+        ]
+      }
+    },
+    "bread_basket": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "bread_basket.png",
+        "anchor": [
+          12,
+          6
+        ],
+        "size": [
+          24,
+          21
+        ]
+      },
+      "shadow": {
+        "file": "bread_basket.shadow.png",
+        "anchor": [
+          12,
+          1
+        ],
+        "size": [
+          33,
+          18
+        ]
+      }
+    },
+    "christmas_cake": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "christmas_cake.png",
+        "anchor": [
+          13,
+          9
+        ],
+        "size": [
+          26,
+          21
+        ]
+      },
+      "light": {
+        "file": "christmas_cake.light.png",
+        "anchor": [
+          18,
+          14
+        ],
+        "size": [
+          36,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "christmas_cake.shadow.png",
+        "anchor": [
+          13,
+          3
+        ],
+        "size": [
+          39,
+          21
+        ]
+      }
+    },
+    "gingerbread_garland": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gingerbread_garland.png",
+        "anchor": [
+          3,
+          38
+        ],
+        "size": [
+          20,
+          24
+        ]
+      }
+    },
     "cabin@1": {
       "footprint": [
         3,
@@ -5290,6 +5489,402 @@
         "size": [
           13,
           22
+        ]
+      }
+    },
+    "gingerbread_statue@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gingerbread_statue@1.png",
+        "anchor": [
+          10,
+          15
+        ],
+        "size": [
+          20,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "gingerbread_statue@1.shadow.png",
+        "anchor": [
+          10,
+          3
+        ],
+        "size": [
+          37,
+          20
+        ]
+      }
+    },
+    "gingerbread_statue@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gingerbread_statue@2.png",
+        "anchor": [
+          10,
+          15
+        ],
+        "size": [
+          20,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "gingerbread_statue@2.shadow.png",
+        "anchor": [
+          10,
+          3
+        ],
+        "size": [
+          37,
+          20
+        ]
+      }
+    },
+    "gingerbread_statue@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gingerbread_statue@3.png",
+        "anchor": [
+          10,
+          15
+        ],
+        "size": [
+          20,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "gingerbread_statue@3.shadow.png",
+        "anchor": [
+          10,
+          3
+        ],
+        "size": [
+          37,
+          20
+        ]
+      }
+    },
+    "bungeoppang_stall@1": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "bungeoppang_stall@1.png",
+        "anchor": [
+          28,
+          21
+        ],
+        "size": [
+          41,
+          44
+        ]
+      },
+      "light": {
+        "file": "bungeoppang_stall@1.light.png",
+        "anchor": [
+          37,
+          21
+        ],
+        "size": [
+          50,
+          44
+        ]
+      },
+      "shadow": {
+        "file": "bungeoppang_stall@1.shadow.png",
+        "anchor": [
+          29,
+          5
+        ],
+        "size": [
+          62,
+          32
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            -5,
+            -2
+          ]
+        }
+      ]
+    },
+    "bungeoppang_stall@2": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "bungeoppang_stall@2.png",
+        "anchor": [
+          13,
+          21
+        ],
+        "size": [
+          41,
+          44
+        ]
+      },
+      "light": {
+        "file": "bungeoppang_stall@2.light.png",
+        "anchor": [
+          13,
+          21
+        ],
+        "size": [
+          50,
+          44
+        ]
+      },
+      "shadow": {
+        "file": "bungeoppang_stall@2.shadow.png",
+        "anchor": [
+          13,
+          5
+        ],
+        "size": [
+          62,
+          32
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            11,
+            1
+          ]
+        }
+      ]
+    },
+    "bungeoppang_stall@3": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "bungeoppang_stall@3.png",
+        "anchor": [
+          29,
+          22
+        ],
+        "size": [
+          41,
+          45
+        ]
+      },
+      "light": {
+        "file": "bungeoppang_stall@3.light.png",
+        "anchor": [
+          29,
+          22
+        ],
+        "size": [
+          50,
+          49
+        ]
+      },
+      "shadow": {
+        "file": "bungeoppang_stall@3.shadow.png",
+        "anchor": [
+          29,
+          5
+        ],
+        "size": [
+          62,
+          32
+        ]
+      },
+      "emitters": [
+        {
+          "type": "smoke",
+          "at": [
+            -11,
+            1
+          ]
+        }
+      ]
+    },
+    "cake_house@1": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "cake_house@1.png",
+        "anchor": [
+          26,
+          21
+        ],
+        "size": [
+          52,
+          49
+        ]
+      },
+      "light": {
+        "file": "cake_house@1.light.png",
+        "anchor": [
+          31,
+          26
+        ],
+        "size": [
+          62,
+          59
+        ]
+      },
+      "shadow": {
+        "file": "cake_house@1.shadow.png",
+        "anchor": [
+          26,
+          5
+        ],
+        "size": [
+          76,
+          40
+        ]
+      }
+    },
+    "cake_house@2": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "cake_house@2.png",
+        "anchor": [
+          26,
+          21
+        ],
+        "size": [
+          52,
+          49
+        ]
+      },
+      "light": {
+        "file": "cake_house@2.light.png",
+        "anchor": [
+          31,
+          26
+        ],
+        "size": [
+          62,
+          59
+        ]
+      },
+      "shadow": {
+        "file": "cake_house@2.shadow.png",
+        "anchor": [
+          26,
+          5
+        ],
+        "size": [
+          76,
+          40
+        ]
+      }
+    },
+    "cake_house@3": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "cake_house@3.png",
+        "anchor": [
+          26,
+          21
+        ],
+        "size": [
+          52,
+          49
+        ]
+      },
+      "light": {
+        "file": "cake_house@3.light.png",
+        "anchor": [
+          31,
+          26
+        ],
+        "size": [
+          62,
+          59
+        ]
+      },
+      "shadow": {
+        "file": "cake_house@3.shadow.png",
+        "anchor": [
+          26,
+          5
+        ],
+        "size": [
+          76,
+          40
+        ]
+      }
+    },
+    "gingerbread_garland@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gingerbread_garland@1.png",
+        "anchor": [
+          3,
+          31
+        ],
+        "size": [
+          20,
+          23
+        ]
+      }
+    },
+    "gingerbread_garland@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gingerbread_garland@2.png",
+        "anchor": [
+          17,
+          31
+        ],
+        "size": [
+          20,
+          23
+        ]
+      }
+    },
+    "gingerbread_garland@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gingerbread_garland@3.png",
+        "anchor": [
+          17,
+          38
+        ],
+        "size": [
+          20,
+          24
         ]
       }
     },

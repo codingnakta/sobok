@@ -1,0 +1,9 @@
+{
+  "dailyBakes": 3,
+  "types": [
+    { "key": "bungeoppang", "name": "붕어빵", "line": "팥이 꼬리까지 꽉 찼어요." },
+    { "key": "gingerbread", "name": "진저브레드맨", "line": "달려라 달려, 진저브레드맨!" },
+    { "key": "croissant", "name": "크루아상", "line": "버터 향이 솔솔." },
+    { "key": "stollen", "name": "슈톨렌", "line": "크리스마스를 기다리며 한 조각씩." }
+  ]
+}

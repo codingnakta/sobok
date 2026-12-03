@@ -3,11 +3,12 @@ import { CABIN, ECONOMY, footprintOf, isFloorItem, isWallItem, item, layerOf, sc
 import { Grid } from '../world/grid';
 import type { Scene, Tile, VillageState } from '../world/types';
 
-export type PlaceError = 'not_for_sale' | 'not_enough' | 'occupied' | 'blocks_path' | 'out_of_bounds' | 'not_on_wall';
+export type PlaceError = 'not_for_sale' | 'not_enough' | 'not_enough_bread' | 'occupied' | 'blocks_path' | 'out_of_bounds' | 'not_on_wall';
 
 export const PLACE_ERROR_TEXT: Record<PlaceError, string> = {
   not_for_sale: '이 아이템은 살 수 없어요.',
   not_enough: '눈송이가 모자라요. 편지를 보내면 눈송이를 받을 수 있어요.',
+  not_enough_bread: '빵이 모자라요. 빵은 친구가 편지에 넣어 보내 줘야 받을 수 있어요.',
   occupied: '이미 다른 물건이 있어요.',
   blocks_path: '여기에 두면 길이 막혀요.',
   out_of_bounds: '섬 밖에는 둘 수 없어요.',
@@ -45,7 +46,7 @@ export function checkPlacement(v: VillageState, itemKey: string, at: Tile, stand
   const def = item(itemKey);
   if (!excludeId) {
     if (def.price === null) return 'not_for_sale';
-    if (v.snowflakes < def.price) return 'not_enough';
+    if (def.currency === 'bread' ? (v.bread ?? 0) < def.price : v.snowflakes < def.price) return def.currency === 'bread' ? 'not_enough_bread' : 'not_enough';
   }
   const fp = footprintOf(itemKey, rot);
   const scene = sceneOfItem(itemKey);

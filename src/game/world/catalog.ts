@@ -18,6 +18,8 @@ export interface ItemDef {
   layer?: Layer;
   /** Can face 4 ways (sprites key@1..3 exist). */
   rotatable?: boolean;
+  /** Paid in bread (friends' hearts) instead of snowflakes. */
+  currency?: 'snow' | 'bread';
 }
 
 export const ITEMS: ItemDef[] = items.items as ItemDef[];
@@ -60,5 +62,7 @@ export function footprintOf(itemKey: string, rot = 0): Tile {
   if (!fp) throw new Error(`no footprint for ${itemKey}`);
   return fp;
 }
+
+export const paidInBread = (key: string): boolean => item(key).currency === 'bread';
 
 export const isRotatable = (itemKey: string): boolean => !!item(itemKey).rotatable;

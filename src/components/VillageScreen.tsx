@@ -33,6 +33,9 @@ import { markSeen, useNew } from '@/lib/newBadges';
 import NewDot from './NewDot';
 import WishSheet, { type WishActions } from './WishSheet';
 import { DEMO_WISHES } from './demoWishes';
+import BakerySheet from './BakerySheet';
+import { demoBakery } from './demoBakery';
+import type { BakeryAccess } from '@/game/world/types';
 import GiftSheet, { type GiftActions } from './GiftSheet';
 import SendSheet from './SendSheet';
 import ShareSheet from './ShareSheet';
@@ -45,7 +48,7 @@ const DevPanel =
     ? dynamic(() => import('./DevPanel'), { ssr: false })
     : null;
 
-type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share' | 'manage' | 'send' | 'gift' | 'friends' | 'wish';
+type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share' | 'manage' | 'send' | 'gift' | 'friends' | 'wish' | 'bakery';
 export type ScreenMode = 'demo' | 'owner' | 'visitor';
 
 const SETTINGS_KEY = 'sobok.settings.v1';
@@ -91,6 +94,8 @@ export interface VillageScreenProps {
   viewerLook?: Look;
   /** Owner (and demo): wishes to Santa. */
   wishes?: WishActions;
+  /** Anyone with a village: the bakery event. */
+  bakery?: BakeryAccess;
 }
 
 export default function VillageScreen(props: VillageScreenProps) {
@@ -131,6 +136,15 @@ export default function VillageScreen(props: VillageScreenProps) {
   const [newSend, seeSend] = useNew('send');
   const [newGift, seeGift] = useNew('gift');
   const [newWish, seeWish] = useNew('wish');
+  const [newBakery, seeBakery] = useNew('bakery');
+  // the bakery event: the viewer's own bakery, or the demo's
+  const demoBake = useMemo(() => (mode === 'demo' ? demoBakery(() => stateRef.current.bread ?? 0) : null), [mode]);
+  const bakeryAccess = props.bakery ?? demoBake ?? undefined;
+  const [oven, setOven] = useState<Record<string, number> | undefined>(undefined);
+  useEffect(() => {
+    if (sheet !== 'letter' || !bakeryAccess) return;
+    bakeryAccess.status().then((st) => setOven(st.oven)).catch(() => setOven(undefined));
+  }, [sheet, bakeryAccess]);
   // wishes to Santa: the owner's own, or the demo's (kept on this device)
   const wishActions = props.wishes ?? (mode === 'demo' ? DEMO_WISHES : undefined);
 
@@ -188,6 +202,7 @@ export default function VillageScreen(props: VillageScreenProps) {
       days: Math.max(0, Math.ceil((CHRISTMAS.getTime() - t.getTime()) / 86_400_000)),
     });
     setSpeech((prev) => ({ id: o.id, text: line, name: item(o.item).name, n: (prev?.n ?? 0) + 1 }));
+    if (o.item === 'bakery' && bakeryAccess) setTimeout(() => setSheet((sh) => (sh === 'none' ? 'bakery' : sh)), 1400);
     if (o.item === 'postbox' && wishActions) setTimeout(() => setSheet((sh) => (sh === 'none' ? 'wish' : sh)), 1400);
     // visitors at the wish tree are offered the letter form, after a moment to read the line
     if (o.item === 'wish_tree' && mode === 'visitor' && state.acceptsMessages !== false) {
@@ -429,7 +444,7 @@ export default function VillageScreen(props: VillageScreenProps) {
     const res = await store.remove(selectedId);
     setBusy(false);
     if (!res.ok) { say(res.message); return; }
-    if (o) say(`${eulReul(item(o.item).name)} 치웠어요. 눈송이 ${res.refund}개를 돌려받았어요.`);
+    if (o) say(`${eulReul(item(o.item).name)} 치웠어요. ${res.currency === 'bread' ? '빵' : '눈송이'} ${res.refund}개를 돌려받았어요.`);
     setSelectedId(null);
   };
 
@@ -455,7 +470,13 @@ export default function VillageScreen(props: VillageScreenProps) {
   const sendLetter = async (l: LetterInput): Promise<LetterResult> => {
     if (props.sendLetter) return props.sendLetter(l);
     // demo: keep the letter locally so it shows up on Christmas
-    if (store instanceof LocalVillageStore) store.keepLetter(l);
+    if (store instanceof LocalVillageStore) {
+      store.keepLetter(l);
+      if (l.bread && demoBake?.take(l.bread)) {
+        store.receiveBread();
+        return { ok: true, reward: 0, masked: false, bread: l.bread };
+      }
+    }
     return { ok: true, reward: 0, masked: false };
   };
 
@@ -567,11 +588,21 @@ export default function VillageScreen(props: VillageScreenProps) {
       </header>
 
       {sheet === 'none' && !reveal && <Countdown />}
-      {sheet === 'none' && !reveal && wishActions && scene === 'outside' && (
-        <button className={`${s.button} ${s.wishButton}`} onClick={() => { seeWish(); setSheet('wish'); }}>
-          <NewDot show={newWish} />
-          <PixelIcon name="star" /> 산타에게 소원 빌기
-        </button>
+      {sheet === 'none' && !reveal && scene === 'outside' && (wishActions || bakeryAccess) && (
+        <div className={s.eventButtons}>
+          {wishActions && (
+            <button className={s.button} onClick={() => { seeWish(); setSheet('wish'); }}>
+              <NewDot show={newWish} />
+              <PixelIcon name="star" /> 산타에게 소원 빌기
+            </button>
+          )}
+          {bakeryAccess && (
+            <button className={s.button} onClick={() => { seeBakery(); setSheet('bakery'); }}>
+              <NewDot show={newBakery} />
+              <PixelIcon name="croissant" /> 빵집 이벤트
+            </button>
+          )}
+        </div>
       )}
       {reveal && <RevealOverlay messages={reveal} onStart={startReveal} onRead={readInReveal} onDone={finishReveal} />}
       {mode !== 'demo' && <InstallHint />}
@@ -600,6 +631,7 @@ export default function VillageScreen(props: VillageScreenProps) {
           <EditSheet
             scene={scene}
             snowflakes={state.snowflakes}
+            bread={state.bread ?? 0}
             unlimited={!!state.isAdmin}
             selectedItem={selectedItem}
             onSelectItem={(k) => { setSelectedItem(k); setGhostAt(null); setSelectedId(null); setGhostRot(0); }}
@@ -632,6 +664,7 @@ export default function VillageScreen(props: VillageScreenProps) {
             onShare={share}
             myVillageHref={myVillageHref}
             myVillageLabel={myVillageLabel}
+            oven={oven}
           />
         )}
         {sheet === 'mailbox' && loadMailbox && (
@@ -643,6 +676,7 @@ export default function VillageScreen(props: VillageScreenProps) {
 
         {sheet === 'send' && <SendSheet onClose={() => setSheet('none')} />}
         {sheet === 'wish' && wishActions && <WishSheet actions={wishActions} onClose={() => setSheet('none')} say={say} />}
+        {sheet === 'bakery' && bakeryAccess && <BakerySheet access={bakeryAccess} onClose={() => setSheet('none')} say={say} />}
         {sheet === 'friends' && props.friends && (
           <FriendsSheet actions={props.friends} myVillageHref={myVillageHref} currentSlug={state.slug} onClose={() => setSheet('none')} say={say} />
         )}

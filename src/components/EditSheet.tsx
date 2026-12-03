@@ -14,6 +14,8 @@ interface Props {
   /** Only items for this place are offered. */
   scene: Scene;
   snowflakes: number;
+  /** Bread from friends, for bread-only things. */
+  bread?: number;
   /** Operator account: show ∞ instead of the number. */
   unlimited?: boolean;
   selectedItem: string | null;
@@ -47,7 +49,10 @@ export default function EditSheet(p: Props) {
     <div className={`${s.panel} ${s.sheet} ${tab === 'look' ? s.lookSheet : ''}`} role="dialog" aria-label="마을 꾸미기">
       <div className={s.sheetHead}>
         <span className={s.sheetTitle}>{tab === 'look' ? '캐릭터 꾸미기' : p.scene === 'cabin' ? '오두막 꾸미기' : '마을 꾸미기'}</span>
-        <span className={s.price}><PixelIcon name="snowflake" /> {p.unlimited ? '∞' : p.snowflakes}</span>
+        <span className={s.price}>
+          <PixelIcon name="snowflake" /> {p.unlimited ? '∞' : p.snowflakes}
+          {shop.some((it) => it.currency === 'bread') && <> <PixelIcon name="croissant" /> {p.bread ?? 0}</>}
+        </span>
         <button className={`${s.button} ${s.small}`} onClick={p.onDone}>완료</button>
       </div>
 
@@ -78,7 +83,7 @@ export default function EditSheet(p: Props) {
               <button className={`${s.button} ${s.small}`} onClick={p.onRotate} aria-label="돌리기">돌리기</button>
             )}
             <button className={`${s.button} ${s.small} ${s.primary}`} disabled={!!p.ghost.error} onClick={p.onConfirm}>
-              놓기 <PixelIcon name="snowflake" size={1} /> {item(p.selectedItem).price}
+              놓기 <PixelIcon name={item(p.selectedItem).currency === 'bread' ? 'croissant' : 'snowflake'} size={1} /> {item(p.selectedItem).price}
             </button>
           </span>
         </div>
@@ -113,7 +118,7 @@ export default function EditSheet(p: Props) {
             key={it.key}
             className={s.item}
             aria-pressed={p.selectedItem === it.key}
-            disabled={(it.price ?? 0) > p.snowflakes && p.selectedItem !== it.key}
+            disabled={(it.price ?? 0) > (it.currency === 'bread' ? p.bread ?? 0 : p.unlimited ? Infinity : p.snowflakes) && p.selectedItem !== it.key}
             onClick={() => p.onSelectItem(p.selectedItem === it.key ? null : it.key)}
           >
             <span className={s.thumb}>
@@ -121,7 +126,7 @@ export default function EditSheet(p: Props) {
               <img src={`${SPRITE_BASE}${it.sprite}.png`} alt="" />
             </span>
             <span className={s.itemName}>{it.name}</span>
-            <span className={s.price}><PixelIcon name="snowflake" size={1} /> {it.price}</span>
+            <span className={s.price}><PixelIcon name={it.currency === 'bread' ? 'croissant' : 'snowflake'} size={1} /> {it.price}</span>
           </button>
         ))}
       </div>
