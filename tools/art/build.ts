@@ -119,7 +119,10 @@ export function buildAll(): Record<string, unknown> {
       });
     }
   }
-  const recipes = [...base, ...rotated, island(8, 8), island(10, 10), island(12, 12), room(6, 6)];
+  // every island size a village can grow to (8x8 up to the limit, one tile at a time)
+  const economy = JSON.parse(readFileSync('src/config/economy.json', 'utf8'));
+  const islands = Array.from({ length: economy.maxIslandSize - 7 }, (_, k) => island(8 + k, 8 + k));
+  const recipes = [...base, ...rotated, ...islands, room(6, 6)];
   for (const r of recipes) {
     const t0 = Date.now();
     const out = renderRecipe(r);

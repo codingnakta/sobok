@@ -386,6 +386,15 @@ export default function VillageScreen(props: VillageScreenProps) {
     say(`${eulReul(item(o.item).name)} 옮겼어요.`);
   };
 
+  const expandLand = async () => {
+    if (!store.expandLand || busy) return;
+    setBusy(true);
+    const res = await store.expandLand();
+    setBusy(false);
+    if (!res.ok) { say(res.message); return; }
+    say(`섬이 넓어졌어요! 이제 ${state.size[0] + 1}×${state.size[1] + 1} 크기예요.`);
+  };
+
   const removeSelected = async () => {
     if (!selectedId || busy) return;
     const o = state.objects.find((x) => x.id === selectedId);
@@ -564,6 +573,7 @@ export default function VillageScreen(props: VillageScreenProps) {
             onRotate={rotate}
             canTurnGhost={canTurnGhost}
             wardrobe={wardrobe}
+            land={store.expandLand ? { size: state.size, expand: expandLand, busy } : undefined}
             say={say}
             selectedObject={selectedObject}
             onRemove={removeSelected}

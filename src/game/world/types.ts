@@ -51,6 +51,8 @@ export interface VillageSource {
   rotate(id: string, rot: number, standingOn?: Tile): Promise<{ ok: true } | { ok: false; message: string }>;
   /** Move a placed object to another tile in the same place. */
   move(id: string, at: Tile, standingOn?: Tile, rot?: number): Promise<{ ok: true } | { ok: false; message: string }>;
+  /** Grow the island one tile wider and deeper (owner and demo). */
+  expandLand?(): Promise<{ ok: true } | { ok: false; message: string }>;
   /** Dress-up (owner and demo). */
   buyCosmetic?(slot: Slot, key: string): Promise<{ ok: true } | { ok: false; message: string }>;
   saveLook?(look: Look): Promise<{ ok: true } | { ok: false; message: string }>;

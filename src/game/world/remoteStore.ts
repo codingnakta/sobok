@@ -110,6 +110,17 @@ export class RemoteVillageStore implements VillageSource {
     }
   }
 
+  async expandLand(): Promise<{ ok: true } | { ok: false; message: string }> {
+    try {
+      const r = await api.expandVillage();
+      if (!r.ok || !r.size) return { ok: false, message: errorText(r.error) };
+      this.set({ ...this.state, size: r.size, snowflakes: r.snowflakes ?? this.state.snowflakes });
+      return { ok: true };
+    } catch {
+      return { ok: false, message: errorText(undefined) };
+    }
+  }
+
   async buyCosmetic(slot: Slot, key: string): Promise<{ ok: true } | { ok: false; message: string }> {
     try {
       const r = await api.buyCosmetic(slot, key);

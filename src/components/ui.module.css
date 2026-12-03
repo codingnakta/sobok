@@ -904,3 +904,12 @@ a.button {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+.landRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 2px dashed var(--ink);
+}

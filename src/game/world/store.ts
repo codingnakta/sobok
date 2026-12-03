@@ -167,6 +167,14 @@ export class LocalVillageStore implements VillageSource {
     const count = Math.max(0, n);
     this.set({ ...this.state, messageCount: count, ornaments: demoOrnaments(count) });
   }
+  async expandLand(): Promise<{ ok: true } | { ok: false; message: string }> {
+    const [w, d] = this.state.size;
+    if (w >= ECONOMY.maxIslandSize) return { ok: false, message: '이미 가장 큰 섬이에요.' };
+    if (this.state.snowflakes < ECONOMY.expandPrice) return { ok: false, message: PLACE_ERROR_TEXT.not_enough };
+    this.set({ ...this.state, size: [w + 1, d + 1], snowflakes: this.state.snowflakes - ECONOMY.expandPrice });
+    return { ok: true };
+  }
+
   async buyCosmetic(slot: Slot, key: string): Promise<{ ok: true } | { ok: false; message: string }> {
     const def = cosmetic(slot, key);
     if (!def) return { ok: false, message: '살 수 없는 옷이에요.' };

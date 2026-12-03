@@ -5321,6 +5321,34 @@
         ]
       }
     },
+    "island_9x9": {
+      "footprint": [
+        9,
+        9
+      ],
+      "base": {
+        "file": "island_9x9.png",
+        "anchor": [
+          145,
+          1
+        ],
+        "size": [
+          290,
+          172
+        ]
+      },
+      "topMask": {
+        "file": "island_9x9.top.png",
+        "anchor": [
+          145,
+          1
+        ],
+        "size": [
+          290,
+          172
+        ]
+      }
+    },
     "island_10x10": {
       "footprint": [
         10,
@@ -5349,6 +5377,34 @@
         ]
       }
     },
+    "island_11x11": {
+      "footprint": [
+        11,
+        11
+      ],
+      "base": {
+        "file": "island_11x11.png",
+        "anchor": [
+          177,
+          1
+        ],
+        "size": [
+          354,
+          204
+        ]
+      },
+      "topMask": {
+        "file": "island_11x11.top.png",
+        "anchor": [
+          177,
+          1
+        ],
+        "size": [
+          354,
+          204
+        ]
+      }
+    },
     "island_12x12": {
       "footprint": [
         12,
@@ -5374,6 +5430,118 @@
         "size": [
           386,
           220
+        ]
+      }
+    },
+    "island_13x13": {
+      "footprint": [
+        13,
+        13
+      ],
+      "base": {
+        "file": "island_13x13.png",
+        "anchor": [
+          209,
+          1
+        ],
+        "size": [
+          418,
+          236
+        ]
+      },
+      "topMask": {
+        "file": "island_13x13.top.png",
+        "anchor": [
+          209,
+          1
+        ],
+        "size": [
+          418,
+          236
+        ]
+      }
+    },
+    "island_14x14": {
+      "footprint": [
+        14,
+        14
+      ],
+      "base": {
+        "file": "island_14x14.png",
+        "anchor": [
+          225,
+          1
+        ],
+        "size": [
+          450,
+          252
+        ]
+      },
+      "topMask": {
+        "file": "island_14x14.top.png",
+        "anchor": [
+          225,
+          1
+        ],
+        "size": [
+          450,
+          252
+        ]
+      }
+    },
+    "island_15x15": {
+      "footprint": [
+        15,
+        15
+      ],
+      "base": {
+        "file": "island_15x15.png",
+        "anchor": [
+          241,
+          1
+        ],
+        "size": [
+          482,
+          268
+        ]
+      },
+      "topMask": {
+        "file": "island_15x15.top.png",
+        "anchor": [
+          241,
+          1
+        ],
+        "size": [
+          482,
+          268
+        ]
+      }
+    },
+    "island_16x16": {
+      "footprint": [
+        16,
+        16
+      ],
+      "base": {
+        "file": "island_16x16.png",
+        "anchor": [
+          257,
+          1
+        ],
+        "size": [
+          514,
+          284
+        ]
+      },
+      "topMask": {
+        "file": "island_16x16.top.png",
+        "anchor": [
+          257,
+          1
+        ],
+        "size": [
+          514,
+          284
         ]
       }
     },

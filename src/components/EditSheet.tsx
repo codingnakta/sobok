@@ -1,5 +1,5 @@
 'use client';
-import { ITEMS, isWallItem, item } from '@/game/world/catalog';
+import { ECONOMY, ITEMS, isWallItem, item } from '@/game/world/catalog';
 import { refundFor } from '@/game/rules/placement';
 import { SPRITE_BASE } from '@/game/assets/paths';
 import type { PlacedObject, Scene } from '@/game/world/types';
@@ -28,6 +28,8 @@ interface Props {
   onDone(): void;
   /** Character dress-up (owner and demo). */
   wardrobe?: WardrobeActions;
+  /** Island: current size and a way to grow it. */
+  land?: { size: [number, number]; expand(): void; busy: boolean };
   say?(t: string): void;
 }
 
@@ -82,6 +84,20 @@ export default function EditSheet(p: Props) {
         </span>
       )}
 
+      {p.scene === 'outside' && p.land && !p.selectedItem && !p.selectedObject && (
+        <div className={s.landRow}>
+          <span className={s.hint}>
+            <b>땅 넓히기</b> {p.land.size[0]}×{p.land.size[1]} → {p.land.size[0] + 1}×{p.land.size[1] + 1}
+          </span>
+          {p.land.size[0] >= ECONOMY.maxIslandSize ? (
+            <span className={s.hint}>가장 큰 섬이에요</span>
+          ) : (
+            <button className={`${s.button} ${s.small}`} disabled={p.land.busy || (!p.unlimited && p.snowflakes < ECONOMY.expandPrice)} onClick={p.land.expand}>
+              <PixelIcon name="snowflake" size={1} /> {ECONOMY.expandPrice} 넓히기
+            </button>
+          )}
+        </div>
+      )}
       <div className={s.items}>
         {shop.map((it) => (
           <button

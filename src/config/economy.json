@@ -3,6 +3,13 @@
   "rewardPerLetter": 3,
   "dailyRewardLimit": 10,
   "refundRate": 1,
-  "giftAmounts": [1, 3, 5, 10],
-  "giftDailyLimit": 20
+  "giftAmounts": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "giftDailyLimit": 20,
+  "expandPrice": 50,
+  "maxIslandSize": 16
 }

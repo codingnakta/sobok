@@ -403,6 +403,27 @@ test('the blizzard lands in some other public village', { skip }, () => {
   as('friend', 'select public.update_village(null, null, null, true)');
 });
 
+test('the island grows one tile each way for snowflakes, up to a limit', { skip }, () => {
+  const O = '11111111-1111-1111-1111-111111111111';
+  psql(dbUrl, `update private.profiles set snowflakes = 30 where id = '${O}'`);
+  psql(dbUrl, `insert into private.snowflake_ledger (user_id, delta, reason) select '${O}', 30 - coalesce(sum(delta), 0), 'admin' from private.snowflake_ledger where user_id = '${O}'`);
+  const v0 = as('owner', 'select public.my_village()');
+  assert.equal(as('owner', 'select public.expand_village()').error, 'not_enough');
+  psql(dbUrl, `update private.profiles set snowflakes = snowflakes + 100 where id = '${O}'`);
+  psql(dbUrl, `insert into private.snowflake_ledger (user_id, delta, reason) values ('${O}', 100, 'admin')`);
+  const r = as('owner', 'select public.expand_village()');
+  assert.deepEqual([r.ok, r.snowflakes, r.size], [true, 80, [v0.size[0] + 1, v0.size[1] + 1]]);
+  const v1 = as('owner', 'select public.my_village()');
+  assert.deepEqual(v1.size, r.size);
+  // things stay put, and the new edge can be built on
+  assert.deepEqual(v1.objects.filter((o: any) => o.scene === 'outside').map((o: any) => o.at), v0.objects.filter((o: any) => o.scene === 'outside').map((o: any) => o.at));
+  assert.equal(as('owner', `select public.place_object('gift_red', ${v1.size[0] - 1}, ${v1.size[1] - 1})`).ok, true);
+  // never bigger than the limit
+  psql(dbUrl, "update private.villages set size_w = 16, size_d = 16 where owner_id = '11111111-1111-1111-1111-111111111111'");
+  assert.equal(as('owner', 'select public.expand_village()').error, 'max_size');
+  assert.equal(as('stranger', 'select public.expand_village()').error, 'no_village');
+});
+
 test('deleting an account removes its village but keeps letters it sent', { skip }, () => {
   const strangerSent = Number(psql(dbUrl, "select count(*) from private.messages where sender_key = 'u:33333333-3333-3333-3333-333333333333'"));
   assert.ok(strangerSent > 0);

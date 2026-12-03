@@ -409,6 +409,7 @@ export class VillageRenderer {
     const islandKey = this.scene === 'cabin' ? `room_${size[0]}x${size[1]}` : `island_${size[0]}x${size[1]}`;
     if (islandKey !== this.islandKey) {
       const isl = m.objects[islandKey];
+      const grew = this.islandKey.startsWith('island_') && islandKey.startsWith('island_');
       this.islandKey = islandKey;
       this.islandSprite.texture = this.assets.get(isl.base.file).texture;
       this.islandSprite.position.set(-isl.base.anchor[0], -isl.base.anchor[1]);
@@ -422,6 +423,8 @@ export class VillageRenderer {
       const g = gridTexture(size[0], size[1]);
       this.gridOverlay.texture = g.texture;
       this.gridOverlay.position.set(-g.ox, 0);
+      // the island grew: frame it again
+      if (grew) this.layout();
     }
 
     const here = state.objects.filter((o) => sceneOf(o) === this.scene);
