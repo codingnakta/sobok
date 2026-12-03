@@ -13,7 +13,7 @@ export interface VillageView {
   acceptsMessages: boolean;
   unlockAt: string;
   isOwner: boolean;
-  objects: { id: string; item: string; at: Tile }[];
+  objects: { id: string; item: string; at: Tile; scene?: 'outside' | 'cabin' }[];
   ornaments: string[];
   snowflakes?: number;
   nickname?: string;

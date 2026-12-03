@@ -1,7 +1,7 @@
 // Placement and economy rules. Pure functions so the server can reuse them later.
-import { ECONOMY, footprintOf, item } from '../world/catalog';
+import { CABIN, ECONOMY, footprintOf, isFloorItem, item, sceneOf, sceneOfItem } from '../world/catalog';
 import { Grid } from '../world/grid';
-import type { Tile, VillageState } from '../world/types';
+import type { Scene, Tile, VillageState } from '../world/types';
 
 export type PlaceError = 'not_for_sale' | 'not_enough' | 'occupied' | 'blocks_path' | 'out_of_bounds';
 
@@ -13,8 +13,14 @@ export const PLACE_ERROR_TEXT: Record<PlaceError, string> = {
   out_of_bounds: '섬 밖에는 둘 수 없어요.',
 };
 
-export function gridOf(v: VillageState): Grid {
-  return Grid.from(v.size, v.objects, footprintOf);
+export function sceneSize(v: VillageState, scene: Scene): Tile {
+  return scene === 'cabin' ? CABIN.size : v.size;
+}
+
+/** Tiles taken by furniture in a scene (floor items such as rugs never block). */
+export function gridOf(v: VillageState, scene: Scene = 'outside', layer: 'object' | 'floor' = 'object'): Grid {
+  const objs = v.objects.filter((o) => sceneOf(o) === scene && isFloorItem(o.item) === (layer === 'floor'));
+  return Grid.from(sceneSize(v, scene), objs, footprintOf);
 }
 
 export function checkPlacement(v: VillageState, itemKey: string, at: Tile, standingOn?: Tile): PlaceError | null {
@@ -22,8 +28,11 @@ export function checkPlacement(v: VillageState, itemKey: string, at: Tile, stand
   if (def.price === null) return 'not_for_sale';
   if (v.snowflakes < def.price) return 'not_enough';
   const fp = footprintOf(itemKey);
-  if (at[0] < 0 || at[1] < 0 || at[0] + fp[0] > v.size[0] || at[1] + fp[1] > v.size[1]) return 'out_of_bounds';
-  const g = gridOf(v);
+  const scene = sceneOfItem(itemKey);
+  const size = sceneSize(v, scene);
+  if (at[0] < 0 || at[1] < 0 || at[0] + fp[0] > size[0] || at[1] + fp[1] > size[1]) return 'out_of_bounds';
+  if (isFloorItem(itemKey)) return gridOf(v, scene, 'floor').fits(at, fp) ? null : 'occupied';
+  const g = gridOf(v, scene);
   if (!g.fits(at, fp)) return 'occupied';
   const after = g.clone();
   after.fill(at, fp, 'new');

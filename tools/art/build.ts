@@ -5,6 +5,7 @@ import { Img, blit, flipX, rng } from '../pixel/image.ts';
 import { TILE, render, toScreen, type Rendered, type V3 } from '../pixel/iso.ts';
 import { paletteSize } from '../pixel/palette.ts';
 import { ALL_OBJECTS, island, type ObjectRecipe } from './objects.ts';
+import { INTERIOR_OBJECTS, room } from './interior.ts';
 import { CHARACTER_FRAME_NAMES, ORNAMENT_COLORS, characterFrames, ornament, star } from './pixelmaps.ts';
 
 const OUT = 'public/assets/sprites';
@@ -27,7 +28,7 @@ export function renderRecipe(r: ObjectRecipe): Rendered {
   return render(r.parts, {
     glow: r.glow,
     groundLights: r.groundLights,
-    groundShadow: !r.key.startsWith('island'),
+    groundShadow: !r.key.startsWith('island') && !r.key.startsWith('room'),
     innerLines: true,
   });
 }
@@ -74,7 +75,7 @@ function wishTreeSlots(r: ObjectRecipe, out: Rendered): [number, number][] {
 export function buildAll(): Record<string, unknown> {
   mkdirSync(OUT, { recursive: true });
   const objects: Record<string, ObjectEntry> = {};
-  const recipes = [...ALL_OBJECTS(), island(8, 8), island(10, 10), island(12, 12)];
+  const recipes = [...ALL_OBJECTS(), ...INTERIOR_OBJECTS(), island(8, 8), island(10, 10), island(12, 12), room(6, 6)];
   for (const r of recipes) {
     const t0 = Date.now();
     const out = renderRecipe(r);
@@ -98,7 +99,7 @@ export function buildAll(): Record<string, unknown> {
       });
     }
     if (meta.flicker) entry.flicker = true;
-    if (r.key.startsWith('island')) {
+    if (r.key.startsWith('island') || r.key.startsWith('room')) {
       // mask of the walkable top surface, same frame as the base image
       const mask = new Img(out.bounds.w, out.bounds.h);
       out.topMask!.forEach((v, k) => { if (v) mask.set(k % out.bounds.w, Math.floor(k / out.bounds.w), [255, 255, 255]); });

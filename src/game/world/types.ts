@@ -1,10 +1,13 @@
 export type Tile = [number, number];
+export type Scene = 'outside' | 'cabin';
 
 export interface PlacedObject {
   id: string;
   item: string;
   /** Top-left tile of the footprint. */
   at: Tile;
+  /** Where the object stands: on the island (default) or inside the cabin. */
+  scene?: Scene;
 }
 
 export interface VillageState {

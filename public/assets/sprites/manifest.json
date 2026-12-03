@@ -5,7 +5,7 @@
     "h": 16,
     "worldUnits": 16
   },
-  "paletteColors": 90,
+  "paletteColors": 114,
   "objects": {
     "cabin": {
       "footprint": [
@@ -441,6 +441,281 @@
         -29
       ]
     },
+    "fireplace": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "fireplace.png",
+        "anchor": [
+          15,
+          41
+        ],
+        "size": [
+          48,
+          63
+        ]
+      },
+      "light": {
+        "file": "fireplace.light.png",
+        "anchor": [
+          41,
+          51
+        ],
+        "size": [
+          84,
+          88
+        ]
+      },
+      "shadow": {
+        "file": "fireplace.shadow.png",
+        "anchor": [
+          15,
+          13
+        ],
+        "size": [
+          88,
+          45
+        ]
+      },
+      "flicker": true
+    },
+    "mini_tree": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "mini_tree.png",
+        "anchor": [
+          17,
+          19
+        ],
+        "size": [
+          34,
+          31
+        ]
+      },
+      "light": {
+        "file": "mini_tree.light.png",
+        "anchor": [
+          23,
+          25
+        ],
+        "size": [
+          46,
+          43
+        ]
+      },
+      "shadow": {
+        "file": "mini_tree.shadow.png",
+        "anchor": [
+          17,
+          8
+        ],
+        "size": [
+          55,
+          29
+        ]
+      }
+    },
+    "sofa": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "sofa.png",
+        "anchor": [
+          12,
+          14
+        ],
+        "size": [
+          40,
+          36
+        ]
+      },
+      "shadow": {
+        "file": "sofa.shadow.png",
+        "anchor": [
+          12,
+          4
+        ],
+        "size": [
+          55,
+          30
+        ]
+      }
+    },
+    "rug": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "rug.png",
+        "anchor": [
+          31,
+          1
+        ],
+        "size": [
+          62,
+          33
+        ]
+      }
+    },
+    "cocoa_table": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "cocoa_table.png",
+        "anchor": [
+          12,
+          7
+        ],
+        "size": [
+          24,
+          19
+        ]
+      },
+      "shadow": {
+        "file": "cocoa_table.shadow.png",
+        "anchor": [
+          12,
+          2
+        ],
+        "size": [
+          34,
+          19
+        ]
+      }
+    },
+    "bed": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "bed.png",
+        "anchor": [
+          30,
+          17
+        ],
+        "size": [
+          45,
+          41
+        ]
+      },
+      "shadow": {
+        "file": "bed.shadow.png",
+        "anchor": [
+          30,
+          5
+        ],
+        "size": [
+          61,
+          32
+        ]
+      }
+    },
+    "gift_pile": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gift_pile.png",
+        "anchor": [
+          8,
+          8
+        ],
+        "size": [
+          20,
+          23
+        ]
+      },
+      "shadow": {
+        "file": "gift_pile.shadow.png",
+        "anchor": [
+          12,
+          3
+        ],
+        "size": [
+          36,
+          20
+        ]
+      }
+    },
+    "stand_lamp": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "stand_lamp.png",
+        "anchor": [
+          12,
+          24
+        ],
+        "size": [
+          24,
+          36
+        ]
+      },
+      "light": {
+        "file": "stand_lamp.light.png",
+        "anchor": [
+          29,
+          36
+        ],
+        "size": [
+          58,
+          60
+        ]
+      },
+      "shadow": {
+        "file": "stand_lamp.shadow.png",
+        "anchor": [
+          12,
+          5
+        ],
+        "size": [
+          46,
+          24
+        ]
+      }
+    },
+    "bookshelf": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "bookshelf.png",
+        "anchor": [
+          7,
+          31
+        ],
+        "size": [
+          21,
+          43
+        ]
+      },
+      "shadow": {
+        "file": "bookshelf.shadow.png",
+        "anchor": [
+          7,
+          8
+        ],
+        "size": [
+          49,
+          26
+        ]
+      }
+    },
     "island_8x8": {
       "footprint": [
         8,
@@ -522,6 +797,34 @@
         "size": [
           386,
           220
+        ]
+      }
+    },
+    "room_6x6": {
+      "footprint": [
+        6,
+        6
+      ],
+      "base": {
+        "file": "room_6x6.png",
+        "anchor": [
+          100,
+          48
+        ],
+        "size": [
+          200,
+          151
+        ]
+      },
+      "topMask": {
+        "file": "room_6x6.top.png",
+        "anchor": [
+          100,
+          48
+        ],
+        "size": [
+          200,
+          151
         ]
       }
     }

@@ -4,6 +4,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
 
 const ADMIN_URL = process.env.TEST_DATABASE_URL;
 const DB = `sobok_test_${process.pid}`;
@@ -42,10 +43,9 @@ before(() => {
   if (skip) return;
   psql(ADMIN_URL!, `create database ${DB}`);
   psql(dbUrl, '', 'tests/db/supabase-stub.sql');
-  psql(dbUrl, '', 'supabase/migrations/20261202000001_schema.sql');
-  psql(dbUrl, '', 'supabase/migrations/20261202000002_config.sql');
-  psql(dbUrl, '', 'supabase/migrations/20261203000001_mailbox.sql');
-  psql(dbUrl, '', 'supabase/migrations/20261203000002_random_letters.sql');
+  for (const f of readdirSync('supabase/migrations').filter((f) => f.endsWith('.sql')).sort()) {
+    psql(dbUrl, '', `supabase/migrations/${f}`);
+  }
   psql(dbUrl, `insert into auth.users (id) values ('${USERS.owner}'), ('${USERS.friend}'), ('${USERS.stranger}')`);
 });
 
@@ -192,6 +192,26 @@ test('random letters go to someone else, never twice in a row, and block contact
   psql(dbUrl, "update private.villages set accepts_random = false");
   assert.equal(as('anon', "select public.send_random_letter('익명', '안녕하세요 메리 크리스마스', false, 'star')", '10.9.1.1').error, 'no_receiver');
   psql(dbUrl, "update private.villages set accepts_random = true");
+});
+
+test('the cabin interior is its own scene with its own grid', { skip }, () => {
+  const v = as('owner', 'select public.my_village()');
+  const inside = v.objects.filter((o: any) => o.scene === 'cabin').map((o: any) => o.item).sort();
+  assert.deepEqual(inside, ['fireplace', 'mini_tree', 'rug']);
+  psql(dbUrl, "update private.profiles set snowflakes = snowflakes + 50 where id = '11111111-1111-1111-1111-111111111111'");
+  psql(dbUrl, "insert into private.snowflake_ledger (user_id, delta, reason) values ('11111111-1111-1111-1111-111111111111', 50, 'refund')");
+  // the room is 6x6, smaller than the 8x8 island
+  assert.equal(as('owner', "select public.place_object('sofa', 6, 4)").error, 'out_of_bounds');
+  // furniture may stand on the rug (rug at 1,2 covers 1..2 x 2..3)
+  const sofa = as('owner', "select public.place_object('sofa', 1, 3)");
+  assert.equal(sofa.ok, true);
+  // but rugs may not overlap rugs
+  assert.equal(as('owner', "select public.place_object('rug', 2, 3)").error, 'occupied');
+  // a fresh rug elsewhere is fine and never blocks the way
+  assert.equal(as('owner', "select public.place_object('rug', 3, 4)").ok, true);
+  // outside tiles are independent: (1,3) outside is still free for an outside item
+  assert.equal(psql(dbUrl, "select scene from private.village_objects where item = 'sofa'"), 'cabin');
+  assert.equal(as('owner', `select public.remove_object('${sofa.id}')`).ok, true);
 });
 
 test('the ledger always matches balances', { skip }, () => {

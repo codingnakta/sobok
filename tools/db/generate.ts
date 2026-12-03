@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { wordPattern } from '../../src/game/rules/filter.ts';
 
 const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
-const items = read('src/config/items.json').items as { key: string; sprite: string; price: number | null; fixed?: boolean }[];
+const items = read('src/config/items.json').items as { key: string; sprite: string; price: number | null; fixed?: boolean; scene?: string; layer?: string }[];
 const manifest = read('public/assets/sprites/manifest.json');
 const starter = read('src/config/starter-village.json');
 const economy = read('src/config/economy.json');
@@ -28,14 +28,16 @@ for (const it of items) {
   const fp = manifest.objects[it.sprite]?.footprint;
   if (!fp) throw new Error(`no footprint for ${it.key}`);
   out.push(
-    `insert into private.items (key, price, fp_w, fp_d, fixed) values (${lit(it.key)}, ${it.price ?? 'null'}, ${fp[0]}, ${fp[1]}, ${!!it.fixed})` +
-      ` on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed;`,
+    `insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer) values (${lit(it.key)}, ${it.price ?? 'null'}, ${fp[0]}, ${fp[1]}, ${!!it.fixed}, ${lit(it.scene ?? 'outside')}, ${lit(it.layer ?? 'object')})` +
+      ` on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer;`,
   );
 }
 
 out.push('', '-- starter layout for new villages', 'truncate private.starter_objects;');
-for (const o of starter.objects) {
-  out.push(`insert into private.starter_objects (item, i, j) values (${lit(o.item)}, ${o.at[0]}, ${o.at[1]});`);
+for (const [scene, objs] of [['outside', starter.objects], ['cabin', starter.cabin.objects]] as const) {
+  for (const o of objs as { item: string; at: [number, number] }[]) {
+    out.push(`insert into private.starter_objects (item, i, j, scene) values (${lit(o.item)}, ${o.at[0]}, ${o.at[1]}, ${lit(scene)});`);
+  }
 }
 
 out.push('', '-- settings');
@@ -43,6 +45,7 @@ const settings: Record<string, unknown> = {
   economy,
   letters,
   starter_village: { size: starter.size, spawn: starter.spawn },
+  cabin: { size: starter.cabin.size, spawn: starter.cabin.spawn },
   unlock_at: env.christmas,
 };
 for (const [k, v] of Object.entries(settings)) {
@@ -53,9 +56,18 @@ out.push('', '-- word filter', 'truncate private.filter_patterns;');
 for (const w of filter.mask) out.push(`insert into private.filter_patterns (pattern, severity) values (${lit(wordPattern(w))}, 'mask');`);
 for (const w of filter.reject) out.push(`insert into private.filter_patterns (pattern, severity) values (${lit(wordPattern(w))}, 'reject');`);
 for (const r of filter.contactRegex) out.push(`insert into private.filter_patterns (pattern, severity) values (${lit(r)}, 'contact');`);
-out.push('');
+out.push('', '-- villages created before the cabin existed get the starter interior once',
+  `do $$ begin
+  if not exists (select 1 from private.settings where key = 'cabin_backfilled') then
+    insert into private.village_objects (village_id, item, i, j, scene)
+    select v.id, s.item, s.i, s.j, s.scene from private.villages v cross join private.starter_objects s
+    where s.scene = 'cabin' and not exists (select 1 from private.village_objects o where o.village_id = v.id and o.scene = 'cabin');
+    insert into private.settings (key, value) values ('cabin_backfilled', 'true'::jsonb);
+  end if;
+end $$;`, '');
 
-const file = 'supabase/migrations/20261202000002_config.sql';
+// Named to sort after every schema migration, since it fills columns those migrations add.
+const file = 'supabase/migrations/99990101000000_config.sql';
 writeFileSync(file, out.join('\n'));
 console.log(`wrote ${file} (${out.length} lines)`);
 

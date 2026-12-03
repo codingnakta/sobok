@@ -651,3 +651,22 @@ a.button {
   width: 100%;
   max-width: 480px;
 }
+
+/* ---- cabin ---- */
+.exitButton {
+  position: absolute;
+  left: 12px;
+  top: calc(env(safe-area-inset-top) + 76px);
+  min-height: 36px;
+}
+.fade {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: #0a0710;
+  animation: fadeIn 0.26s steps(4) forwards;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

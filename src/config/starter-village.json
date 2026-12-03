@@ -1,15 +1,102 @@
 {
   "name": "고요한 겨울마을",
-  "size": [8, 8],
-  "spawn": [3, 6],
+  "size": [
+    8,
+    8
+  ],
+  "spawn": [
+    3,
+    6
+  ],
   "objects": [
-    { "item": "wish_tree", "at": [3, 3] },
-    { "item": "cabin", "at": [5, 0] },
-    { "item": "pine_large", "at": [0, 0] },
-    { "item": "pine_small", "at": [1, 0] },
-    { "item": "pine_large", "at": [0, 2] },
-    { "item": "pine_small", "at": [7, 6] },
-    { "item": "lamp", "at": [1, 4] },
-    { "item": "lamp", "at": [6, 4] }
-  ]
+    {
+      "item": "wish_tree",
+      "at": [
+        3,
+        3
+      ]
+    },
+    {
+      "item": "cabin",
+      "at": [
+        5,
+        0
+      ]
+    },
+    {
+      "item": "pine_large",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "item": "pine_small",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "item": "pine_large",
+      "at": [
+        0,
+        2
+      ]
+    },
+    {
+      "item": "pine_small",
+      "at": [
+        7,
+        6
+      ]
+    },
+    {
+      "item": "lamp",
+      "at": [
+        1,
+        4
+      ]
+    },
+    {
+      "item": "lamp",
+      "at": [
+        6,
+        4
+      ]
+    }
+  ],
+  "cabin": {
+    "size": [
+      6,
+      6
+    ],
+    "spawn": [
+      4,
+      1
+    ],
+    "objects": [
+      {
+        "item": "fireplace",
+        "at": [
+          1,
+          0
+        ]
+      },
+      {
+        "item": "mini_tree",
+        "at": [
+          0,
+          0
+        ]
+      },
+      {
+        "item": "rug",
+        "at": [
+          1,
+          2
+        ]
+      }
+    ]
+  }
 }

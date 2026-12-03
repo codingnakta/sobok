@@ -6,10 +6,10 @@ import { now } from '../env/clock';
 import { environmentAt, toHexNumber, type Environment } from '../env/environment';
 import { tileToWorld, worldToTile } from '../iso';
 import { gridOf } from '../rules/placement';
-import { item, setFootprints } from '../world/catalog';
+import { CABIN, isFloorItem, item, sceneOf, setFootprints } from '../world/catalog';
 import type { Grid } from '../world/grid';
 import type { VillageSource } from '../world/types';
-import type { PlacedObject, Tile, VillageState } from '../world/types';
+import type { PlacedObject, Scene, Tile, VillageState } from '../world/types';
 import letters from '@/config/letters.json';
 import { Background } from './background';
 import { Character } from './character';
@@ -21,6 +21,8 @@ export interface RendererEvents {
   onEditTap?(tile: Tile | null, objectId: string | null): void;
   /** Play mode: the character reached an object the player tapped. */
   onInteract?(obj: PlacedObject): void;
+  /** Inside the cabin, the character stepped onto the doormat. */
+  onExitDoor?(): void;
   onEnvironment?(env: Environment): void;
 }
 
@@ -34,6 +36,8 @@ export interface RendererSettings {
 
 interface Display {
   obj: PlacedObject;
+  /** Rugs and other floor items: drawn under everything, never block or get tapped in play. */
+  floor: boolean;
   sprite: ObjectSprite;
   node: Container;
   base: Sprite;
@@ -81,6 +85,9 @@ export class VillageRenderer {
   private grid!: Grid;
   private state!: VillageState;
   private islandKey = '';
+  private scene: Scene = 'outside';
+  private outsideTile: Tile | null = null;
+  private interiorBg = new Sprite();
 
   // camera, in art pixels
   private zoom = 1;
@@ -160,7 +167,10 @@ export class VillageRenderer {
     const m = this.assets.manifest;
     this.character = new Character(this.assets.character, m.character.anchor);
 
-    this.screenLayer.addChild(this.bg.container, this.snow.back);
+    this.interiorBg.texture = this.pixel;
+    this.interiorBg.tint = 0x1c1418;
+    this.interiorBg.visible = false;
+    this.screenLayer.addChild(this.interiorBg, this.bg.container, this.snow.back);
     this.frontLayer.addChild(this.snow.front);
     this.shadows.tint = SHADOW_TINT;
     this.shadowWrap.addChild(this.shadows, this.topMask);
@@ -218,7 +228,7 @@ export class VillageRenderer {
   private applyMotionPreference(): void {
     const density = !this.settings.snow ? 0 : this.settings.reducedMotion ? 0.3 : lowEndDevice() ? 0.6 : 1;
     this.snow.setDensity(density);
-    this.snow.back.visible = this.snow.front.visible = density > 0;
+    this.snow.back.visible = this.snow.front.visible = density > 0 && this.scene === 'outside';
   }
 
   setMode(mode: 'play' | 'edit'): void {
@@ -262,6 +272,39 @@ export class VillageRenderer {
   /** Tile the character stands on (or is stepping onto). */
   characterTile(): Tile {
     return this.character.headingTile;
+  }
+
+  getScene(): Scene {
+    return this.scene;
+  }
+
+  /** Switch between the island and the cabin interior. */
+  setScene(scene: Scene): void {
+    if (scene === this.scene) return;
+    if (scene === 'cabin') this.outsideTile = this.character.headingTile;
+    this.scene = scene;
+    for (const d of this.displays.values()) {
+      d.node.destroy({ children: true });
+      d.light?.destroy({ children: true });
+      d.shadow?.destroy();
+    }
+    this.displays.clear();
+    this.islandKey = '';
+    this.setGhost(null);
+    this.selectMark.visible = false;
+    this.sync(this.store.get(), true);
+    const want = scene === 'cabin' ? CABIN.spawn : this.outsideTile ?? this.store.get().spawn;
+    const spot = this.grid.free(want[0], want[1])
+      ? want
+      : this.grid.freeTiles().sort((a, b) => Math.hypot(a[0] - want[0], a[1] - want[1]) - Math.hypot(b[0] - want[0], b[1] - want[1]))[0] ?? want;
+    this.character.place(spot);
+    this.character.face(scene === 'cabin' ? [spot[0], spot[1] + 1] : [spot[0] + 1, spot[1]]);
+    this.bg.container.visible = scene === 'outside';
+    this.interiorBg.visible = scene === 'cabin';
+    this.applyMotionPreference();
+    this.follow = false;
+    this.layout();
+    this.updateEnvironment(true);
   }
 
   playReveal(): void {
@@ -337,9 +380,10 @@ export class VillageRenderer {
   private sync(state: VillageState, initial: boolean): void {
     const m = this.assets.manifest;
     this.state = state;
-    this.grid = gridOf(state);
+    this.grid = gridOf(state, this.scene);
+    const size = this.scene === 'cabin' ? CABIN.size : state.size;
 
-    const islandKey = `island_${state.size[0]}x${state.size[1]}`;
+    const islandKey = this.scene === 'cabin' ? `room_${size[0]}x${size[1]}` : `island_${size[0]}x${size[1]}`;
     if (islandKey !== this.islandKey) {
       const isl = m.objects[islandKey];
       this.islandKey = islandKey;
@@ -347,12 +391,13 @@ export class VillageRenderer {
       this.islandSprite.position.set(-isl.base.anchor[0], -isl.base.anchor[1]);
       this.topMask.texture = this.assets.get(isl.topMask!.file).texture;
       this.topMask.position.set(-isl.topMask!.anchor[0], -isl.topMask!.anchor[1]);
-      const g = gridTexture(state.size[0], state.size[1]);
+      const g = gridTexture(size[0], size[1]);
       this.gridOverlay.texture = g.texture;
       this.gridOverlay.position.set(-g.ox, 0);
     }
 
-    const alive = new Set(state.objects.map((o) => o.id));
+    const here = state.objects.filter((o) => sceneOf(o) === this.scene);
+    const alive = new Set(here.map((o) => o.id));
     for (const [id, d] of this.displays) {
       if (!alive.has(id)) {
         d.node.destroy({ children: true });
@@ -361,7 +406,7 @@ export class VillageRenderer {
         this.displays.delete(id);
       }
     }
-    for (const o of state.objects) {
+    for (const o of here) {
       if (!this.displays.has(o.id)) this.displays.set(o.id, this.createDisplay(o, initial));
     }
     this.sortObjects();
@@ -388,7 +433,7 @@ export class VillageRenderer {
     node.addChild(base);
     this.objects.addChild(node);
 
-    const d: Display = { obj: o, sprite: spr, node, base, z: 0, bornAt: initial ? -10 : this.time };
+    const d: Display = { obj: o, sprite: spr, node, base, z: 0, floor: isFloorItem(o.item), bornAt: initial ? -10 : this.time };
     if (spr.light) {
       const lc = new Container();
       lc.position.set(origin.x, origin.y);
@@ -451,7 +496,8 @@ export class VillageRenderer {
 
   /** Back-to-front order from footprints (works for multi-tile objects). */
   private sortObjects(): void {
-    const list = [...this.displays.values()];
+    [...this.displays.values()].filter((d) => d.floor).forEach((d, k) => { d.z = -1; d.node.zIndex = -10000 + k; });
+    const list = [...this.displays.values()].filter((d) => !d.floor);
     const box = (d: Display) => ({ i0: d.obj.at[0], j0: d.obj.at[1], i1: d.obj.at[0] + d.sprite.footprint[0], j1: d.obj.at[1] + d.sprite.footprint[1] });
     const boxes = list.map(box);
     const n = list.length;
@@ -487,6 +533,7 @@ export class VillageRenderer {
     const c = { i0: p.i - 0.3, i1: p.i + 0.3, j0: p.j - 0.3, j1: p.j + 0.3 };
     let z = -1;
     for (const d of this.displays.values()) {
+      if (d.floor) continue;
       const b = { i0: d.obj.at[0], j0: d.obj.at[1], i1: d.obj.at[0] + d.sprite.footprint[0], j1: d.obj.at[1] + d.sprite.footprint[1] };
       if (strictlyBehind(b, c)) z = Math.max(z, d.z);
     }
@@ -541,6 +588,8 @@ export class VillageRenderer {
     this.screenLayer.scale.set(z);
     this.frontLayer.scale.set(z);
     this.bg.resize(vw, vh);
+    this.interiorBg.width = Math.ceil(vw);
+    this.interiorBg.height = Math.ceil(vh);
     this.snow.resize(vw, vh, this.settings.snow ? (this.settings.reducedMotion ? 0.3 : lowEndDevice() ? 0.6 : 1) : 0);
     this.applyCamera();
   }
@@ -655,7 +704,8 @@ export class VillageRenderer {
 
   /** Front-most object whose opaque pixels are under the point. */
   private hitObject(wx: number, wy: number): Display | null {
-    const list = [...this.displays.values()].sort((a, b) => b.z - a.z);
+    // furniture first; floor items (rugs) only matter while decorating
+    const list = [...this.displays.values()].filter((d) => !d.floor || this.mode === 'edit').sort((a, b) => b.z - a.z);
     for (const d of list) {
       const t = this.assets.get(d.sprite.base.file);
       const lx = Math.floor(wx - d.node.x + d.sprite.base.anchor[0]);
@@ -692,7 +742,9 @@ export class VillageRenderer {
     const path = this.grid.path(from, tile);
     if (!path) return;
     this.follow = this.zoom > this.fitZoom + 1e-6;
-    this.character.walk(path);
+    const door: Tile = [CABIN.spawn[0], 0];
+    const exiting = this.scene === 'cabin' && tile[0] === door[0] && tile[1] === door[1];
+    this.character.walk(path, exiting ? () => this.events.onExitDoor?.() : null);
     this.marker(tile);
   }
 
@@ -727,6 +779,18 @@ export class VillageRenderer {
     const changed = force || !this.env || env.phase !== this.env.phase || Math.abs(env.sun.elevation - this.env.sun.elevation) > 0.05;
     this.env = env;
     if (!changed) return;
+    if (this.scene === 'cabin') {
+      // indoors: always warm; a little dimmer at night so the fire and lamps glow
+      const n = env.lights;
+      this.world.tint = toHexNumber([255 - 59 * n, 248 - 72 * n, 240 - 50 * n]);
+      if (!this.reveal) {
+        this.lights.alpha = 0.5 + 0.5 * n;
+        this.lights.visible = true;
+      }
+      this.bg.setEnv(env);
+      this.events.onEnvironment?.(env);
+      return;
+    }
     this.world.tint = toHexNumber(env.tint);
     if (!this.reveal) {
       this.lights.alpha = env.lights;

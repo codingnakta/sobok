@@ -21,6 +21,11 @@ export const RAMPS = {
   warm: ['#7a3a1a', '#c8612e', '#f59f3f', '#ffd36b', '#fff3b0'],
   carrot: ['#5a1f10', '#9a3a14', '#d8641e', '#f4943a', '#ffc070'],
   coal: ['#141220', '#1f1c2e', '#2d2a40', '#3d3a54', '#55526e'],
+  wallpaper: ['#16261f', '#203a30', '#2b4d3f', '#386350', '#4e7d64'],
+  cream: ['#4e4034', '#7d6a52', '#b39b77', '#dcc69c', '#f4e6c4'],
+  floor: ['#3a2218', '#5e3624', '#874f31', '#a96a40', '#c98b55'],
+  fabric: ['#3b0f22', '#6e1a2e', '#a32b37', '#cc4a45', '#e8776a'],
+  night: ['#0c1230', '#152052', '#22307a', '#3a4c9e', '#6c80c4'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type RampKey = keyof typeof RAMPS;
@@ -51,6 +56,15 @@ export const MATERIALS = {
   window: { ramp: 'glass', light: 'warm' },
   lampGlass: { ramp: 'lampDay', light: 'warm' },
   starGold: { ramp: 'gold', light: 'warm' },
+  wallpaper: { ramp: 'wallpaper' },
+  cream: { ramp: 'cream' },
+  floor: { ramp: 'floor' },
+  fabric: { ramp: 'fabric' },
+  nightGlass: { ramp: 'night' },
+  fire: { ramp: 'warm', light: 'warm' },
+  bulb: { ramp: 'gold', light: 'warm' },
+  bulbRed: { ramp: 'red', light: 'warm' },
+  shade: { ramp: 'cream', light: 'warm' },
 } as const satisfies Record<string, Material>;
 
 export type MaterialKey = keyof typeof MATERIALS;

@@ -2,6 +2,7 @@
 // village every so often, so new ornaments show up while the page is open.
 import { api, errorText, toVillageState } from '@/lib/api';
 import { checkPlacement, PLACE_ERROR_TEXT } from '../rules/placement';
+import { sceneOfItem } from './catalog';
 import type { PlaceResult, RemoveResult, Tile, VillageSource, VillageState } from './types';
 
 const POLL_MS = 45_000;
@@ -58,7 +59,7 @@ export class RemoteVillageStore implements VillageSource {
     try {
       const r = await api.placeObject(itemKey, at);
       if (!r.ok || !r.id) return { ok: false, message: errorText(r.error) };
-      const object = { id: r.id, item: itemKey, at };
+      const object = { id: r.id, item: itemKey, at, scene: sceneOfItem(itemKey) };
       this.set({ ...this.state, objects: [...this.state.objects, object], snowflakes: r.snowflakes ?? this.state.snowflakes });
       return { ok: true, object };
     } catch {

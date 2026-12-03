@@ -2,11 +2,13 @@
 import { ITEMS, item } from '@/game/world/catalog';
 import { refundFor } from '@/game/rules/placement';
 import { SPRITE_BASE } from '@/game/assets/paths';
-import type { PlacedObject } from '@/game/world/types';
+import type { PlacedObject, Scene } from '@/game/world/types';
 import PixelIcon from './PixelIcon';
 import s from './ui.module.css';
 
 interface Props {
+  /** Only items for this place are offered. */
+  scene: Scene;
   snowflakes: number;
   selectedItem: string | null;
   onSelectItem(key: string | null): void;
@@ -19,11 +21,11 @@ interface Props {
 }
 
 export default function EditSheet(p: Props) {
-  const shop = ITEMS.filter((i) => !i.fixed && i.price !== null);
+  const shop = ITEMS.filter((i) => !i.fixed && i.price !== null && (i.scene ?? 'outside') === p.scene);
   return (
     <div className={`${s.panel} ${s.sheet}`} role="dialog" aria-label="마을 꾸미기">
       <div className={s.sheetHead}>
-        <span className={s.sheetTitle}>마을 꾸미기</span>
+        <span className={s.sheetTitle}>{p.scene === 'cabin' ? '오두막 꾸미기' : '마을 꾸미기'}</span>
         <span className={s.price}><PixelIcon name="snowflake" /> {p.snowflakes}</span>
         <button className={`${s.button} ${s.small}`} onClick={p.onDone}>완료</button>
       </div>
@@ -42,7 +44,9 @@ export default function EditSheet(p: Props) {
         </div>
       ) : (
         <span className={s.hint}>
-          {p.selectedItem ? '섬에서 놓을 곳을 눌러 주세요.' : '아이템을 고르거나, 섬의 물건을 눌러 치울 수 있어요.'}
+          {p.selectedItem
+            ? `${p.scene === 'cabin' ? '방' : '섬'}에서 놓을 곳을 눌러 주세요.`
+            : `아이템을 고르거나, ${p.scene === 'cabin' ? '방' : '섬'}의 물건을 눌러 치울 수 있어요.`}
         </span>
       )}
 

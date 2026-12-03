@@ -11,7 +11,7 @@ import { STORY, composeStory } from '@/game/render/story';
 import { PLACE_ERROR_TEXT, checkPlacement } from '@/game/rules/placement';
 import { item } from '@/game/world/catalog';
 import { LocalVillageStore } from '@/game/world/store';
-import type { PlacedObject, Tile, VillageSource } from '@/game/world/types';
+import type { PlacedObject, Scene, Tile, VillageSource } from '@/game/world/types';
 import type { Mailbox, MailboxMessage } from '@/lib/api';
 import { CHRISTMAS, now, onClockChange } from '@/game/env/clock';
 import { eulReul, ieyo } from '@/lib/korean';
@@ -69,6 +69,8 @@ export interface VillageScreenProps {
 export default function VillageScreen(props: VillageScreenProps) {
   const { mode, store } = props;
   const state = useSyncExternalStore(store.subscribe, store.get, store.get);
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const holder = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -81,6 +83,8 @@ export default function VillageScreen(props: VillageScreenProps) {
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [busy, setBusy] = useState(false);
+  const [scene, setSceneState] = useState<Scene>('outside');
+  const [fading, setFading] = useState(false);
 
   const canEdit = mode !== 'visitor';
   const myVillageHref = props.myVillageHref ?? '/';
@@ -101,6 +105,7 @@ export default function VillageScreen(props: VillageScreenProps) {
   const handlers = useRef({
     onEditTap: (_t: Tile | null, _id: string | null) => {},
     onInteract: (_o: PlacedObject) => {},
+    onExitDoor: () => {},
   });
   handlers.current.onEditTap = (tile, id) => {
     if (id) {
@@ -122,11 +127,31 @@ export default function VillageScreen(props: VillageScreenProps) {
         say(`소원 트리에 마음 ${state.messageCount}개가 걸려 있어요. 크리스마스에 열어볼 수 있어요.`);
       }
     } else if (o.item === 'cabin') {
-      say(mode === 'visitor' && state.ownerNickname ? `${state.ownerNickname}의 따뜻한 오두막이에요.` : '따뜻한 오두막이에요. 굴뚝에서 연기가 피어올라요.');
+      goTo('cabin');
+    } else if (o.item === 'fireplace') {
+      say('타닥타닥, 벽난로가 따뜻해요.');
     } else {
       say(`${ieyo(def.name)}.`);
     }
   };
+
+  // walk in and out of the cabin with a short fade
+  const goTo = useCallback((next: Scene) => {
+    const r = renderer.current;
+    if (!r || r.getScene() === next) return;
+    setFading(true);
+    setTimeout(() => {
+      r.setScene(next);
+      setSceneState(next);
+      setSheet((sh) => (sh === 'edit' ? 'none' : sh));
+      setFading(false);
+      if (next === 'cabin') {
+        const owner = stateRef.current.ownerNickname;
+        say(mode === 'visitor' && owner ? `${owner}의 오두막에 들어왔어요. 문 앞 매트를 밟으면 밖으로 나가요.` : '오두막에 들어왔어요. 문 앞 매트를 밟으면 밖으로 나가요.');
+      }
+    }, 260);
+  }, [mode, say]);
+  handlers.current.onExitDoor = () => goTo('outside');
 
   useEffect(() => {
     let cancelled = false;
@@ -134,6 +159,7 @@ export default function VillageScreen(props: VillageScreenProps) {
     VillageRenderer.create(holder.current!, store, {
       onEditTap: (t, id) => handlers.current.onEditTap(t, id),
       onInteract: (o) => handlers.current.onInteract(o),
+      onExitDoor: () => handlers.current.onExitDoor(),
       onEnvironment: (e) => setEnv(e),
     })
       .then((created) => {
@@ -290,8 +316,6 @@ export default function VillageScreen(props: VillageScreenProps) {
     if (openMailbox) setSheet('mailbox');
   };
 
-  const stateRef = useRef(state);
-  stateRef.current = state;
   const villageUrl = () => (stateRef.current.slug ? `${window.location.origin}/v/${stateRef.current.slug}` : window.location.href);
   const makeStoryImage = useCallback(async () => {
     const r = renderer.current;
@@ -343,6 +367,13 @@ export default function VillageScreen(props: VillageScreenProps) {
         <DevPanel store={localStore} env={env} showGrid={showGrid} onShowGrid={setShowGrid} snow={settings.snow} onSnow={(v) => setSettings({ ...settings, snow: v })} />
       )}
 
+      {scene === 'cabin' && sheet === 'none' && !reveal && (
+        <button className={`${s.button} ${s.exitButton}`} onClick={() => goTo('outside')}>
+          <PixelIcon name="house" /> 밖으로
+        </button>
+      )}
+      {fading && <div className={s.fade} aria-hidden="true" />}
+
       {sheet === 'none' && !reveal && (
         <div className={s.zoom}>
           <button className={s.button} aria-label="확대" onClick={() => renderer.current?.zoomBy(1)}>+</button>
@@ -354,6 +385,7 @@ export default function VillageScreen(props: VillageScreenProps) {
         {toast && <div className={`${s.panel} ${s.toast}`} role="status">{toast}</div>}
         {sheet === 'edit' && (
           <EditSheet
+            scene={scene}
             snowflakes={state.snowflakes}
             selectedItem={selectedItem}
             onSelectItem={(k) => { setSelectedItem(k); setGhostAt(null); setSelectedId(null); }}

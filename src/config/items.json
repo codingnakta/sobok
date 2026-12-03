@@ -1,13 +1,118 @@
 {
   "items": [
-    { "key": "wish_tree", "sprite": "wish_tree", "name": "소원 트리", "price": null, "fixed": true,
-      "hint": "받은 편지 한 통마다 장식이 하나씩 걸려요." },
-    { "key": "cabin", "sprite": "cabin", "name": "통나무 오두막", "price": 40 },
-    { "key": "pine_large", "sprite": "pine_large", "name": "큰 소나무", "price": 5 },
-    { "key": "pine_small", "sprite": "pine_small", "name": "작은 소나무", "price": 3 },
-    { "key": "lamp", "sprite": "lamp", "name": "가로등", "price": 6 },
-    { "key": "snowman", "sprite": "snowman", "name": "눈사람", "price": 8 },
-    { "key": "gift_red", "sprite": "gift_red", "name": "빨간 선물", "price": 2 },
-    { "key": "gift_green", "sprite": "gift_green", "name": "초록 선물", "price": 2 }
+    {
+      "key": "wish_tree",
+      "sprite": "wish_tree",
+      "name": "소원 트리",
+      "price": null,
+      "fixed": true,
+      "hint": "받은 편지 한 통마다 장식이 하나씩 걸려요."
+    },
+    {
+      "key": "cabin",
+      "sprite": "cabin",
+      "name": "통나무 오두막",
+      "price": 40
+    },
+    {
+      "key": "pine_large",
+      "sprite": "pine_large",
+      "name": "큰 소나무",
+      "price": 5
+    },
+    {
+      "key": "pine_small",
+      "sprite": "pine_small",
+      "name": "작은 소나무",
+      "price": 3
+    },
+    {
+      "key": "lamp",
+      "sprite": "lamp",
+      "name": "가로등",
+      "price": 6
+    },
+    {
+      "key": "snowman",
+      "sprite": "snowman",
+      "name": "눈사람",
+      "price": 8
+    },
+    {
+      "key": "gift_red",
+      "sprite": "gift_red",
+      "name": "빨간 선물",
+      "price": 2
+    },
+    {
+      "key": "gift_green",
+      "sprite": "gift_green",
+      "name": "초록 선물",
+      "price": 2
+    },
+    {
+      "key": "fireplace",
+      "sprite": "fireplace",
+      "name": "벽난로",
+      "price": 15,
+      "scene": "cabin"
+    },
+    {
+      "key": "mini_tree",
+      "sprite": "mini_tree",
+      "name": "작은 트리",
+      "price": 6,
+      "scene": "cabin"
+    },
+    {
+      "key": "sofa",
+      "sprite": "sofa",
+      "name": "소파",
+      "price": 8,
+      "scene": "cabin"
+    },
+    {
+      "key": "rug",
+      "sprite": "rug",
+      "name": "러그",
+      "price": 4,
+      "scene": "cabin",
+      "layer": "floor"
+    },
+    {
+      "key": "cocoa_table",
+      "sprite": "cocoa_table",
+      "name": "코코아 탁자",
+      "price": 3,
+      "scene": "cabin"
+    },
+    {
+      "key": "bed",
+      "sprite": "bed",
+      "name": "침대",
+      "price": 10,
+      "scene": "cabin"
+    },
+    {
+      "key": "gift_pile",
+      "sprite": "gift_pile",
+      "name": "선물 더미",
+      "price": 4,
+      "scene": "cabin"
+    },
+    {
+      "key": "stand_lamp",
+      "sprite": "stand_lamp",
+      "name": "스탠드",
+      "price": 5,
+      "scene": "cabin"
+    },
+    {
+      "key": "bookshelf",
+      "sprite": "bookshelf",
+      "name": "책장",
+      "price": 6,
+      "scene": "cabin"
+    }
   ]
 }

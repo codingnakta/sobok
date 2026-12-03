@@ -1,7 +1,7 @@
 // Demo village kept in localStorage (used for the landing page, /demo and the offline preview).
 import starter from '@/config/starter-village.json';
 import letters from '@/config/letters.json';
-import { ECONOMY, footprintOf, item } from './catalog';
+import { ECONOMY, footprintOf, item, sceneOfItem } from './catalog';
 import { PLACE_ERROR_TEXT, checkPlacement, refundFor } from '../rules/placement';
 import type { PlaceResult, PlacedObject, RemoveResult, Tile, VillageSource, VillageState } from './types';
 import { CHRISTMAS, now } from '../env/clock';
@@ -14,7 +14,7 @@ const SAMPLE_LETTERS: Omit<MailboxMessage, 'id' | 'createdAt'>[] = [
   { senderName: '산타', content: '새해에는 하고 싶은 일 다 이루자. 응원할게!', decoration: 'gift_red', kind: '새해 소원', source: 'link', isRead: false },
 ];
 
-const KEY = 'sobok.prototype.village.v2';
+const KEY = 'sobok.prototype.village.v3';
 const DECORATIONS = letters.decorations.map((d) => d.key);
 
 function demoOrnaments(n: number): string[] {
@@ -26,7 +26,10 @@ function starterVillage(): VillageState {
     name: starter.name,
     size: starter.size as Tile,
     spawn: starter.spawn as Tile,
-    objects: starter.objects.map((o, n) => ({ id: `s${n}`, item: o.item, at: o.at as Tile })),
+    objects: [
+      ...starter.objects.map((o, n) => ({ id: `s${n}`, item: o.item, at: o.at as Tile, scene: 'outside' as const })),
+      ...starter.cabin.objects.map((o, n) => ({ id: `c${n}`, item: o.item, at: o.at as Tile, scene: 'cabin' as const })),
+    ],
     messageCount: 3,
     ornaments: demoOrnaments(3),
     snowflakes: ECONOMY.starterSnowflakes,
@@ -84,7 +87,7 @@ export class LocalVillageStore implements VillageSource {
   async place(itemKey: string, at: Tile, standingOn?: Tile): Promise<PlaceResult> {
     const err = checkPlacement(this.state, itemKey, at, standingOn);
     if (err) return { ok: false, message: PLACE_ERROR_TEXT[err] };
-    const obj: PlacedObject = { id: `o${nextId++}`, item: itemKey, at };
+    const obj: PlacedObject = { id: `o${nextId++}`, item: itemKey, at, scene: sceneOfItem(itemKey) };
     this.set({
       ...this.state,
       objects: [...this.state.objects, obj],

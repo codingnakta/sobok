@@ -406,8 +406,8 @@ export function render(parts: Part[], opts: RenderOpts = {}): Rendered {
   }
 
   // ---- cast shadow on the ground plane (z = 0)
-  if (opts.groundShadow) {
-    const casters = parts.filter((p) => p.castShadow !== false);
+  const casters = parts.filter((p) => p.castShadow !== false);
+  if (opts.groundShadow && casters.length) {
     let gx0 = Infinity, gy0 = Infinity, gx1 = -Infinity, gy1 = -Infinity, top = 0;
     for (const p of casters) {
       gx0 = Math.min(gx0, p.bbox[0][0]); gy0 = Math.min(gy0, p.bbox[0][1]);
