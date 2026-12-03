@@ -471,10 +471,11 @@ export default function VillageScreen(props: VillageScreenProps) {
     if (props.sendLetter) return props.sendLetter(l);
     // demo: keep the letter locally so it shows up on Christmas
     if (store instanceof LocalVillageStore) {
-      store.keepLetter(l);
-      if (l.bread && demoBake?.take(l.bread)) {
+      const withBread = !!l.bread && !!demoBake?.take(l.bread);
+      store.keepLetter({ ...l, bread: withBread ? l.bread : null });
+      if (withBread) {
         store.receiveBread();
-        return { ok: true, reward: 0, masked: false, bread: l.bread };
+        return { ok: true, reward: 0, masked: false, bread: l.bread! };
       }
     }
     return { ok: true, reward: 0, masked: false };

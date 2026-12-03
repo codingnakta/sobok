@@ -142,13 +142,14 @@ export class LocalVillageStore implements VillageSource {
   }
 
   /** Demo: keep a letter written in the demo so it shows up on Christmas. */
-  keepLetter(l: { senderName: string; content: string; anonymous: boolean; decoration: string; kind: string | null }): void {
+  keepLetter(l: { senderName: string; content: string; anonymous: boolean; decoration: string; kind: string | null; bread?: string | null }): void {
     this.letters.push({
       id: `demo${Date.now()}`,
       senderName: l.anonymous ? null : l.senderName,
       content: l.content,
       decoration: l.decoration,
       kind: l.kind,
+      bread: l.bread ?? null,
       source: 'link',
       isRead: false,
       createdAt: new Date().toISOString(),

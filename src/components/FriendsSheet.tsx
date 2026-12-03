@@ -6,6 +6,7 @@ import { useBlizzard } from './Blizzard';
 import { useNew } from '@/lib/newBadges';
 import NewDot from './NewDot';
 import PixelIcon from './PixelIcon';
+import { eulReul } from '@/lib/korean';
 import s from './ui.module.css';
 
 const PER_PAGE = 3;
@@ -40,7 +41,7 @@ export default function FriendsSheet({ actions, myVillageHref, currentSlug, onCl
     const ok = await actions.setFriend(v.slug, on);
     if (!ok) { say('잠시 문제가 생겼어요. 다시 시도해 주세요.'); return; }
     setList((l) => l && l.map((x) => (x.slug === v.slug ? { ...x, isFriend: on } : x)));
-    say(on ? `${v.name}을(를) 친구 마을에 추가했어요.` : `${v.name}을(를) 친구 마을에서 뺐어요.`);
+    say(on ? `${eulReul(v.name)} 친구 마을에 추가했어요.` : `${eulReul(v.name)} 친구 마을에서 뺐어요.`);
   };
 
   const friends = list?.filter((v) => v.isFriend) ?? [];

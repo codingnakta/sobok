@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import bakery from '@/config/bakery.json';
 import type { BakeryAccess, BakeryStatus } from '@/game/world/types';
 import PixelIcon, { type IconName } from './PixelIcon';
+import { iGa } from '@/lib/korean';
 import s from './ui.module.css';
 
 const BAKE_MS = 1600;
@@ -25,7 +26,7 @@ export default function BakerySheet({ access, onClose, say }: { access: BakeryAc
     if (!r.ok) { say(r.message); return; }
     setSt(r.status);
     const t = bakery.types.find((b) => b.key === kind)!;
-    say(`${t.name}이(가) 노릇노릇 구워졌어요! ${t.line}`);
+    say(`${iGa(t.name)} 노릇노릇 구워졌어요! ${t.line}`);
   };
 
   return (

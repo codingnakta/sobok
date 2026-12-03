@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { MailboxMessage } from '@/lib/api';
 import PixelIcon, { type IconName } from './PixelIcon';
+import BreadNote from './BreadNote';
 import s from './ui.module.css';
 
 interface Props {
@@ -69,6 +70,7 @@ export default function RevealOverlay({ messages, onStart, onRead, onDone }: Pro
                 <span className={s.hint} style={{ marginLeft: 'auto' }}>{index + 1} / {messages.length}</span>
               </div>
               <p className={s.letterBody}>{current.content}</p>
+              <BreadNote bread={current.bread} />
               <div className={s.bar2}>
                 <button className={s.button} disabled={index === 0} onClick={() => setIndex(index - 1)}>이전</button>
                 {index < messages.length - 1 ? (

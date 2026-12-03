@@ -1059,3 +1059,13 @@ a.button {
   font-size: 12px;
   white-space: nowrap;
 }
+.breadNote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 2px dashed #c8902a;
+  background: #fff6e6;
+  font-size: 12px;
+  line-height: 1.5;
+}

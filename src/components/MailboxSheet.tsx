@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { Mailbox, MailboxMessage } from '@/lib/api';
 import PixelIcon, { type IconName } from './PixelIcon';
+import BreadNote from './BreadNote';
 import s from './ui.module.css';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -95,12 +96,14 @@ export default function MailboxSheet({ load, onRead, onHide, onClose }: Props) {
                   <PixelIcon name={m.decoration as IconName} size={2} />
                   <b>{m.senderName ?? '익명의 누군가'}</b>
                   {m.kind && <span className={s.hint}>{m.kind}</span>}
+                  {m.bread && <PixelIcon name={m.bread as IconName} size={2} />}
                   {!m.isRead && <span className={s.unreadDot} aria-label="안 읽음" />}
                 </span>
               </button>
               {open === m.id && (
                 <>
                   <span className={s.letterBody}>{m.content}</span>
+                  <BreadNote bread={m.bread} />
                   {onHide && (
                     <span className={s.letterActions}>
                       {confirmReport === m.id ? (

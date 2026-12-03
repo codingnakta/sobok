@@ -463,6 +463,11 @@ test('bake bread, send it in a letter, spend received bread on bread-only things
   assert.deepEqual([sent.ok, sent.bread], [true, 'bungeoppang']);
   assert.equal(as('owner', 'select public.bakery_status()').oven.bungeoppang, 1);
   assert.equal(as('friend', 'select public.my_village()').bread, 1);
+  // after Christmas the letter shows which bread came with it
+  psql(dbUrl, "update private.villages set unlock_at = now() - interval '1 minute' where owner_id = '22222222-2222-2222-2222-222222222222'");
+  const box = as('friend', 'select public.mailbox()');
+  assert.equal(box.messages.find((m: any) => m.content === '붕어빵 하나 넣었어 메리 크리스마스').bread, 'bungeoppang');
+  psql(dbUrl, "update private.villages set unlock_at = '2026-12-25T00:00:00+09:00' where owner_id = '22222222-2222-2222-2222-222222222222'");
   // the friend hears that bread arrived, but not from whom
   assert.deepEqual(as('friend', 'select public.new_gifts()').map((g: any) => [g.from, g.bread]), [['누군가', 'bungeoppang']]);
   // bread buys bread things (not snowflake things), and comes back when removed

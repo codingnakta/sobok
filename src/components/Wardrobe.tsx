@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { COSMETICS, HAIR_COLORS, cosmetic, isOwned, type Look, type Slot } from '@/game/world/cosmetics';
 import AvatarPreview from './AvatarPreview';
 import PixelIcon from './PixelIcon';
+import { eulReul } from '@/lib/korean';
 import s from './ui.module.css';
 
 type Tab = Slot | 'color';
@@ -54,7 +55,7 @@ export default function Wardrobe({ a, say }: { a: WardrobeActions; say(t: string
     const r = await a.wear(draft);
     setBusy(false);
     if (!r.ok) { say(r.message); return; }
-    say(`${unowned.map((c) => c.name).join(', ')}을(를) 샀어요!`);
+    say(`${eulReul(unowned.map((c) => c.name).join(', '))} 샀어요!`);
   };
 
   const revert = () => { setDraft(a.look); a.preview(null); };

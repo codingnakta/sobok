@@ -39,6 +39,8 @@ export interface MailboxMessage {
   source: 'link' | 'random';
   isRead: boolean;
   createdAt: string;
+  /** Bread tucked into the letter (bakery event). */
+  bread?: string | null;
 }
 
 export type Mailbox =
