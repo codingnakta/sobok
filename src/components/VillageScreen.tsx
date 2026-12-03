@@ -254,16 +254,17 @@ export default function VillageScreen(props: VillageScreenProps) {
     };
   }, [store, say]);
 
-  // tell the renderer how much of the screen the UI covers. Only the decorate sheet makes room
-  // (you need to see the village while placing); other sheets slide up over the village.
+  // tell the renderer how much of the screen the UI covers: the header and the bottom button bar
+  // only. Sheets and messages slide over the village and never make it shrink.
   const sheetRef = useRef(sheet);
   sheetRef.current = sheet;
   useEffect(() => {
     const update = () => {
-      if (sheetRef.current !== 'none' && sheetRef.current !== 'edit') return;
+      if (sheetRef.current !== 'none') return;
+      const nav = bottomRef.current?.querySelector('nav');
+      if (!nav) return;
       const top = headerRef.current?.getBoundingClientRect().bottom ?? 0;
-      const bottomEl = bottomRef.current;
-      const bottom = bottomEl ? window.innerHeight - bottomEl.getBoundingClientRect().top : 0;
+      const bottom = window.innerHeight - nav.getBoundingClientRect().top;
       renderer.current?.setInsets(Math.round(top + 40), Math.round(bottom));
     };
     update();
