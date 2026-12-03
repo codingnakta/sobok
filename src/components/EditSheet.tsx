@@ -72,7 +72,7 @@ export default function EditSheet(p: Props) {
     if (ok) { setAsking(null); p.onDone(); }
   };
   return (
-    <div className={`${s.panel} ${s.sheet} ${tab === 'look' ? s.lookSheet : ''}`} role="dialog" aria-label="마을 꾸미기">
+    <div className={`${s.panel} ${s.sheet} ${s.lookSheet}`} role="dialog" aria-label="마을 꾸미기">
       <div className={s.sheetHead}>
         <span className={s.sheetTitle}>{tab === 'look' ? '캐릭터 꾸미기' : p.scene === 'cabin' ? '오두막 꾸미기' : '마을 꾸미기'}</span>
         <span className={s.price}>
@@ -147,27 +147,28 @@ export default function EditSheet(p: Props) {
             ? isWallItem(p.selectedItem)
               ? '뒤쪽 벽에 붙은 바닥 칸을 누르면 그 벽에 걸려요.'
               : `${p.scene === 'cabin' ? '방' : '섬'}에서 놓을 곳을 눌러 주세요.`
-            : `아이템을 골라 놓거나, 놓인 물건을 눌러 옮기거나 보관함에 넣을 수 있어요. 산 건 완료를 누를 때 한꺼번에 계산해요.`}
+            : '아이템을 골라 놓고 완료를 누르면 한꺼번에 사요. 놓인 물건은 눌러서 옮기거나 넣어요.'}
         </span>
       )}
-      {!p.selectedItem && !p.selectedObject && p.onStoreAll && (
-        <div className={s.row}>
-          <button className={`${s.button} ${s.small}`} onClick={() => setAsking('storeAll')}>모두 집어넣기</button>
-        </div>
-      )}
 
-      {p.scene === 'outside' && p.land && !p.selectedItem && !p.selectedObject && (
-        <div className={s.landRow}>
-          <NewDot show={newLand} />
-          <span className={s.hint}>
-            <b>땅 넓히기</b> {p.land.size[0]}×{p.land.size[1]} → {p.land.size[0] + 1}×{p.land.size[1] + 1}
-          </span>
-          {p.land.size[0] >= ECONOMY.maxIslandSize ? (
-            <span className={s.hint}>가장 큰 섬이에요</span>
-          ) : (
-            <button className={`${s.button} ${s.small}`} disabled={p.land.busy || (!p.unlimited && p.snowflakes < ECONOMY.expandPrice)} onClick={p.land.expand}>
-              <PixelIcon name="snowflake" size={1} /> {ECONOMY.expandPrice} 넓히기
-            </button>
+
+      {!p.selectedItem && !p.selectedObject && (p.onStoreAll || (p.scene === 'outside' && p.land)) && (
+        <div className={s.toolRow}>
+          {p.onStoreAll && (
+            <button className={`${s.button} ${s.small}`} onClick={() => setAsking('storeAll')}>모두 집어넣기</button>
+          )}
+          {p.scene === 'outside' && p.land && (
+            <div className={s.landRow}>
+              <NewDot show={newLand} />
+              <span className={s.hint}>땅 {p.land.size[0]}×{p.land.size[1]}</span>
+              {p.land.size[0] >= ECONOMY.maxIslandSize ? (
+                <span className={s.hint}>가장 커요</span>
+              ) : (
+                <button className={`${s.button} ${s.small}`} disabled={p.land.busy || (!p.unlimited && p.snowflakes < ECONOMY.expandPrice)} onClick={p.land.expand}>
+                  넓히기 <PixelIcon name="snowflake" size={1} /> {ECONOMY.expandPrice}
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}

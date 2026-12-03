@@ -200,7 +200,10 @@
   grid-auto-flow: column;
   grid-auto-columns: 80px;
   gap: 8px;
+  /* the shop row keeps its full height (the sheet scrolls nothing vertically here) */
+  flex-shrink: 0;
   overflow-x: auto;
+  overflow-y: hidden;
   overscroll-behavior-x: contain;
   padding: 2px 2px 6px;
   scrollbar-width: thin;
@@ -910,11 +913,13 @@ a.button {
 
 .landRow {
   position: relative;
+  flex: 1;
+  min-width: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
+  gap: 6px;
+  padding: 2px 4px 2px 8px;
   border: 2px dashed var(--ink);
 }
 
@@ -1133,4 +1138,13 @@ a.button {
   font-size: 11px;
   font-weight: 700;
   color: #2c7048;
+}
+
+.toolRow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.toolRow > .button {
+  flex: none;
 }
