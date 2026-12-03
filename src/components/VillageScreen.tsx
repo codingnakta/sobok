@@ -9,7 +9,7 @@ import type { Environment } from '@/game/env/environment';
 import { VillageRenderer } from '@/game/render/VillageRenderer';
 import { STORY, composeStory } from '@/game/render/story';
 import { PLACE_ERROR_TEXT, checkPlacement } from '@/game/rules/placement';
-import { item } from '@/game/world/catalog';
+import { isFloorItem, item } from '@/game/world/catalog';
 import { LocalVillageStore } from '@/game/world/store';
 import type { PlacedObject, Scene, Tile, VillageSource } from '@/game/world/types';
 import type { Mailbox, MailboxMessage } from '@/lib/api';
@@ -113,6 +113,10 @@ export default function VillageScreen(props: VillageScreenProps) {
     onExitDoor: () => {},
   });
   handlers.current.onEditTap = (tile, id) => {
+    // carrying furniture over a rug or pond: the tap means "put it here", not "pick up the rug"
+    const hit = id ? state.objects.find((o) => o.id === id) : null;
+    const carrying = selectedItem ?? state.objects.find((o) => o.id === selectedId)?.item ?? null;
+    if (hit && tile && id !== selectedId && isFloorItem(hit.item) && carrying && !isFloorItem(carrying)) id = null;
     if (id) {
       setSelectedId(id);
       setSelectedItem(null);

@@ -43,6 +43,7 @@ const ERROR_TEXT: Record<string, string> = {
   bad_words: '이름에 쓸 수 없는 말이 있어요.',
   not_found: '마을을 찾을 수 없어요.',
   closed: '이 마을은 지금 편지를 받지 않아요.',
+  own_village: '내 마을에는 편지를 남길 수 없어요. 친구 마을이나 모르는 누군가에게 보내 보세요.',
   too_many: '편지를 너무 빨리 보내고 있어요. 잠시 후에 다시 보내 주세요.',
   rejected: '상처가 될 수 있는 말이 있어요. 따뜻한 말로 다시 써 주세요.',
   no_village: '먼저 마을을 만들어 주세요.',

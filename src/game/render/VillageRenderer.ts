@@ -738,7 +738,7 @@ export class VillageRenderer {
     const tile: Tile | null = this.grid.inside(Math.floor(tt.i), Math.floor(tt.j)) ? [Math.floor(tt.i), Math.floor(tt.j)] : null;
 
     if (this.mode === 'edit') {
-      this.events.onEditTap?.(hit ? null : tile, hit ? hit.obj.id : null);
+      this.events.onEditTap?.(tile, hit ? hit.obj.id : null);
       return;
     }
     const from = this.character.headingTile;

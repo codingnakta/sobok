@@ -66,6 +66,8 @@ export const MATERIALS = {
   fabric: { ramp: 'fabric' },
   nightGlass: { ramp: 'night' },
   windowSky: { ramp: 'skyMask', sky: true },
+  /** Dark opening that glows at night. */
+  doorway: { ramp: 'coal', light: 'warm' },
   fire: { ramp: 'warm', light: 'warm' },
   bulb: { ramp: 'gold', light: 'warm' },
   bulbRed: { ramp: 'red', light: 'warm' },

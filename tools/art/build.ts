@@ -1,5 +1,6 @@
 // Generates every sprite into public/assets/sprites and writes manifest.json.
 //   node tools/art/build.ts
+import { EXTRA_INTERIOR, EXTRA_OUTSIDE } from './extras.ts';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { Img, blit, flipX, rng } from '../pixel/image.ts';
 import { TILE, render, rotateParts, rotatePoint, toScreen, type Rendered, type V3 } from '../pixel/iso.ts';
@@ -77,7 +78,7 @@ function wishTreeSlots(r: ObjectRecipe, out: Rendered): [number, number][] {
 export function buildAll(): Record<string, unknown> {
   mkdirSync(OUT, { recursive: true });
   const objects: Record<string, ObjectEntry> = {};
-  const base = [...ALL_OBJECTS(), ...INTERIOR_OBJECTS()];
+  const base = [...ALL_OBJECTS(), ...INTERIOR_OBJECTS(), ...EXTRA_OUTSIDE(), ...EXTRA_INTERIOR()];
   // rotatable items also get 3 rotated variants, named key@1..3
   const rotatable = new Set(
     (JSON.parse(readFileSync('src/config/items.json', 'utf8')).items as { sprite: string; rotatable?: boolean }[])

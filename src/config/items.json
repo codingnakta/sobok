@@ -53,6 +53,61 @@
       "price": 2
     },
     {
+      "key": "sleigh",
+      "sprite": "sleigh",
+      "name": "산타 썰매",
+      "price": 12,
+      "rotatable": true
+    },
+    {
+      "key": "reindeer",
+      "sprite": "reindeer",
+      "name": "루돌프",
+      "price": 10,
+      "rotatable": true
+    },
+    {
+      "key": "bench",
+      "sprite": "bench",
+      "name": "눈 쌓인 벤치",
+      "price": 5,
+      "rotatable": true
+    },
+    {
+      "key": "candy_cane",
+      "sprite": "candy_cane",
+      "name": "캔디케인",
+      "price": 2,
+      "rotatable": true
+    },
+    {
+      "key": "ice_pond",
+      "sprite": "ice_pond",
+      "name": "얼음 연못",
+      "price": 8,
+      "layer": "floor"
+    },
+    {
+      "key": "igloo",
+      "sprite": "igloo",
+      "name": "이글루",
+      "price": 15,
+      "rotatable": true
+    },
+    {
+      "key": "postbox",
+      "sprite": "postbox",
+      "name": "빨간 우체통",
+      "price": 6
+    },
+    {
+      "key": "fence",
+      "sprite": "fence",
+      "name": "나무 울타리",
+      "price": 1,
+      "rotatable": true
+    },
+    {
       "key": "fireplace",
       "sprite": "fireplace",
       "name": "벽난로",
@@ -118,6 +173,60 @@
       "sprite": "bookshelf",
       "name": "책장",
       "price": 6,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "rocking_chair",
+      "sprite": "rocking_chair",
+      "name": "흔들의자",
+      "price": 6,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "piano",
+      "sprite": "piano",
+      "name": "피아노",
+      "price": 14,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "poinsettia",
+      "sprite": "poinsettia",
+      "name": "포인세티아",
+      "price": 3,
+      "scene": "cabin"
+    },
+    {
+      "key": "teddy",
+      "sprite": "teddy",
+      "name": "곰 인형",
+      "price": 4,
+      "scene": "cabin",
+      "rotatable": true
+    },
+    {
+      "key": "round_rug",
+      "sprite": "round_rug",
+      "name": "둥근 러그",
+      "price": 4,
+      "scene": "cabin",
+      "layer": "floor"
+    },
+    {
+      "key": "candles",
+      "sprite": "candles",
+      "name": "촛불",
+      "price": 3,
+      "scene": "cabin"
+    },
+    {
+      "key": "cat_bed",
+      "sprite": "cat_bed",
+      "name": "고양이 바구니",
+      "price": 7,
       "scene": "cabin",
       "rotatable": true
     }

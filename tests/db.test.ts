@@ -128,8 +128,9 @@ test('senders with a village earn snowflakes once per village per day', { skip }
   const second = as('friend', `select public.send_letter('${ownerSlug}', '친구', '한 번 더 보내는 편지야 안녕', false, 'sock')`);
   assert.equal(second.reward, 0);
   const friendSlug = as('friend', 'select public.my_village()').slug;
+  // nobody can leave a letter in their own village
   const own = as('friend', `select public.send_letter('${friendSlug}', '친구', '내 마을에 보내는 편지 테스트', false, 'sock')`);
-  assert.equal(own.reward, 0);
+  assert.deepEqual([own.ok, own.error], [false, 'own_village']);
   const short = as('owner', `select public.send_letter('${friendSlug}', '다연', '짧아', false, 'sock')`);
   assert.equal(short.reward, 0);
 });
