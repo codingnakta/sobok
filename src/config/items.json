@@ -12,7 +12,8 @@
       "key": "cabin",
       "sprite": "cabin",
       "name": "통나무 오두막",
-      "price": 40
+      "price": 40,
+      "rotatable": true
     },
     {
       "key": "pine_large",
@@ -36,7 +37,8 @@
       "key": "snowman",
       "sprite": "snowman",
       "name": "눈사람",
-      "price": 8
+      "price": 8,
+      "rotatable": true
     },
     {
       "key": "gift_red",
@@ -55,7 +57,8 @@
       "sprite": "fireplace",
       "name": "벽난로",
       "price": 15,
-      "scene": "cabin"
+      "scene": "cabin",
+      "rotatable": true
     },
     {
       "key": "mini_tree",
@@ -69,7 +72,8 @@
       "sprite": "sofa",
       "name": "소파",
       "price": 8,
-      "scene": "cabin"
+      "scene": "cabin",
+      "rotatable": true
     },
     {
       "key": "rug",
@@ -91,7 +95,8 @@
       "sprite": "bed",
       "name": "침대",
       "price": 10,
-      "scene": "cabin"
+      "scene": "cabin",
+      "rotatable": true
     },
     {
       "key": "gift_pile",
@@ -105,14 +110,16 @@
       "sprite": "stand_lamp",
       "name": "스탠드",
       "price": 5,
-      "scene": "cabin"
+      "scene": "cabin",
+      "rotatable": true
     },
     {
       "key": "bookshelf",
       "sprite": "bookshelf",
       "name": "책장",
       "price": 6,
-      "scene": "cabin"
+      "scene": "cabin",
+      "rotatable": true
     }
   ]
 }

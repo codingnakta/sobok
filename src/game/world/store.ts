@@ -84,10 +84,10 @@ export class LocalVillageStore implements VillageSource {
     }
   }
 
-  async place(itemKey: string, at: Tile, standingOn?: Tile): Promise<PlaceResult> {
-    const err = checkPlacement(this.state, itemKey, at, standingOn);
+  async place(itemKey: string, at: Tile, standingOn?: Tile, rot = 0): Promise<PlaceResult> {
+    const err = checkPlacement(this.state, itemKey, at, standingOn, rot);
     if (err) return { ok: false, message: PLACE_ERROR_TEXT[err] };
-    const obj: PlacedObject = { id: `o${nextId++}`, item: itemKey, at, scene: sceneOfItem(itemKey) };
+    const obj: PlacedObject = { id: `o${nextId++}`, item: itemKey, at, scene: sceneOfItem(itemKey), rot };
     this.set({
       ...this.state,
       objects: [...this.state.objects, obj],
@@ -106,6 +106,15 @@ export class LocalVillageStore implements VillageSource {
       snowflakes: this.state.snowflakes + refund,
     });
     return { ok: true, refund };
+  }
+
+  async rotate(id: string, rot: number, standingOn?: Tile): Promise<{ ok: true } | { ok: false; message: string }> {
+    const o = this.state.objects.find((x) => x.id === id);
+    if (!o || !item(o.item).rotatable) return { ok: false, message: '돌릴 수 없는 물건이에요.' };
+    const err = checkPlacement(this.state, o.item, o.at, standingOn, rot, id);
+    if (err) return { ok: false, message: PLACE_ERROR_TEXT[err] };
+    this.set({ ...this.state, objects: this.state.objects.map((x) => (x.id === id ? { ...x, rot } : x)) });
+    return { ok: true };
   }
 
   /** Demo mailbox: locked until Christmas on this device's (or the test panel's) clock. */

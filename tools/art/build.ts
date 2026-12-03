@@ -2,7 +2,8 @@
 //   node tools/art/build.ts
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { Img, blit, flipX, rng } from '../pixel/image.ts';
-import { TILE, render, toScreen, type Rendered, type V3 } from '../pixel/iso.ts';
+import { TILE, render, rotateParts, rotatePoint, toScreen, type Rendered, type V3 } from '../pixel/iso.ts';
+import { readFileSync } from 'node:fs';
 import { paletteSize } from '../pixel/palette.ts';
 import { ALL_OBJECTS, island, type ObjectRecipe } from './objects.ts';
 import { INTERIOR_OBJECTS, room } from './interior.ts';
@@ -75,7 +76,29 @@ function wishTreeSlots(r: ObjectRecipe, out: Rendered): [number, number][] {
 export function buildAll(): Record<string, unknown> {
   mkdirSync(OUT, { recursive: true });
   const objects: Record<string, ObjectEntry> = {};
-  const recipes = [...ALL_OBJECTS(), ...INTERIOR_OBJECTS(), island(8, 8), island(10, 10), island(12, 12), room(6, 6)];
+  const base = [...ALL_OBJECTS(), ...INTERIOR_OBJECTS()];
+  // rotatable items also get 3 rotated variants, named key@1..3
+  const rotatable = new Set(
+    (JSON.parse(readFileSync('src/config/items.json', 'utf8')).items as { sprite: string; rotatable?: boolean }[])
+      .filter((i) => i.rotatable).map((i) => i.sprite),
+  );
+  const rotated: ObjectRecipe[] = [];
+  for (const r of base.filter((x) => rotatable.has(x.key))) {
+    const W = r.footprint[0] * TILE, D = r.footprint[1] * TILE;
+    for (const q of [1, 2, 3] as const) {
+      const meta = { ...(r.meta ?? {}) } as { emitters?: { type: string; at: V3 }[] };
+      if (meta.emitters) meta.emitters = meta.emitters.map((e) => { const [x, y] = rotatePoint(e.at[0], e.at[1], q, W, D); return { ...e, at: [x, y, e.at[2]] as V3 }; });
+      rotated.push({
+        ...r,
+        key: `${r.key}@${q}`,
+        footprint: q % 2 ? [r.footprint[1], r.footprint[0]] : r.footprint,
+        parts: rotateParts(r.parts, q, W, D),
+        groundLights: r.groundLights?.map((g) => { const [x, y] = rotatePoint(g.x, g.y, q, W, D); return { ...g, x, y }; }),
+        meta,
+      });
+    }
+  }
+  const recipes = [...base, ...rotated, island(8, 8), island(10, 10), island(12, 12), room(6, 6)];
   for (const r of recipes) {
     const t0 = Date.now();
     const out = renderRecipe(r);

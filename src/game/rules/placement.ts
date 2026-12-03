@@ -18,21 +18,27 @@ export function sceneSize(v: VillageState, scene: Scene): Tile {
 }
 
 /** Tiles taken by furniture in a scene (floor items such as rugs never block). */
-export function gridOf(v: VillageState, scene: Scene = 'outside', layer: 'object' | 'floor' = 'object'): Grid {
-  const objs = v.objects.filter((o) => sceneOf(o) === scene && isFloorItem(o.item) === (layer === 'floor'));
+export function gridOf(v: VillageState, scene: Scene = 'outside', layer: 'object' | 'floor' = 'object', excludeId?: string): Grid {
+  const objs = v.objects.filter((o) => o.id !== excludeId && sceneOf(o) === scene && isFloorItem(o.item) === (layer === 'floor'));
   return Grid.from(sceneSize(v, scene), objs, footprintOf);
 }
 
-export function checkPlacement(v: VillageState, itemKey: string, at: Tile, standingOn?: Tile): PlaceError | null {
+/**
+ * Can the item go at `at`, turned `rot`? Pass `excludeId` to check an existing object
+ * in a new orientation (no price check then).
+ */
+export function checkPlacement(v: VillageState, itemKey: string, at: Tile, standingOn?: Tile, rot = 0, excludeId?: string): PlaceError | null {
   const def = item(itemKey);
-  if (def.price === null) return 'not_for_sale';
-  if (v.snowflakes < def.price) return 'not_enough';
-  const fp = footprintOf(itemKey);
+  if (!excludeId) {
+    if (def.price === null) return 'not_for_sale';
+    if (v.snowflakes < def.price) return 'not_enough';
+  }
+  const fp = footprintOf(itemKey, rot);
   const scene = sceneOfItem(itemKey);
   const size = sceneSize(v, scene);
   if (at[0] < 0 || at[1] < 0 || at[0] + fp[0] > size[0] || at[1] + fp[1] > size[1]) return 'out_of_bounds';
-  if (isFloorItem(itemKey)) return gridOf(v, scene, 'floor').fits(at, fp) ? null : 'occupied';
-  const g = gridOf(v, scene);
+  if (isFloorItem(itemKey)) return gridOf(v, scene, 'floor', excludeId).fits(at, fp) ? null : 'occupied';
+  const g = gridOf(v, scene, 'object', excludeId);
   if (!g.fits(at, fp)) return 'occupied';
   const after = g.clone();
   after.fill(at, fp, 'new');

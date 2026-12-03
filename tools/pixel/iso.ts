@@ -443,3 +443,48 @@ export function render(parts: Part[], opts: RenderOpts = {}): Rendered {
 
   return result;
 }
+
+// ------------------------------------------------------------------ rotation
+
+/**
+ * Rotate an object's parts by r quarter turns inside its footprint (W x D world units, before
+ * rotation). The light stays where it is, so a rotated sprite is shaded like every other one.
+ * Footprint becomes D x W for odd r.
+ */
+export function rotateParts(parts: Part[], r: 0 | 1 | 2 | 3, W: number, D: number): Part[] {
+  if (r === 0) return parts;
+  const inv = (x: number, y: number): [number, number] =>
+    r === 1 ? [y, D - x] : r === 2 ? [W - x, D - y] : [W - y, x];
+  const fwd = (x: number, y: number): [number, number] =>
+    r === 1 ? [D - y, x] : r === 2 ? [W - x, D - y] : [y, W - x];
+  const invN = (x: number, y: number): [number, number] => (r === 1 ? [y, -x] : r === 2 ? [-x, -y] : [-y, x]);
+  return parts.map((pt) => {
+    const [a, b] = pt.bbox;
+    const corners = [fwd(a[0], a[1]), fwd(b[0], a[1]), fwd(a[0], b[1]), fwd(b[0], b[1])];
+    const bbox: [V3, V3] = [
+      [Math.min(...corners.map((c) => c[0])), Math.min(...corners.map((c) => c[1])), a[2]],
+      [Math.max(...corners.map((c) => c[0])), Math.max(...corners.map((c) => c[1])), b[2]],
+    ];
+    const mat = pt.mat;
+    return {
+      ...pt,
+      bbox,
+      f: (x: number, y: number, z: number) => {
+        const [ox, oy] = inv(x, y);
+        return pt.f(ox, oy, z);
+      },
+      mat: typeof mat === 'function'
+        ? (p: V3, n: V3) => {
+            const [ox, oy] = inv(p[0], p[1]);
+            const [nx, ny] = invN(n[0], n[1]);
+            return mat([ox, oy, p[2]], [nx, ny, n[2]]);
+          }
+        : mat,
+    };
+  });
+}
+
+/** Where a point in the original footprint ends up after r quarter turns. */
+export function rotatePoint(x: number, y: number, r: 0 | 1 | 2 | 3, W: number, D: number): [number, number] {
+  return r === 0 ? [x, y] : r === 1 ? [D - y, x] : r === 2 ? [W - x, D - y] : [y, W - x];
+}

@@ -13,7 +13,7 @@ export interface VillageView {
   acceptsMessages: boolean;
   unlockAt: string;
   isOwner: boolean;
-  objects: { id: string; item: string; at: Tile; scene?: 'outside' | 'cabin' }[];
+  objects: { id: string; item: string; at: Tile; scene?: 'outside' | 'cabin'; rot?: number }[];
   ornaments: string[];
   snowflakes?: number;
   nickname?: string;
@@ -70,8 +70,9 @@ export const api = {
   myVillage: () => rpc<VillageView | null>('my_village'),
   createVillage: (name: string, nickname: string) =>
     rpc<{ ok: boolean; error?: string; village?: VillageView }>('create_village', { p_name: name, p_nickname: nickname }),
-  placeObject: (item: string, at: Tile) =>
-    rpc<{ ok: boolean; error?: string; id?: string; snowflakes?: number }>('place_object', { p_item: item, p_i: at[0], p_j: at[1] }),
+  placeObject: (item: string, at: Tile, rot = 0) =>
+    rpc<{ ok: boolean; error?: string; id?: string; snowflakes?: number }>('place_object', { p_item: item, p_i: at[0], p_j: at[1], p_rot: rot }),
+  rotateObject: (id: string, rot: number) => rpc<{ ok: boolean; error?: string }>('rotate_object', { p_id: id, p_rot: rot }),
   removeObject: (id: string) =>
     rpc<{ ok: boolean; error?: string; refund?: number; snowflakes?: number }>('remove_object', { p_id: id }),
   sendLetter: (l: { slug: string; senderName: string; content: string; anonymous: boolean; decoration: string; kind?: string | null }) =>

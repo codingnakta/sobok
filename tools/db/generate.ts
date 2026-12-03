@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { wordPattern } from '../../src/game/rules/filter.ts';
 
 const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
-const items = read('src/config/items.json').items as { key: string; sprite: string; price: number | null; fixed?: boolean; scene?: string; layer?: string }[];
+const items = read('src/config/items.json').items as { key: string; sprite: string; price: number | null; fixed?: boolean; scene?: string; layer?: string; rotatable?: boolean }[];
 const manifest = read('public/assets/sprites/manifest.json');
 const starter = read('src/config/starter-village.json');
 const economy = read('src/config/economy.json');
@@ -28,8 +28,8 @@ for (const it of items) {
   const fp = manifest.objects[it.sprite]?.footprint;
   if (!fp) throw new Error(`no footprint for ${it.key}`);
   out.push(
-    `insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer) values (${lit(it.key)}, ${it.price ?? 'null'}, ${fp[0]}, ${fp[1]}, ${!!it.fixed}, ${lit(it.scene ?? 'outside')}, ${lit(it.layer ?? 'object')})` +
-      ` on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer;`,
+    `insert into private.items (key, price, fp_w, fp_d, fixed, scene, layer, rotatable) values (${lit(it.key)}, ${it.price ?? 'null'}, ${fp[0]}, ${fp[1]}, ${!!it.fixed}, ${lit(it.scene ?? 'outside')}, ${lit(it.layer ?? 'object')}, ${!!it.rotatable})` +
+      ` on conflict (key) do update set price = excluded.price, fp_w = excluded.fp_w, fp_d = excluded.fp_d, fixed = excluded.fixed, scene = excluded.scene, layer = excluded.layer, rotatable = excluded.rotatable;`,
   );
 }
 

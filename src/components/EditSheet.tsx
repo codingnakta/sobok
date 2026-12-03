@@ -1,5 +1,5 @@
 'use client';
-import { ITEMS, item } from '@/game/world/catalog';
+import { ITEMS, isRotatable, item } from '@/game/world/catalog';
 import { refundFor } from '@/game/rules/placement';
 import { SPRITE_BASE } from '@/game/assets/paths';
 import type { PlacedObject, Scene } from '@/game/world/types';
@@ -14,6 +14,8 @@ interface Props {
   onSelectItem(key: string | null): void;
   ghost: { at: [number, number]; error: string | null } | null;
   onConfirm(): void;
+  /** Turn the item being placed, or the selected object. */
+  onRotate(): void;
   selectedObject: PlacedObject | null;
   onRemove(): void;
   onDeselect(): void;
@@ -31,12 +33,15 @@ export default function EditSheet(p: Props) {
       </div>
 
       {p.selectedObject ? (
-        <SelectedObject obj={p.selectedObject} onRemove={p.onRemove} onDeselect={p.onDeselect} />
+        <SelectedObject obj={p.selectedObject} onRemove={p.onRemove} onDeselect={p.onDeselect} onRotate={p.onRotate} />
       ) : p.selectedItem && p.ghost ? (
         <div className={s.row}>
           {p.ghost.error ? <span className={s.error}>{p.ghost.error}</span> : <span className={s.hint}>여기에 둘까요?</span>}
           <span className={s.row}>
             <button className={`${s.button} ${s.small}`} onClick={() => p.onSelectItem(null)}>취소</button>
+            {isRotatable(p.selectedItem) && (
+              <button className={`${s.button} ${s.small}`} onClick={p.onRotate} aria-label="돌리기">돌리기</button>
+            )}
             <button className={`${s.button} ${s.small} ${s.primary}`} disabled={!!p.ghost.error} onClick={p.onConfirm}>
               놓기 <PixelIcon name="snowflake" size={1} /> {item(p.selectedItem).price}
             </button>
@@ -72,7 +77,7 @@ export default function EditSheet(p: Props) {
   );
 }
 
-function SelectedObject({ obj, onRemove, onDeselect }: { obj: PlacedObject; onRemove(): void; onDeselect(): void }) {
+function SelectedObject({ obj, onRemove, onDeselect, onRotate }: { obj: PlacedObject; onRemove(): void; onDeselect(): void; onRotate(): void }) {
   const def = item(obj.item);
   return (
     <div className={s.row}>
@@ -82,6 +87,7 @@ function SelectedObject({ obj, onRemove, onDeselect }: { obj: PlacedObject; onRe
       </span>
       <span className={s.row}>
         <button className={`${s.button} ${s.small}`} onClick={onDeselect}>닫기</button>
+        {def.rotatable && <button className={`${s.button} ${s.small}`} onClick={onRotate}>돌리기</button>}
         {!def.fixed && (
           <button className={`${s.button} ${s.small}`} onClick={onRemove}>
             치우기 +{refundFor(obj.item)}

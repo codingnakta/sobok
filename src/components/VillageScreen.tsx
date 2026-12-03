@@ -93,6 +93,7 @@ export default function VillageScreen(props: VillageScreenProps) {
   // edit mode state
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const [ghostAt, setGhostAt] = useState<Tile | null>(null);
+  const [ghostRot, setGhostRot] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const say = useCallback((text: string) => {
@@ -210,13 +211,13 @@ export default function VillageScreen(props: VillageScreenProps) {
 
   const ghostError = useMemo(() => {
     if (!selectedItem || !ghostAt) return null;
-    const err = checkPlacement(state, selectedItem, ghostAt, renderer.current?.characterTile());
+    const err = checkPlacement(state, selectedItem, ghostAt, renderer.current?.characterTile(), ghostRot);
     return err ? PLACE_ERROR_TEXT[err] : null;
-  }, [state, selectedItem, ghostAt]);
+  }, [state, selectedItem, ghostAt, ghostRot]);
 
   useEffect(() => {
-    renderer.current?.setGhost(selectedItem && ghostAt ? { item: selectedItem, at: ghostAt, valid: !ghostError } : null);
-  }, [selectedItem, ghostAt, ghostError, ready]);
+    renderer.current?.setGhost(selectedItem && ghostAt ? { item: selectedItem, at: ghostAt, valid: !ghostError, rot: ghostRot } : null);
+  }, [selectedItem, ghostAt, ghostError, ghostRot, ready]);
 
   useEffect(() => {
     renderer.current?.setSelected(selectedId);
@@ -225,11 +226,24 @@ export default function VillageScreen(props: VillageScreenProps) {
   const confirmPlace = async () => {
     if (!selectedItem || !ghostAt || busy) return;
     setBusy(true);
-    const res = await store.place(selectedItem, ghostAt, renderer.current?.characterTile());
+    const res = await store.place(selectedItem, ghostAt, renderer.current?.characterTile(), ghostRot);
     setBusy(false);
     if (!res.ok) { say(res.message); return; }
     say(`${eulReul(item(selectedItem).name)} 놓았어요!`);
     setGhostAt(null);
+  };
+
+  const rotate = async () => {
+    if (selectedId) {
+      const o = state.objects.find((x) => x.id === selectedId);
+      if (!o || busy) return;
+      setBusy(true);
+      const res = await store.rotate(selectedId, ((o.rot ?? 0) + 1) % 4, renderer.current?.characterTile());
+      setBusy(false);
+      if (!res.ok) say(res.message);
+      return;
+    }
+    setGhostRot((r) => (r + 1) % 4);
   };
 
   const removeSelected = async () => {
@@ -388,9 +402,10 @@ export default function VillageScreen(props: VillageScreenProps) {
             scene={scene}
             snowflakes={state.snowflakes}
             selectedItem={selectedItem}
-            onSelectItem={(k) => { setSelectedItem(k); setGhostAt(null); setSelectedId(null); }}
+            onSelectItem={(k) => { setSelectedItem(k); setGhostAt(null); setSelectedId(null); setGhostRot(0); }}
             ghost={ghostAt ? { at: ghostAt, error: ghostError } : null}
             onConfirm={confirmPlace}
+            onRotate={rotate}
             selectedObject={selectedObject}
             onRemove={removeSelected}
             onDeselect={() => setSelectedId(null)}

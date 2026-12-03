@@ -8,6 +8,8 @@ export interface PlacedObject {
   at: Tile;
   /** Where the object stands: on the island (default) or inside the cabin. */
   scene?: Scene;
+  /** Quarter turns (0-3); odd turns swap the footprint. */
+  rot?: number;
 }
 
 export interface VillageState {
@@ -35,6 +37,7 @@ export type RemoveResult = { ok: true; refund: number } | { ok: false; message: 
 export interface VillageSource {
   get(): VillageState;
   subscribe(fn: () => void): () => void;
-  place(itemKey: string, at: Tile, standingOn?: Tile): Promise<PlaceResult>;
+  place(itemKey: string, at: Tile, standingOn?: Tile, rot?: number): Promise<PlaceResult>;
   remove(id: string): Promise<RemoveResult>;
+  rotate(id: string, rot: number, standingOn?: Tile): Promise<{ ok: true } | { ok: false; message: string }>;
 }

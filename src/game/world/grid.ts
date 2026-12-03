@@ -12,9 +12,9 @@ export class Grid {
     this.cells = new Array(w * d).fill(null);
   }
 
-  static from(size: Tile, objects: PlacedObject[], footprint: (item: string) => Tile): Grid {
+  static from(size: Tile, objects: PlacedObject[], footprint: (item: string, rot?: number) => Tile): Grid {
     const g = new Grid(size[0], size[1]);
-    for (const o of objects) g.fill(o.at, footprint(o.item), o.id);
+    for (const o of objects) g.fill(o.at, footprint(o.item, o.rot ?? 0), o.id);
     return g;
   }
 

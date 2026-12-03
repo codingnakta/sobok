@@ -214,6 +214,24 @@ test('the cabin interior is its own scene with its own grid', { skip }, () => {
   assert.equal(as('owner', `select public.remove_object('${sofa.id}')`).ok, true);
 });
 
+test('rotating swaps the footprint and is checked like placing', { skip }, () => {
+  psql(dbUrl, "update private.profiles set snowflakes = snowflakes + 30 where id = '11111111-1111-1111-1111-111111111111'");
+  psql(dbUrl, "insert into private.snowflake_ledger (user_id, delta, reason) values ('11111111-1111-1111-1111-111111111111', 30, 'refund')");
+  // sofa is 2x1; turned once it is 1x2. At column 5 of the 6-wide room only the turned sofa fits.
+  assert.equal(as('owner', "select public.place_object('sofa', 5, 3)").error, 'out_of_bounds');
+  const sofa = as('owner', "select public.place_object('sofa', 5, 3, 1)");
+  assert.equal(sofa.ok, true);
+  const v = as('owner', 'select public.my_village()');
+  assert.equal(v.objects.find((o: any) => o.id === sofa.id).rot, 1);
+  // turning it back to 2x1 at column 5 would stick out of the room
+  assert.equal(as('owner', `select public.rotate_object('${sofa.id}', 0)`).error, 'out_of_bounds');
+  assert.equal(as('owner', `select public.rotate_object('${sofa.id}', 3)`).ok, true);
+  // round things do not rotate
+  assert.equal(as('owner', "select public.place_object('cocoa_table', 4, 4, 1)").error, 'invalid_input');
+  assert.equal(as('friend', `select public.rotate_object('${sofa.id}', 1)`).error, 'not_found');
+  as('owner', `select public.remove_object('${sofa.id}')`);
+});
+
 test('the ledger always matches balances', { skip }, () => {
   const rows = psql(dbUrl, `select p.id, p.snowflakes, coalesce(sum(l.delta), 0)
     from private.profiles p left join private.snowflake_ledger l on l.user_id = p.id group by p.id, p.snowflakes`);

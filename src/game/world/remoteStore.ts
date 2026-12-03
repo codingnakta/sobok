@@ -53,13 +53,13 @@ export class RemoteVillageStore implements VillageSource {
     }
   }
 
-  async place(itemKey: string, at: Tile, standingOn?: Tile): Promise<PlaceResult> {
-    const local = checkPlacement(this.state, itemKey, at, standingOn);
+  async place(itemKey: string, at: Tile, standingOn?: Tile, rot = 0): Promise<PlaceResult> {
+    const local = checkPlacement(this.state, itemKey, at, standingOn, rot);
     if (local) return { ok: false, message: PLACE_ERROR_TEXT[local] };
     try {
-      const r = await api.placeObject(itemKey, at);
+      const r = await api.placeObject(itemKey, at, rot);
       if (!r.ok || !r.id) return { ok: false, message: errorText(r.error) };
-      const object = { id: r.id, item: itemKey, at, scene: sceneOfItem(itemKey) };
+      const object = { id: r.id, item: itemKey, at, scene: sceneOfItem(itemKey), rot };
       this.set({ ...this.state, objects: [...this.state.objects, object], snowflakes: r.snowflakes ?? this.state.snowflakes });
       return { ok: true, object };
     } catch {
@@ -73,6 +73,21 @@ export class RemoteVillageStore implements VillageSource {
       if (!r.ok) return { ok: false, message: errorText(r.error) };
       this.set({ ...this.state, objects: this.state.objects.filter((o) => o.id !== id), snowflakes: r.snowflakes ?? this.state.snowflakes });
       return { ok: true, refund: r.refund ?? 0 };
+    } catch {
+      return { ok: false, message: errorText(undefined) };
+    }
+  }
+
+  async rotate(id: string, rot: number, standingOn?: Tile): Promise<{ ok: true } | { ok: false; message: string }> {
+    const o = this.state.objects.find((x) => x.id === id);
+    if (!o) return { ok: false, message: errorText('not_found') };
+    const local = checkPlacement(this.state, o.item, o.at, standingOn, rot, id);
+    if (local) return { ok: false, message: PLACE_ERROR_TEXT[local] };
+    try {
+      const r = await api.rotateObject(id, rot);
+      if (!r.ok) return { ok: false, message: errorText(r.error) };
+      this.set({ ...this.state, objects: this.state.objects.map((x) => (x.id === id ? { ...x, rot } : x)) });
+      return { ok: true };
     } catch {
       return { ok: false, message: errorText(undefined) };
     }

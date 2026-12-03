@@ -14,6 +14,8 @@ export interface ItemDef {
   scene?: Scene;
   /** 'floor' items (rugs) lie under furniture and can be walked over. */
   layer?: 'object' | 'floor';
+  /** Can face 4 ways (sprites key@1..3 exist). */
+  rotatable?: boolean;
 }
 
 export const ITEMS: ItemDef[] = items.items as ItemDef[];
@@ -38,8 +40,16 @@ let footprints: Record<string, Tile> = {};
 export function setFootprints(fp: Record<string, Tile>): void {
   footprints = fp;
 }
-export function footprintOf(itemKey: string): Tile {
-  const fp = footprints[item(itemKey).sprite];
+/** Sprite key for an item turned `rot` quarter turns. */
+export function spriteKeyOf(itemKey: string, rot = 0): string {
+  const def = item(itemKey);
+  return def.rotatable && rot % 4 ? `${def.sprite}@${rot % 4}` : def.sprite;
+}
+
+export function footprintOf(itemKey: string, rot = 0): Tile {
+  const fp = footprints[spriteKeyOf(itemKey, rot)];
   if (!fp) throw new Error(`no footprint for ${itemKey}`);
   return fp;
 }
+
+export const isRotatable = (itemKey: string): boolean => !!item(itemKey).rotatable;

@@ -6,7 +6,7 @@ import { now } from '../env/clock';
 import { environmentAt, toHexNumber, type Environment } from '../env/environment';
 import { tileToWorld, worldToTile } from '../iso';
 import { gridOf } from '../rules/placement';
-import { CABIN, isFloorItem, item, sceneOf, setFootprints } from '../world/catalog';
+import { CABIN, isFloorItem, sceneOf, setFootprints, spriteKeyOf } from '../world/catalog';
 import type { Grid } from '../world/grid';
 import type { VillageSource } from '../world/types';
 import type { PlacedObject, Scene, Tile, VillageState } from '../world/types';
@@ -238,12 +238,12 @@ export class VillageRenderer {
   }
 
   /** Preview of an item about to be placed. */
-  setGhost(g: { item: string; at: Tile; valid: boolean } | null): void {
+  setGhost(g: { item: string; at: Tile; valid: boolean; rot?: number } | null): void {
     if (!g) {
       this.ghost.visible = this.ghostMark.visible = false;
       return;
     }
-    const spr = this.assets.manifest.objects[item(g.item).sprite];
+    const spr = this.assets.manifest.objects[spriteKeyOf(g.item, g.rot ?? 0)];
     const o = tileToWorld(g.at[0], g.at[1]);
     this.ghost.texture = this.assets.get(spr.base.file).texture;
     this.ghost.position.set(o.x - spr.base.anchor[0], o.y - spr.base.anchor[1]);
@@ -407,7 +407,15 @@ export class VillageRenderer {
       }
     }
     for (const o of here) {
-      if (!this.displays.has(o.id)) this.displays.set(o.id, this.createDisplay(o, initial));
+      const old = this.displays.get(o.id);
+      if (old && (old.obj.rot ?? 0) !== (o.rot ?? 0)) {
+        // turned: swap in the sprite for the new direction
+        old.node.destroy({ children: true });
+        old.light?.destroy({ children: true });
+        old.shadow?.destroy();
+        this.displays.delete(o.id);
+      }
+      if (!this.displays.has(o.id)) this.displays.set(o.id, this.createDisplay(o, initial || !!old));
     }
     this.sortObjects();
     this.syncOrnaments(state.messageCount, state.ornaments ?? [], initial);
@@ -424,7 +432,7 @@ export class VillageRenderer {
   }
 
   private createDisplay(o: PlacedObject, initial: boolean): Display {
-    const spr = this.assets.manifest.objects[item(o.item).sprite];
+    const spr = this.assets.manifest.objects[spriteKeyOf(o.item, o.rot ?? 0)];
     const origin = tileToWorld(o.at[0], o.at[1]);
     const node = new Container();
     node.position.set(origin.x, origin.y);
