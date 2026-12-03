@@ -7,6 +7,7 @@ import { environmentAt, toHexNumber, type Environment } from '../env/environment
 import { tileToWorld, worldToTile } from '../iso';
 import { gridOf } from '../rules/placement';
 import { CABIN, isFloorItem, isWallItem, sceneOf, setFootprints, spriteKeyOf } from '../world/catalog';
+import { DEFAULT_LOOK, type Look } from '../world/cosmetics';
 import type { Grid } from '../world/grid';
 import type { VillageSource } from '../world/types';
 import type { PlacedObject, Scene, Tile, VillageState } from '../world/types';
@@ -83,6 +84,7 @@ export class VillageRenderer {
   private frontLayer = new Container(); // foreground snow
 
   private character!: Character;
+  private look: Look = DEFAULT_LOOK;
   private displays = new Map<string, Display>();
   private grid!: Grid;
   private state!: VillageState;
@@ -167,7 +169,7 @@ export class VillageRenderer {
     setFootprints(footprintsFrom(this.assets.manifest));
 
     const m = this.assets.manifest;
-    this.character = new Character(this.assets.character, m.character.anchor);
+    this.character = new Character(this.assets.character, m.character.anchor, this.assets.avatar, this.look);
 
     this.interiorBg.texture = this.pixel;
     this.interiorBg.tint = 0x1c1418;
@@ -274,6 +276,12 @@ export class VillageRenderer {
   /** Tile the character stands on (or is stepping onto). */
   characterTile(): Tile {
     return this.character.headingTile;
+  }
+
+  /** Dress the walking character. */
+  setLook(look: Look): void {
+    this.look = look;
+    this.character?.setLook(look);
   }
 
   getScene(): Scene {

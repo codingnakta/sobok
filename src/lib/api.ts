@@ -1,6 +1,7 @@
 // Typed calls to the database functions (supabase/migrations). Every rule runs there;
 // these wrappers only shape inputs and translate error codes into friendly Korean.
 import type { Tile, VillageState } from '@/game/world/types';
+import type { Look } from '@/game/world/cosmetics';
 import type { VillageLink } from './recent';
 import { supabaseBrowser } from './supabase/client';
 
@@ -22,6 +23,9 @@ export interface VillageView {
   acceptsRandom?: boolean;
   /** Owner only: the operator account (snowflakes never run out when gifting). */
   isAdmin?: boolean;
+  /** Owner only: the character's look and the clothes they own ("slot:key"). */
+  look?: Partial<Look>;
+  ownedCosmetics?: string[];
 }
 
 export interface MailboxMessage {
@@ -56,6 +60,7 @@ const ERROR_TEXT: Record<string, string> = {
   blocks_path: '여기에 두면 길이 막혀요.',
   out_of_bounds: '섬 밖에는 둘 수 없어요.',
   fixed: '옮길 수 없는 물건이에요.',
+  not_owned: '아직 갖고 있지 않은 옷이에요.',
   not_on_wall: '뒤쪽 벽에 붙은 칸 중 창문과 문이 없는 곳에 걸 수 있어요.',
   contact: '모르는 사람에게 보내는 편지에는 연락처나 링크를 적을 수 없어요.',
   no_receiver: '지금은 편지를 받을 마을이 없어요. 조금 뒤에 다시 보내 주세요.',
@@ -113,6 +118,9 @@ export const api = {
   recordVisit: (slug: string) => rpc<{ ok: boolean; error?: string; isFriend?: boolean }>('record_visit', { p_slug: slug }),
   setFriend: (slug: string, on: boolean) => rpc<{ ok: boolean; error?: string; isFriend?: boolean }>('set_friend', { p_slug: slug, p_on: on }),
   villageList: () => rpc<VillageLink[]>('village_list'),
+  randomVillage: (exclude: string | null) => rpc<{ slug: string; name: string } | null>('random_village', { p_exclude: exclude }),
+  buyCosmetic: (slot: string, key: string) => rpc<{ ok: boolean; error?: string; snowflakes?: number }>('buy_cosmetic', { p_slot: slot, p_key: key }),
+  setLook: (look: Look) => rpc<{ ok: boolean; error?: string; look?: Look }>('set_look', { p_look: look }),
   markRead: (id: string) => rpc<{ ok: boolean; error?: string }>('mark_read', { p_id: id }),
   hideMessage: (id: string, report: boolean) => rpc<{ ok: boolean; error?: string }>('hide_message', { p_id: id, p_report: report }),
 };
@@ -134,6 +142,8 @@ export function toVillageState(v: VillageView): VillageState {
     isPublic: v.isPublic,
     acceptsRandom: v.acceptsRandom,
     isAdmin: v.isAdmin,
+    look: v.look,
+    ownedCosmetics: v.ownedCosmetics,
   };
 }
 

@@ -2,6 +2,7 @@
 // Friend villages and villages you visited recently.
 import { useEffect, useState } from 'react';
 import type { VillageLink } from '@/lib/recent';
+import { useBlizzard } from './Blizzard';
 import PixelIcon from './PixelIcon';
 import s from './ui.module.css';
 
@@ -12,12 +13,15 @@ export interface FriendsActions {
   setFriend(slug: string, on: boolean): Promise<boolean>;
 }
 
-export default function FriendsSheet({ actions, myVillageHref, onClose, say }: {
+export default function FriendsSheet({ actions, myVillageHref, currentSlug, onClose, say }: {
   actions: FriendsActions;
   myVillageHref: string;
+  /** The village on screen (the blizzard goes somewhere else). */
+  currentSlug?: string;
   onClose(): void;
   say(t: string): void;
 }) {
+  const blizzard = useBlizzard(say, currentSlug);
   const [list, setList] = useState<VillageLink[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -59,7 +63,11 @@ export default function FriendsSheet({ actions, myVillageHref, onClose, say }: {
         <button className={`${s.button} ${s.small}`} onClick={onClose}>닫기</button>
       </div>
       <div className={s.scrollArea}>
-        {failed && <p className={s.error}>목록을 불러오지 못했어요.</p>}
+        <button className={`${s.button} ${s.primary}`} onClick={blizzard.ride} disabled={blizzard.riding}>
+          <PixelIcon name="snowflake" /> 눈보라 타고 아무 마을 가기
+        </button>
+        {blizzard.overlay}
+        {failed &&  <p className={s.error}>목록을 불러오지 못했어요.</p>}
         {!list && !failed && <p className={s.hint}>불러오는 중…</p>}
         {list && list.length === 0 && (
           <p className={s.hint}>아직 가 본 마을이 없어요. 친구가 보내 준 마을 링크를 열면 여기에 모여요.</p>

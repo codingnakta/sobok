@@ -1,3 +1,4 @@
+import type { Look, Slot } from './cosmetics';
 export type Tile = [number, number];
 export type Scene = 'outside' | 'cabin';
 
@@ -32,6 +33,9 @@ export interface VillageState {
   acceptsRandom?: boolean;
   /** Operator account: shown as unlimited snowflakes. */
   isAdmin?: boolean;
+  /** The owner's character and wardrobe ("slot:key" for bought things). */
+  look?: Partial<Look>;
+  ownedCosmetics?: string[];
   unlockAt?: string;
 }
 
@@ -47,4 +51,7 @@ export interface VillageSource {
   rotate(id: string, rot: number, standingOn?: Tile): Promise<{ ok: true } | { ok: false; message: string }>;
   /** Move a placed object to another tile in the same place. */
   move(id: string, at: Tile, standingOn?: Tile, rot?: number): Promise<{ ok: true } | { ok: false; message: string }>;
+  /** Dress-up (owner and demo). */
+  buyCosmetic?(slot: Slot, key: string): Promise<{ ok: true } | { ok: false; message: string }>;
+  saveLook?(look: Look): Promise<{ ok: true } | { ok: false; message: string }>;
 }

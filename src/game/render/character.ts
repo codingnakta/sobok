@@ -1,6 +1,7 @@
 // The visitor's character: walks tile to tile along a path and picks a facing.
 import { Container, Sprite, type Texture } from 'pixi.js';
 import { tileToWorld } from '../iso';
+import { DEFAULT_LOOK, layersOf, type Look } from '../world/cosmetics';
 import type { Tile } from '../world/types';
 import { ellipseTexture } from './pixels';
 
@@ -10,9 +11,11 @@ const SPEED = 2.4; // tiles per second
 
 export class Character {
   readonly node = new Container();
-  private body: Sprite;
+  private body = new Container();
+  private layers: { sprite: Sprite; frames: Texture[][] }[] = [];
   private shadow: Sprite;
-  private frames: Texture[][];
+  private avatar: Record<string, Texture[][]>;
+  private fallback: Texture[][];
   private anchor: [number, number];
   /** Continuous tile-space position of the feet (tile centre = i + 0.5). */
   pos = { i: 0, j: 0 };
@@ -22,14 +25,30 @@ export class Character {
   private animTime = 0;
   onArrive: (() => void) | null = null;
 
-  constructor(frames: Texture[][], anchor: [number, number]) {
-    this.frames = frames;
+  constructor(fallback: Texture[][], anchor: [number, number], avatar: Record<string, Texture[][]> = {}, look: Look = DEFAULT_LOOK) {
+    this.fallback = fallback;
+    this.avatar = avatar;
     this.anchor = anchor;
     this.shadow = new Sprite(ellipseTexture(4, 1));
     this.shadow.tint = 0x8ea2d2;
     this.shadow.alpha = 0.7;
-    this.body = new Sprite(frames[0][0]);
     this.node.addChild(this.shadow, this.body);
+    this.setLook(look);
+  }
+
+  /** Dress the character: one sprite per layer, hair tinted with its colour. */
+  setLook(look: Look): void {
+    this.body.removeChildren().forEach((c) => c.destroy());
+    const wanted = layersOf(look).filter((l) => this.avatar[l.name]);
+    this.layers = wanted.length
+      ? wanted.map((l) => {
+          const sprite = new Sprite(this.avatar[l.name][0][0]);
+          if (l.tint !== undefined) sprite.tint = l.tint;
+          return { sprite, frames: this.avatar[l.name] };
+        })
+      : [{ sprite: new Sprite(this.fallback[0][0]), frames: this.fallback }];
+    for (const l of this.layers) this.body.addChild(l.sprite);
+    this.showFrame();
   }
 
   place(t: Tile): void {
@@ -84,12 +103,15 @@ export class Character {
         this.pos = { i: this.pos.i + (di / dist) * step, j: this.pos.j + (dj / dist) * step };
       }
     }
-    const frames = this.frames[this.row];
-    let f: number;
-    if (this.path.length) f = 2 + (Math.floor(this.animTime * 8) % 4);
-    else f = animate ? Math.floor(this.animTime * 1.6) % 2 : 0;
-    this.body.texture = frames[f];
+    if (this.path.length) this.frame = 2 + (Math.floor(this.animTime * 8) % 4);
+    else this.frame = animate ? Math.floor(this.animTime * 1.6) % 2 : 0;
+    this.showFrame();
     this.sync();
+  }
+
+  private frame = 0;
+  private showFrame(): void {
+    for (const l of this.layers) l.sprite.texture = l.frames[this.row][this.frame];
   }
 
   private sync(): void {

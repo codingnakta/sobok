@@ -358,6 +358,51 @@ test('wall decorations hang on free back-wall spots and never block the floor', 
   as('owner', `select public.remove_object('${lamp.id}')`);
 });
 
+test('the character can be dressed in free or bought clothes', { skip }, () => {
+  const v0 = as('owner', 'select public.my_village()');
+  assert.deepEqual(v0.look, {});
+  assert.deepEqual(v0.ownedCosmetics, []);
+  // free things can be worn straight away
+  const free = { hair: 'short', hairColor: 'pink', top: 'coat_blue', hat: 'none' };
+  assert.deepEqual(as('owner', `select public.set_look('${JSON.stringify(free)}'::jsonb)`).look, free);
+  // bought things only after buying
+  const fancy = { hair: 'pigtails', hairColor: 'mint', top: 'hanbok', hat: 'crown' };
+  assert.equal(as('owner', `select public.set_look('${JSON.stringify(fancy)}'::jsonb)`).error, 'not_owned');
+  const before = as('owner', 'select public.my_village()').snowflakes;
+  for (const [slot, key] of [['hair', 'pigtails'], ['top', 'hanbok'], ['hat', 'crown']]) {
+    assert.equal(as('owner', `select public.buy_cosmetic('${slot}', '${key}')`).ok, true);
+  }
+  // buying twice costs nothing more
+  const again = as('owner', "select public.buy_cosmetic('hat', 'crown')");
+  assert.equal(again.snowflakes, before - 8 - 16 - 20);
+  assert.equal(as('owner', `select public.set_look('${JSON.stringify(fancy)}'::jsonb)`).ok, true);
+  const v = as('owner', 'select public.my_village()');
+  assert.deepEqual(v.look, fancy);
+  assert.deepEqual(v.ownedCosmetics, ['hair:pigtails', 'top:hanbok', 'hat:crown']);
+  // checks
+  assert.equal(as('owner', `select public.set_look('${JSON.stringify({ ...fancy, hairColor: 'plaid' })}'::jsonb)`).error, 'invalid_input');
+  assert.equal(as('owner', "select public.buy_cosmetic('hat', 'tiara')").error, 'not_for_sale');
+  assert.equal(as('friend', `select public.set_look('${JSON.stringify(fancy)}'::jsonb)`).error, 'not_owned');
+  assert.equal(as('stranger', "select public.buy_cosmetic('hat', 'crown')").error, 'no_village');
+  // visitors never see someone's look or wardrobe
+  assert.equal(as('friend', `select public.get_village('${v.slug}')`).look, undefined);
+});
+
+test('the blizzard lands in some other public village', { skip }, () => {
+  const ownerSlug = as('owner', 'select public.my_village()').slug;
+  const friendSlug = as('friend', 'select public.my_village()').slug;
+  for (let k = 0; k < 5; k++) {
+    // the owner never lands at home
+    assert.equal(as('owner', 'select public.random_village()').slug, friendSlug);
+  }
+  // anyone may ride, but not to the village they are already in
+  assert.equal(as('anon', `select public.random_village('${friendSlug}')`).slug, ownerSlug);
+  // villages that do not welcome strangers are skipped
+  as('friend', 'select public.update_village(null, null, null, false)');
+  assert.ok(!as('owner', 'select public.random_village()'));
+  as('friend', 'select public.update_village(null, null, null, true)');
+});
+
 test('deleting an account removes its village but keeps letters it sent', { skip }, () => {
   const strangerSent = Number(psql(dbUrl, "select count(*) from private.messages where sender_key = 'u:33333333-3333-3333-3333-333333333333'"));
   assert.ok(strangerSent > 0);

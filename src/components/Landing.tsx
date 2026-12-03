@@ -4,6 +4,7 @@ import { api, currentUser, signInWithKakao } from '@/lib/api';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import Countdown from './Countdown';
 import InstallHint from './InstallHint';
+import { useBlizzard } from './Blizzard';
 import PixelIcon from './PixelIcon';
 import VillageBackdrop from './VillageBackdrop';
 import s from './ui.module.css';
@@ -21,6 +22,7 @@ export default function Landing() {
   const [who, setWho] = useState<Who>({ state: 'loading' });
   const [error, setError] = useState<string | null>(null);
   const configured = isSupabaseConfigured();
+  const blizzard = useBlizzard((m) => setError(m));
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -69,11 +71,17 @@ export default function Landing() {
               </button>
             )}
             <a className={s.button} href="/letter">모르는 누군가에게 편지 보내기</a>
+            {configured && (
+              <button className={s.button} onClick={blizzard.ride} disabled={blizzard.riding}>
+                <PixelIcon name="snowflake" /> 눈보라 타고 아무 마을 구경하기
+              </button>
+            )}
             <a className={s.textLink} href="/demo">먼저 둘러보기</a>
             <a className={s.textLink} href="/privacy">개인정보 처리방침</a>
           </div>
         </div>
       </section>
+      {blizzard.overlay}
     </main>
   );
 }

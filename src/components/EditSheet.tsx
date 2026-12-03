@@ -4,6 +4,8 @@ import { refundFor } from '@/game/rules/placement';
 import { SPRITE_BASE } from '@/game/assets/paths';
 import type { PlacedObject, Scene } from '@/game/world/types';
 import PixelIcon from './PixelIcon';
+import Wardrobe, { type WardrobeActions } from './Wardrobe';
+import { useState } from 'react';
 import s from './ui.module.css';
 
 interface Props {
@@ -24,18 +26,37 @@ interface Props {
   onRemove(): void;
   onDeselect(): void;
   onDone(): void;
+  /** Character dress-up (owner and demo). */
+  wardrobe?: WardrobeActions;
+  say?(t: string): void;
 }
 
 export default function EditSheet(p: Props) {
+  const [tab, setTab] = useState<'place' | 'look'>('place');
   const shop = ITEMS.filter((i) => !i.fixed && i.price !== null && (i.scene ?? 'outside') === p.scene);
   return (
-    <div className={`${s.panel} ${s.sheet}`} role="dialog" aria-label="마을 꾸미기">
+    <div className={`${s.panel} ${s.sheet} ${tab === 'look' ? s.lookSheet : ''}`} role="dialog" aria-label="마을 꾸미기">
       <div className={s.sheetHead}>
-        <span className={s.sheetTitle}>{p.scene === 'cabin' ? '오두막 꾸미기' : '마을 꾸미기'}</span>
+        <span className={s.sheetTitle}>{tab === 'look' ? '캐릭터 꾸미기' : p.scene === 'cabin' ? '오두막 꾸미기' : '마을 꾸미기'}</span>
         <span className={s.price}><PixelIcon name="snowflake" /> {p.unlimited ? '∞' : p.snowflakes}</span>
         <button className={`${s.button} ${s.small}`} onClick={p.onDone}>완료</button>
       </div>
 
+      {p.wardrobe && (
+        <div className={s.sheetTabs} role="tablist">
+          <button role="tab" aria-selected={tab === 'place'} aria-pressed={tab === 'place'} className={s.chipButton} onClick={() => setTab('place')}>
+            {p.scene === 'cabin' ? '방 꾸미기' : '마을 꾸미기'}
+          </button>
+          <button role="tab" aria-selected={tab === 'look'} aria-pressed={tab === 'look'} className={s.chipButton}
+            onClick={() => { setTab('look'); p.onSelectItem(null); p.onDeselect(); }}>
+            캐릭터 꾸미기
+          </button>
+        </div>
+      )}
+
+      {tab === 'look' && p.wardrobe ? (
+        <Wardrobe a={p.wardrobe} say={p.say ?? (() => {})} />
+      ) : (<>
       {p.selectedObject ? (
         <SelectedObject obj={p.selectedObject} onRemove={p.onRemove} onDeselect={p.onDeselect} onRotate={p.onRotate} />
       ) : p.selectedItem && p.ghost ? (
@@ -79,6 +100,7 @@ export default function EditSheet(p: Props) {
           </button>
         ))}
       </div>
+      </>)}
     </div>
   );
 }

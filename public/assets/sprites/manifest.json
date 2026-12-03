@@ -5440,7 +5440,28 @@
       "down_right",
       "up_left",
       "up_right"
-    ]
+    ],
+    "layers": {
+      "body": "avatar_body.png",
+      "hair_short": "avatar_hair_short.png",
+      "hair_bob": "avatar_hair_bob.png",
+      "hair_bun": "avatar_hair_bun.png",
+      "hair_pigtails": "avatar_hair_pigtails.png",
+      "hair_long": "avatar_hair_long.png",
+      "top_coat_blue": "avatar_top_coat_blue.png",
+      "top_coat_red": "avatar_top_coat_red.png",
+      "top_sweater_green": "avatar_top_sweater_green.png",
+      "top_puffer_white": "avatar_top_puffer_white.png",
+      "top_santa_suit": "avatar_top_santa_suit.png",
+      "top_hanbok": "avatar_top_hanbok.png",
+      "hat_santa": "avatar_hat_santa.png",
+      "hat_beanie": "avatar_hat_beanie.png",
+      "hat_antlers": "avatar_hat_antlers.png",
+      "hat_earmuffs": "avatar_hat_earmuffs.png",
+      "hat_crown": "avatar_hat_crown.png",
+      "hat_bow": "avatar_hat_bow.png",
+      "hat_none": "avatar_hat_none.png"
+    }
   },
   "ornaments": {
     "red": {

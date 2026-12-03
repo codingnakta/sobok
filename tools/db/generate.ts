@@ -9,6 +9,7 @@ const items = read('src/config/items.json').items as { key: string; sprite: stri
 const manifest = read('public/assets/sprites/manifest.json');
 const starter = read('src/config/starter-village.json');
 const economy = read('src/config/economy.json');
+const cosmetics = read('src/config/cosmetics.json');
 const letters = read('src/config/letters.json');
 const filter = read('src/config/filter.json');
 const env = read('src/config/environment.json');
@@ -33,6 +34,11 @@ for (const it of items) {
   );
 }
 
+out.push('', '-- character dress-up');
+for (const c of cosmetics.items as { key: string; slot: string; price: number }[]) {
+  out.push(`insert into private.cosmetics (slot, key, price) values (${lit(c.slot)}, ${lit(c.key)}, ${c.price}) on conflict (slot, key) do update set price = excluded.price;`);
+}
+
 out.push('', '-- starter layout for new villages', 'truncate private.starter_objects;');
 for (const [scene, objs] of [['outside', starter.objects], ['cabin', starter.cabin.objects]] as const) {
   for (const o of objs as { item: string; at: [number, number] }[]) {
@@ -47,6 +53,7 @@ const settings: Record<string, unknown> = {
   starter_village: { size: starter.size, spawn: starter.spawn },
   cabin: { size: starter.cabin.size, spawn: starter.cabin.spawn, wallSlots: starter.cabin.wallSlots },
   unlock_at: env.christmas,
+  cosmetics: { default: cosmetics.default, hairColors: cosmetics.hairColors.map((c: { key: string }) => c.key) },
 };
 for (const [k, v] of Object.entries(settings)) {
   out.push(`insert into private.settings (key, value) values (${lit(k)}, ${json(v)}) on conflict (key) do update set value = excluded.value;`);

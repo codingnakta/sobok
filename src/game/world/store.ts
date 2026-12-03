@@ -4,6 +4,7 @@ import letters from '@/config/letters.json';
 import { ECONOMY, footprintOf, item, sceneOfItem } from './catalog';
 import { PLACE_ERROR_TEXT, checkPlacement, refundFor } from '../rules/placement';
 import type { PlaceResult, PlacedObject, RemoveResult, Tile, VillageSource, VillageState } from './types';
+import { cosmetic, isOwned, type Look, type Slot } from './cosmetics';
 import { CHRISTMAS, now } from '../env/clock';
 import type { Mailbox, MailboxMessage } from '@/lib/api';
 
@@ -166,6 +167,23 @@ export class LocalVillageStore implements VillageSource {
     const count = Math.max(0, n);
     this.set({ ...this.state, messageCount: count, ornaments: demoOrnaments(count) });
   }
+  async buyCosmetic(slot: Slot, key: string): Promise<{ ok: true } | { ok: false; message: string }> {
+    const def = cosmetic(slot, key);
+    if (!def) return { ok: false, message: '살 수 없는 옷이에요.' };
+    const owned = this.state.ownedCosmetics ?? [];
+    if (isOwned(slot, key, owned)) return { ok: true };
+    if (this.state.snowflakes < def.price) return { ok: false, message: PLACE_ERROR_TEXT.not_enough };
+    this.set({ ...this.state, snowflakes: this.state.snowflakes - def.price, ownedCosmetics: [...owned, `${slot}:${key}`] });
+    return { ok: true };
+  }
+
+  async saveLook(look: Look): Promise<{ ok: true } | { ok: false; message: string }> {
+    const owned = this.state.ownedCosmetics ?? [];
+    if (!(['hair', 'top', 'hat'] as const).every((s) => isOwned(s, look[s], owned))) return { ok: false, message: '아직 갖고 있지 않은 옷이에요.' };
+    this.set({ ...this.state, look });
+    return { ok: true };
+  }
+
   addSnowflakes(n: number): void {
     this.set({ ...this.state, snowflakes: Math.max(0, this.state.snowflakes + n) });
   }

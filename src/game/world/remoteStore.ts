@@ -4,6 +4,7 @@ import { api, errorText, toVillageState } from '@/lib/api';
 import { checkPlacement, PLACE_ERROR_TEXT } from '../rules/placement';
 import { sceneOfItem } from './catalog';
 import type { PlaceResult, RemoveResult, Tile, VillageSource, VillageState } from './types';
+import type { Look, Slot } from './cosmetics';
 
 const POLL_MS = 45_000;
 
@@ -103,6 +104,30 @@ export class RemoteVillageStore implements VillageSource {
       const r = await api.moveObject(id, at, turn);
       if (!r.ok) return { ok: false, message: errorText(r.error) };
       this.set({ ...this.state, objects: this.state.objects.map((x) => (x.id === id ? { ...x, at, rot: turn } : x)) });
+      return { ok: true };
+    } catch {
+      return { ok: false, message: errorText(undefined) };
+    }
+  }
+
+  async buyCosmetic(slot: Slot, key: string): Promise<{ ok: true } | { ok: false; message: string }> {
+    try {
+      const r = await api.buyCosmetic(slot, key);
+      if (!r.ok) return { ok: false, message: errorText(r.error) };
+      const owned = this.state.ownedCosmetics ?? [];
+      const tag = `${slot}:${key}`;
+      this.set({ ...this.state, snowflakes: r.snowflakes ?? this.state.snowflakes, ownedCosmetics: owned.includes(tag) ? owned : [...owned, tag] });
+      return { ok: true };
+    } catch {
+      return { ok: false, message: errorText(undefined) };
+    }
+  }
+
+  async saveLook(look: Look): Promise<{ ok: true } | { ok: false; message: string }> {
+    try {
+      const r = await api.setLook(look);
+      if (!r.ok) return { ok: false, message: errorText(r.error) };
+      this.set({ ...this.state, look: r.look ?? look });
       return { ok: true };
     } catch {
       return { ok: false, message: errorText(undefined) };

@@ -27,7 +27,7 @@ export interface ObjectSprite {
 export interface SpriteManifest {
   version: number;
   objects: Record<string, ObjectSprite>;
-  character: { file: string; frame: [number, number]; anchor: [number, number]; frames: string[]; rows: string[] };
+  character: { file: string; frame: [number, number]; anchor: [number, number]; frames: string[]; rows: string[]; layers?: Record<string, string> };
   ornaments: Record<string, LayerRef>;
   star: LayerRef;
 }
@@ -43,8 +43,10 @@ export interface LoadedTexture {
 export interface Assets {
   manifest: SpriteManifest;
   get(file: string): LoadedTexture;
-  /** character[row][frame] */
+  /** character[row][frame] (the default look in one sheet) */
   character: Texture[][];
+  /** Character layers by name (body, hair_*, top_*, hat_*): [row][frame] */
+  avatar: Record<string, Texture[][]>;
 }
 
 
@@ -76,19 +78,25 @@ export async function loadAssets(): Promise<Assets> {
   for (const o of Object.values(manifest.ornaments)) files.add(o.file);
   files.add(manifest.star.file);
   files.add(manifest.character.file);
+  for (const f of Object.values(manifest.character.layers ?? {})) files.add(f);
 
   const loaded = new Map<string, LoadedTexture>();
   await Promise.all([...files].map(async (f) => loaded.set(f, await loadImage(f))));
 
-  const sheet = loaded.get(manifest.character.file)!;
   const [fw, fh] = manifest.character.frame;
-  const character = manifest.character.rows.map((_, r) =>
-    manifest.character.frames.map((_, f) => new Texture({ source: sheet.texture.source, frame: new Rectangle(f * fw, r * fh, fw, fh) })),
-  );
+  const cut = (file: string) => {
+    const sheet = loaded.get(file)!;
+    return manifest.character.rows.map((_, r) =>
+      manifest.character.frames.map((_, f) => new Texture({ source: sheet.texture.source, frame: new Rectangle(f * fw, r * fh, fw, fh) })),
+    );
+  };
+  const character = cut(manifest.character.file);
+  const avatar = Object.fromEntries(Object.entries(manifest.character.layers ?? {}).map(([name, file]) => [name, cut(file)]));
 
   return {
     manifest,
     character,
+    avatar,
     get(file) {
       const t = loaded.get(file);
       if (!t) throw new Error(`asset not loaded: ${file}`);

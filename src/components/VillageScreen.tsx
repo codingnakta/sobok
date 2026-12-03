@@ -25,6 +25,8 @@ import RevealOverlay from './RevealOverlay';
 import PixelIcon from './PixelIcon';
 import SettingsSheet, { type Settings } from './SettingsSheet';
 import FriendsSheet, { type FriendsActions } from './FriendsSheet';
+import { normalizeLook, type Look } from '@/game/world/cosmetics';
+import type { WardrobeActions } from './Wardrobe';
 import GiftSheet, { type GiftActions } from './GiftSheet';
 import SendSheet from './SendSheet';
 import ShareSheet from './ShareSheet';
@@ -79,6 +81,8 @@ export interface VillageScreenProps {
   friends?: FriendsActions;
   /** Visitor: whether this village is already a friend. */
   isFriend?: boolean;
+  /** Visitor: how the viewer's own character looks. */
+  viewerLook?: Look;
 }
 
 export default function VillageScreen(props: VillageScreenProps) {
@@ -226,6 +230,28 @@ export default function VillageScreen(props: VillageScreenProps) {
     return () => { ro.disconnect(); window.removeEventListener('resize', update); };
   }, [ready, sheet]);
 
+  // the walking character: the owner's look (or the visitor's own), or a look being tried on
+  const lookKey = JSON.stringify(mode === 'visitor' ? props.viewerLook ?? null : state.look ?? null);
+  const savedLook = useMemo(() => normalizeLook(JSON.parse(lookKey)), [lookKey]);
+  const [previewLook, setPreviewLook] = useState<Look | null>(null);
+  useEffect(() => { renderer.current?.setLook(previewLook ?? savedLook); }, [previewLook, savedLook, ready]);
+  useEffect(() => { if (sheet !== 'edit') setPreviewLook(null); }, [sheet]);
+  const wardrobe: WardrobeActions | undefined = mode !== 'visitor' && store.buyCosmetic && store.saveLook
+    ? {
+        look: savedLook,
+        owned: state.ownedCosmetics ?? [],
+        snowflakes: state.snowflakes,
+        unlimited: !!state.isAdmin,
+        preview: setPreviewLook,
+        buy: (slot, key) => store.buyCosmetic!(slot, key),
+        wear: async (l) => {
+          const r = await store.saveLook!(l);
+          if (r.ok) setPreviewLook(null);
+          return r;
+        },
+      }
+    : undefined;
+
   // visitor: add this village to friends
   const [friend, setFriend] = useState(!!props.isFriend);
   useEffect(() => setFriend(!!props.isFriend), [props.isFriend]);
@@ -237,6 +263,17 @@ export default function VillageScreen(props: VillageScreenProps) {
     if (!ok) { setFriend(!on); say('잠시 문제가 생겼어요. 다시 시도해 주세요.'); return; }
     say(on ? '친구 마을에 추가했어요. 위의 친구 버튼에서 언제든 찾아올 수 있어요.' : '친구 마을에서 뺐어요.');
   };
+
+  // arrived by blizzard: say where we landed, then tidy the address
+  useEffect(() => {
+    if (!ready || typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('via') !== 'blizzard') return;
+    url.searchParams.delete('via');
+    window.history.replaceState(null, '', url.pathname + url.search);
+    say(`눈보라를 타고 ${state.name}에 도착했어요!`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
 
   // owner: tell about gifts that arrived while away
   const loadNotices = props.loadNotices;
@@ -513,6 +550,8 @@ export default function VillageScreen(props: VillageScreenProps) {
             onConfirm={confirmPlace}
             onRotate={rotate}
             canTurnGhost={canTurnGhost}
+            wardrobe={wardrobe}
+            say={say}
             selectedObject={selectedObject}
             onRemove={removeSelected}
             onDeselect={() => setSelectedId(null)}
@@ -546,7 +585,7 @@ export default function VillageScreen(props: VillageScreenProps) {
 
         {sheet === 'send' && <SendSheet onClose={() => setSheet('none')} />}
         {sheet === 'friends' && props.friends && (
-          <FriendsSheet actions={props.friends} myVillageHref={myVillageHref} onClose={() => setSheet('none')} say={say} />
+          <FriendsSheet actions={props.friends} myVillageHref={myVillageHref} currentSlug={state.slug} onClose={() => setSheet('none')} say={say} />
         )}
         {sheet === 'gift' && props.gift && (
           <GiftSheet to={state.ownerNickname ?? state.name} actions={props.gift} onClose={() => setSheet('none')} say={say} />

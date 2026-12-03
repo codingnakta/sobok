@@ -1,0 +1,34 @@
+{
+  "default": { "hair": "short", "hairColor": "brown", "top": "coat_blue", "hat": "santa" },
+  "hairColors": [
+    { "key": "brown", "name": "갈색", "color": "#8a4a34" },
+    { "key": "black", "name": "검정", "color": "#3c3448" },
+    { "key": "blonde", "name": "금발", "color": "#f0c060" },
+    { "key": "ginger", "name": "주황", "color": "#e0703a" },
+    { "key": "pink", "name": "분홍", "color": "#f58fb0" },
+    { "key": "silver", "name": "은색", "color": "#d4d8e8" },
+    { "key": "mint", "name": "민트", "color": "#7fd6c0" }
+  ],
+  "items": [
+    { "key": "short", "slot": "hair", "name": "짧은 머리", "price": 0 },
+    { "key": "bob", "slot": "hair", "name": "단발", "price": 6 },
+    { "key": "bun", "slot": "hair", "name": "똥머리", "price": 6 },
+    { "key": "pigtails", "slot": "hair", "name": "양갈래", "price": 8 },
+    { "key": "long", "slot": "hair", "name": "긴 머리", "price": 8 },
+
+    { "key": "coat_blue", "slot": "top", "name": "파란 코트", "price": 0 },
+    { "key": "coat_red", "slot": "top", "name": "빨간 코트", "price": 6 },
+    { "key": "sweater_green", "slot": "top", "name": "눈꽃 스웨터", "price": 9 },
+    { "key": "puffer_white", "slot": "top", "name": "하얀 패딩", "price": 12 },
+    { "key": "santa_suit", "slot": "top", "name": "산타 옷", "price": 16 },
+    { "key": "hanbok", "slot": "top", "name": "색동 한복", "price": 16 },
+
+    { "key": "santa", "slot": "hat", "name": "산타 모자", "price": 0, "coversTop": true },
+    { "key": "none", "slot": "hat", "name": "모자 없음", "price": 0 },
+    { "key": "bow", "slot": "hat", "name": "리본 핀", "price": 3 },
+    { "key": "beanie", "slot": "hat", "name": "털모자", "price": 6, "coversTop": true },
+    { "key": "earmuffs", "slot": "hat", "name": "귀마개", "price": 7 },
+    { "key": "antlers", "slot": "hat", "name": "루돌프 머리띠", "price": 10 },
+    { "key": "crown", "slot": "hat", "name": "왕관", "price": 20 }
+  ]
+}

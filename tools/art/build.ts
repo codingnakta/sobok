@@ -9,7 +9,25 @@ import { readFileSync } from 'node:fs';
 import { paletteSize } from '../pixel/palette.ts';
 import { ALL_OBJECTS, island, type ObjectRecipe } from './objects.ts';
 import { INTERIOR_OBJECTS, room } from './interior.ts';
-import { CHARACTER_FRAME_NAMES, ORNAMENT_COLORS, characterFrames, ornament, star } from './pixelmaps.ts';
+import { CHARACTER_FRAME_NAMES, ORNAMENT_COLORS, ornament, star } from './pixelmaps.ts';
+import { avatarLayers } from './avatar.ts';
+import { rgb } from '../pixel/palette.ts';
+
+const cosmetics = JSON.parse(readFileSync('src/config/cosmetics.json', 'utf8'));
+
+/** Multiply every pixel by a colour (how the game tints the grey hair). */
+function multiplyColor(src: Img, c: [number, number, number]): Img {
+  const out = new Img(src.w, src.h);
+  for (let k = 0; k < src.w * src.h; k++) {
+    if (src.data[k * 4 + 3] === 0) continue;
+    out.set(k % src.w, Math.floor(k / src.w), [
+      Math.round((src.data[k * 4] * c[0]) / 255),
+      Math.round((src.data[k * 4 + 1] * c[1]) / 255),
+      Math.round((src.data[k * 4 + 2] * c[2]) / 255),
+    ]);
+  }
+  return out;
+}
 
 const OUT = 'public/assets/sprites';
 
@@ -136,13 +154,31 @@ export function buildAll(): Record<string, unknown> {
     console.log(`${r.key.padEnd(14)} ${out.bounds.w}x${out.bounds.h}  ${Date.now() - t0}ms`);
   }
 
-  // character sheet: rows = down-left, down-right, up-left, up-right
-  const front = characterFrames('front');
-  const back = characterFrames('back');
-  const rows = [front, front.map(flipX), back.map(flipX), back];
-  const sheet = new Img(16 * front.length, 24 * rows.length);
-  rows.forEach((row, ry) => row.forEach((f, fx) => blit(sheet, f, fx * 16, ry * 24)));
-  sheet.save(`${OUT}/character.png`);
+  // character sheets, one per layer: rows = down-left, down-right, up-left, up-right
+  const sheetOf = (front: Img[], back: Img[]): Img => {
+    const rows = [front, front.map(flipX), back.map(flipX), back];
+    const sheet = new Img(16 * front.length, 24 * rows.length);
+    rows.forEach((row, ry) => row.forEach((f, fx) => blit(sheet, f, fx * 16, ry * 24)));
+    return sheet;
+  };
+  const layers: Record<string, string> = {};
+  const layerSheets: Record<string, Img> = {};
+  for (const l of avatarLayers()) {
+    const sheet = sheetOf(l.front, l.back);
+    layerSheets[l.name] = sheet;
+    layers[l.name] = `avatar_${l.name}.png`;
+    sheet.save(`${OUT}/${layers[l.name]}`);
+  }
+  // the default look as one sheet (link previews and anything that wants a single image)
+  const look = cosmetics.default;
+  const hairColor = rgb(cosmetics.hairColors.find((c: { key: string }) => c.key === look.hairColor)!.color);
+  const composite = new Img(layerSheets.body.w, layerSheets.body.h);
+  for (const name of ['body', `top_${look.top}`, `hair_${look.hair}`, `hat_${look.hat}`]) {
+    const src = layerSheets[name];
+    const tinted = name.startsWith('hair_') ? multiplyColor(src, hairColor) : src;
+    blit(composite, tinted, 0, 0);
+  }
+  composite.save(`${OUT}/character.png`);
 
   const orn: Record<string, LayerEntry> = {};
   for (const c of Object.keys(ORNAMENT_COLORS) as (keyof typeof ORNAMENT_COLORS)[]) {
@@ -160,6 +196,7 @@ export function buildAll(): Record<string, unknown> {
       anchor: [8, 23],
       frames: CHARACTER_FRAME_NAMES,
       rows: ['down_left', 'down_right', 'up_left', 'up_right'],
+      layers,
     },
     ornaments: orn,
     star: save(star(), 'star.png', [3, 3]),

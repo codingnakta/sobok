@@ -767,3 +767,81 @@ a.button {
   background: var(--gold);
   font-weight: 700;
 }
+
+/* character dress-up */
+.wardrobe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.thumbLook {
+  height: 48px;
+}
+.wardrobeTop {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.avatarStage {
+  flex: none;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  background: linear-gradient(#c9d9f0, #eef3fb);
+}
+.wardrobeInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.colorRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0;
+}
+.colorSwatch {
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+.colorSwatch[aria-pressed='true'] {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+}
+.sheetTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.lookSheet {
+  max-height: min(68dvh, 600px);
+}
+
+/* blizzard ride */
+.blizzard {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+}
+.blizzardCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.blizzardText {
+  position: relative;
+  margin: 0;
+  padding: 8px 14px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-weight: 700;
+}

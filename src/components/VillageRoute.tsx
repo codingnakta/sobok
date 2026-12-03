@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { setServerOffset } from '@/game/env/clock';
 import { RemoteVillageStore } from '@/game/world/remoteStore';
 import { api, currentUser, errorText, kakaoNickname, signOut, toVillageState } from '@/lib/api';
+import { normalizeLook, type Look } from '@/game/world/cosmetics';
 import type { FriendsActions } from './FriendsSheet';
 import type { GiftActions } from './GiftSheet';
 import { localRecent, rememberVisit } from '@/lib/recent';
@@ -19,6 +20,7 @@ interface Loaded {
   mySlug: string | null;
   myBalance: number;
   myAdmin: boolean;
+  myLook: Look | undefined;
   senderName: string;
 }
 
@@ -48,6 +50,7 @@ export default function VillageRoute({ slug }: { slug: string }) {
           mySlug: mine?.slug ?? null,
           myBalance: mine?.snowflakes ?? 0,
           myAdmin: !!mine?.isAdmin,
+          myLook: mine ? normalizeLook(mine.look) : undefined,
           senderName: mine?.nickname ?? kakaoNickname(user),
         });
       } catch {
@@ -159,6 +162,7 @@ export default function VillageRoute({ slug }: { slug: string }) {
       gift={gift}
       friends={friends}
       isFriend={isFriend}
+      viewerLook={loaded.myLook}
       loadNotices={loaded.isOwner ? loadNotices : undefined}
     />
   );
