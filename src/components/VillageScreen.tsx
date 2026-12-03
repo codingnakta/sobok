@@ -10,7 +10,7 @@ import type { Environment } from '@/game/env/environment';
 import { VillageRenderer, type WallSpot } from '@/game/render/VillageRenderer';
 import { STORY, composeStory } from '@/game/render/story';
 import { PLACE_ERROR_TEXT, checkPlacement, inStorage, pendingCost, wallRotFor } from '@/game/rules/placement';
-import { cabinOf, isWallItem, item, layerOf } from '@/game/world/catalog';
+import { cabinOf, isBrush, isWallItem, item, layerOf, sceneOf } from '@/game/world/catalog';
 import { LocalVillageStore } from '@/game/world/store';
 import type { PlacedObject, Scene, Tile, VillageSource } from '@/game/world/types';
 import type { Mailbox, MailboxMessage } from '@/lib/api';
@@ -199,6 +199,8 @@ export default function VillageScreen(props: VillageScreenProps) {
   handlers.current.onEditTap = (tile, id, wall) => {
     // moving the door and windows: only taps on the walls count
     if (layoutMode) { if (wall) void tapWall(wall); return; }
+    // paths: every tap lays one tile (or takes back one just laid)
+    if (selectedItem && isBrush(selectedItem)) { if (tile) void brushAt(selectedItem, tile); return; }
     // carrying furniture over a rug or pond: the tap means "put it here", not "pick up the rug"
     const hit = id ? state.objects.find((o) => o.id === id) : null;
     const carrying = selectedItem ?? state.objects.find((o) => o.id === selectedId)?.item ?? null;
@@ -425,7 +427,7 @@ export default function VillageScreen(props: VillageScreenProps) {
 
   const ghostError = useMemo(() => {
     if (!selectedItem || !ghostAt) return null;
-    const err = checkPlacement(state, selectedItem, ghostAt, renderer.current?.characterTile(), placeRot);
+    const err = checkPlacement(state, selectedItem, ghostAt, undefined, placeRot);
     return err ? PLACE_ERROR_TEXT[err] : null;
   }, [state, selectedItem, ghostAt, placeRot]);
 
@@ -441,11 +443,24 @@ export default function VillageScreen(props: VillageScreenProps) {
     if (!selectedItem || !ghostAt || busy) return;
     setBusy(true);
     const fromStorage = inStorage(state, selectedItem) > 0;
-    const res = await store.place(selectedItem, ghostAt, renderer.current?.characterTile(), placeRot);
+    const res = await store.place(selectedItem, ghostAt, undefined, placeRot);
     setBusy(false);
     if (!res.ok) { say(res.message); return; }
     say(fromStorage ? `보관함에서 ${eulReul(item(selectedItem).name)} 꺼내 놓았어요.` : `${eulReul(item(selectedItem).name)} 놓았어요. 완료를 누르면 한꺼번에 사요.`);
     setGhostAt(null);
+  };
+
+  const brushAt = async (key: string, at: Tile) => {
+    if (busy) return;
+    const same = state.objects.find((o) => o.item === key && sceneOf(o) === scene && o.at[0] === at[0] && o.at[1] === at[1]);
+    if (same) {
+      if (same.pending) await store.remove(same.id);
+      return;
+    }
+    setBusy(true);
+    const res = await store.place(key, at, undefined, 0);
+    setBusy(false);
+    if (!res.ok) say(res.message);
   };
 
   const rotate = async () => {
@@ -453,7 +468,7 @@ export default function VillageScreen(props: VillageScreenProps) {
       const o = state.objects.find((x) => x.id === selectedId);
       if (!o || busy) return;
       setBusy(true);
-      const res = await store.rotate(selectedId, ((o.rot ?? 0) + 1) % 4, renderer.current?.characterTile());
+      const res = await store.rotate(selectedId, ((o.rot ?? 0) + 1) % 4, undefined);
       setBusy(false);
       if (!res.ok) say(res.message);
       return;
@@ -468,7 +483,7 @@ export default function VillageScreen(props: VillageScreenProps) {
     if (!o) return;
     const rot = isWallItem(o.item) ? wallRotFor(state, to, o.rot ?? 0) ?? undefined : undefined;
     setBusy(true);
-    const res = await store.move(selectedId, to, renderer.current?.characterTile(), rot);
+    const res = await store.move(selectedId, to, undefined, rot);
     setBusy(false);
     if (!res.ok) { say(res.message); return; }
     say(`${eulReul(item(o.item).name)} 옮겼어요.`);

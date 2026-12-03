@@ -20,6 +20,8 @@ export interface ItemDef {
   rotatable?: boolean;
   /** Paid in bread (friends' hearts) instead of snowflakes. */
   currency?: 'snow' | 'bread';
+  /** Laid tile by tile: every tap puts one down straight away (paths). */
+  brush?: boolean;
 }
 
 export const ITEMS: ItemDef[] = items.items as ItemDef[];
@@ -94,6 +96,8 @@ export function footprintOf(itemKey: string, rot = 0): Tile {
   if (!fp) throw new Error(`no footprint for ${itemKey}`);
   return fp;
 }
+
+export const isBrush = (key: string): boolean => !!item(key).brush;
 
 export const paidInBread = (key: string): boolean => item(key).currency === 'bread';
 

@@ -242,9 +242,25 @@ export class VillageRenderer {
   }
 
   setMode(mode: 'play' | 'edit'): void {
+    const was = this.mode;
     this.mode = mode;
     this.gridOverlay.visible = mode === 'edit' || this.settings.showGrid;
-    if (mode === 'play') this.setGhost(null);
+    // while decorating the character steps aside, so every tile can be used
+    this.character.node.visible = mode !== 'edit';
+    if (mode === 'edit' && was !== 'edit') this.character.place(this.character.headingTile);
+    if (mode === 'play') {
+      this.setGhost(null);
+      if (was === 'edit') {
+        // something may now stand where the character was
+        const at = this.character.headingTile;
+        if (!this.grid.free(at[0], at[1])) this.character.place(this.nearestFree(at));
+      }
+    }
+  }
+
+  private nearestFree(want: Tile): Tile {
+    if (this.grid.free(want[0], want[1])) return want;
+    return this.grid.freeTiles().sort((a, b) => Math.hypot(a[0] - want[0], a[1] - want[1]) - Math.hypot(b[0] - want[0], b[1] - want[1]))[0] ?? want;
   }
 
   /** Preview of an item about to be placed. */
@@ -323,9 +339,7 @@ export class VillageRenderer {
     this.selectMark.visible = false;
     this.sync(this.store.get(), true);
     const want = scene === 'cabin' ? cabinOf(this.store.get().cabin).spawn : this.outsideTile ?? this.store.get().spawn;
-    const spot = this.grid.free(want[0], want[1])
-      ? want
-      : this.grid.freeTiles().sort((a, b) => Math.hypot(a[0] - want[0], a[1] - want[1]) - Math.hypot(b[0] - want[0], b[1] - want[1]))[0] ?? want;
+    const spot = this.nearestFree(want);
     this.character.place(spot);
     this.character.face(scene === 'cabin' ? [spot[0], spot[1] + 1] : [spot[0] + 1, spot[1]]);
     this.bg.container.visible = scene === 'outside';

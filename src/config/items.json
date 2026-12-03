@@ -175,21 +175,24 @@
       "sprite": "stone_path",
       "name": "돌길",
       "price": 1,
-      "layer": "floor"
+      "layer": "floor",
+      "brush": true
     },
     {
       "key": "grass_path",
       "sprite": "grass_path",
       "name": "잔디길",
       "price": 1,
-      "layer": "floor"
+      "layer": "floor",
+      "brush": true
     },
     {
       "key": "dirt_path",
       "sprite": "dirt_path",
       "name": "흙길",
       "price": 1,
-      "layer": "floor"
+      "layer": "floor",
+      "brush": true
     },
     {
       "key": "birdhouse",

@@ -154,6 +154,8 @@ export default function EditSheet(p: Props) {
         <span className={s.hint}>
           {isWallItem(p.selectedItem)
             ? '뒤쪽 벽에 붙은 바닥 칸을 누르면 그 벽에 걸려요.'
+            : item(p.selectedItem).brush
+            ? '칸을 톡톡 누르는 대로 바로 깔려요. 방금 깐 칸을 다시 누르면 지워져요.'
             : `${p.scene === 'cabin' ? '방' : '섬'}에서 놓을 곳을 눌러 주세요.`}
         </span>
       ) : null}
