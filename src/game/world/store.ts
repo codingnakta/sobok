@@ -4,6 +4,15 @@ import letters from '@/config/letters.json';
 import { ECONOMY, footprintOf, item } from './catalog';
 import { PLACE_ERROR_TEXT, checkPlacement, refundFor } from '../rules/placement';
 import type { PlaceResult, PlacedObject, RemoveResult, Tile, VillageSource, VillageState } from './types';
+import { CHRISTMAS, now } from '../env/clock';
+import type { Mailbox, MailboxMessage } from '@/lib/api';
+
+/** Sample letters so the demo can show what Christmas morning looks like. */
+const SAMPLE_LETTERS: Omit<MailboxMessage, 'id' | 'createdAt'>[] = [
+  { senderName: '눈사람 친구', content: '올해도 함께해 줘서 고마워! 내년에도 따뜻한 일만 가득하길 바라.', decoration: 'star', kind: '감사 인사', source: 'link', isRead: false },
+  { senderName: null, content: '메리 크리스마스! 네 마을에 불빛이 하나 더 켜졌으면 해서 왔어.', decoration: 'bell', kind: '크리스마스 인사', source: 'link', isRead: false },
+  { senderName: '산타', content: '새해에는 하고 싶은 일 다 이루자. 응원할게!', decoration: 'gift_red', kind: '새해 소원', source: 'link', isRead: false },
+];
 
 const KEY = 'sobok.prototype.village.v2';
 const DECORATIONS = letters.decorations.map((d) => d.key);
@@ -29,6 +38,7 @@ let nextId = Date.now();
 
 export class LocalVillageStore implements VillageSource {
   private state: VillageState;
+  private letters: MailboxMessage[] = SAMPLE_LETTERS.map((l, k) => ({ ...l, id: `sample${k}`, createdAt: new Date(2026, 11, 20 + k).toISOString() }));
   private listeners = new Set<() => void>();
   private persist: boolean;
 
@@ -93,6 +103,37 @@ export class LocalVillageStore implements VillageSource {
       snowflakes: this.state.snowflakes + refund,
     });
     return { ok: true, refund };
+  }
+
+  /** Demo mailbox: locked until Christmas on this device's (or the test panel's) clock. */
+  async mailbox(): Promise<Mailbox> {
+    const t = now();
+    const base = { unlockAt: CHRISTMAS.toISOString(), serverTime: t.toISOString(), count: this.state.messageCount };
+    if (t < CHRISTMAS) return { locked: true, ...base };
+    return { locked: false, ...base, messages: this.letters };
+  }
+
+  /** Demo: keep a letter written in the demo so it shows up on Christmas. */
+  keepLetter(l: { senderName: string; content: string; anonymous: boolean; decoration: string; kind: string | null }): void {
+    this.letters.push({
+      id: `demo${Date.now()}`,
+      senderName: l.anonymous ? null : l.senderName,
+      content: l.content,
+      decoration: l.decoration,
+      kind: l.kind,
+      source: 'link',
+      isRead: false,
+      createdAt: new Date().toISOString(),
+    });
+    this.addMessages(1);
+  }
+
+  async markRead(id: string): Promise<void> {
+    this.letters = this.letters.map((m) => (m.id === id ? { ...m, isRead: true } : m));
+  }
+
+  async hideMessage(id: string): Promise<void> {
+    this.letters = this.letters.filter((m) => m.id !== id);
   }
 
   // ---- test helpers (dev panel)

@@ -56,6 +56,11 @@ export default function VillageRoute({ slug }: { slug: string }) {
   }, [slug, store]);
 
   const loadMailbox = useCallback(() => api.mailbox(), []);
+  const markRead = useCallback(async (id: string) => { await api.markRead(id).catch(() => null); }, []);
+  const hideMessage = useCallback(async (id: string, report: boolean) => {
+    const r = await api.hideMessage(id, report).catch(() => null);
+    return !!r?.ok;
+  }, []);
 
   if (loaded === 'loading') return <div className={s.loading}>마을에 눈이 쌓이는 중…</div>;
   if (loaded === 'missing' || loaded === 'error') {
@@ -81,6 +86,8 @@ export default function VillageRoute({ slug }: { slug: string }) {
       store={loaded.store}
       sendLetter={sendLetter}
       loadMailbox={loadMailbox}
+      markRead={markRead}
+      hideMessage={hideMessage}
       myVillageHref={loaded.mySlug ? `/v/${loaded.mySlug}` : '/create'}
       myVillageLabel={loaded.mySlug ? '내 마을 가기' : '내 마을 만들기'}
       defaultSenderName={loaded.senderName}

@@ -82,6 +82,8 @@ export const api = {
       p_kind: l.kind ?? null,
     }),
   mailbox: () => rpc<Mailbox | null>('mailbox'),
+  markRead: (id: string) => rpc<{ ok: boolean; error?: string }>('mark_read', { p_id: id }),
+  hideMessage: (id: string, report: boolean) => rpc<{ ok: boolean; error?: string }>('hide_message', { p_id: id, p_report: report }),
 };
 
 export function toVillageState(v: VillageView): VillageState {

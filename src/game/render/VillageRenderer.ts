@@ -111,6 +111,9 @@ export class VillageRenderer {
   private smoke: Smoke[] = [];
   private smokeTimer = 0;
   private sparkles: { s: Sprite; vx: number; vy: number; age: number; life: number }[] = [];
+  /** Christmas reveal: lights switch on one by one, nearest the wish tree first. */
+  private reveal: { start: number; delays: Map<string, number> } | null = null;
+  private static readonly REVEAL_HOLD = 25;
   private pixel = solidTexture(1, 1);
   private settings: RendererSettings = { snow: true, reducedMotion: false, showGrid: false, follow: true };
 
@@ -259,6 +262,20 @@ export class VillageRenderer {
   /** Tile the character stands on (or is stepping onto). */
   characterTile(): Tile {
     return this.character.headingTile;
+  }
+
+  playReveal(): void {
+    const tree = [...this.displays.values()].find((d) => d.star);
+    const cx = tree ? tree.obj.at[0] + 1 : this.state.size[0] / 2;
+    const cy = tree ? tree.obj.at[1] + 1 : this.state.size[1] / 2;
+    const order = [...this.displays.values()]
+      .filter((d) => d.light)
+      .sort((a, b) => Math.hypot(a.obj.at[0] - cx, a.obj.at[1] - cy) - Math.hypot(b.obj.at[0] - cx, b.obj.at[1] - cy));
+    const delays = new Map<string, number>();
+    order.forEach((d, k) => delays.set(d.obj.id, 0.6 + k * 0.45));
+    this.reveal = { start: this.time, delays };
+    this.lights.alpha = 1;
+    this.lights.visible = true;
   }
 
   setInsets(top: number, bottom: number): void {
@@ -711,8 +728,10 @@ export class VillageRenderer {
     this.env = env;
     if (!changed) return;
     this.world.tint = toHexNumber(env.tint);
-    this.lights.alpha = env.lights;
-    this.lights.visible = env.lights > 0.01;
+    if (!this.reveal) {
+      this.lights.alpha = env.lights;
+      this.lights.visible = env.lights > 0.01;
+    }
     this.bg.setEnv(env);
     this.snow.setColor(toHexNumber(env.flake));
     this.events.onEnvironment?.(env);
@@ -723,6 +742,10 @@ export class VillageRenderer {
     this.time += dt;
     const animate = !this.settings.reducedMotion;
 
+    if (this.reveal && this.time - this.reveal.start > VillageRenderer.REVEAL_HOLD) {
+      this.reveal = null;
+      this.updateEnvironment(true);
+    }
     this.envTimer += dt;
     if (this.envTimer > 0.5) { this.envTimer = 0; this.updateEnvironment(); }
 
@@ -738,9 +761,16 @@ export class VillageRenderer {
     for (const d of this.displays.values()) {
       const age = this.time - d.bornAt;
       d.node.alpha = age < 0.45 ? (Math.floor(age * 16) % 2 === 0 ? 0.35 : 1) : 1;
+      let lightAlpha = 1;
       if (d.light && d.sprite.flicker && animate) {
-        d.light.alpha = 0.9 + 0.1 * Math.sin(this.time * 7.3 + d.obj.at[0]) * Math.sin(this.time * 3.1 + d.obj.at[1]);
+        lightAlpha = 0.9 + 0.1 * Math.sin(this.time * 7.3 + d.obj.at[0]) * Math.sin(this.time * 3.1 + d.obj.at[1]);
       }
+      if (d.light && this.reveal) {
+        const since = this.time - this.reveal.start - (this.reveal.delays.get(d.obj.id) ?? 0);
+        // switch on with a short stepped flicker, like a real bulb
+        lightAlpha *= since < 0 ? 0 : since < 0.3 ? (Math.floor(since * 20) % 2 ? 1 : 0.3) : 1;
+      }
+      if (d.light) d.light.alpha = lightAlpha;
       if (d.ornaments) {
         for (const o of d.ornaments) {
           const oa = this.time - o.bornAt;
@@ -748,7 +778,12 @@ export class VillageRenderer {
           o.glow.alpha = animate ? 0.55 + 0.45 * Math.sin(this.time * 1.6 + o.phase) : 0.8;
         }
       }
-      if (d.star) d.star.glow.alpha = animate ? 0.75 + 0.25 * Math.sin(this.time * 2.2) : 0.9;
+      if (d.star) d.star.glow.alpha = animate ? 0.75 + 0.25 * Math.sin(this.time * (this.reveal ? 6 : 2.2)) : 0.9;
+      if (d.star && this.reveal && animate && Math.random() < dt * 6) {
+        const at = d.sprite.starAt!;
+        this.spark(d.node.x + at[0] + (Math.random() - 0.5) * 10, d.node.y + at[1] + (Math.random() - 0.5) * 8,
+          (Math.random() - 0.5) * 30, -10 - Math.random() * 20, 0.6, Math.random() < 0.5 ? 0xfff0a0 : 0xffffff);
+      }
     }
 
     // chimney smoke

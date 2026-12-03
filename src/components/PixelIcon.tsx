@@ -60,6 +60,14 @@ const ICONS = {
     rows: ['....a....', '...aba...', '..abbba..', '.abbbbba.', 'accccccca', '.cddcedc.', '.cddcedc.', '.ccccccc.'],
     colors: { a: '#76192c', b: '#dd5149', c: '#683326', d: '#ffd36b', e: '#2a1e2e' },
   },
+  gift_lid: {
+    rows: ['...a...a...', '....a.a....', '.....a.....', 'bbbbbabbbbb', 'bcccbabcccb', 'bbbbbabbbbb'],
+    colors: { a: '#f0c84c', b: '#b22b35', c: '#dd5149' },
+  },
+  gift_box: {
+    rows: ['.ddddaddde.', '.ddddaddde.', '.ddddaddde.', '.ddddaddde.', '.eeeeaeeee.'],
+    colors: { a: '#f0c84c', d: '#dd5149', e: '#76192c' },
+  },
 } as const;
 
 export type IconName = keyof typeof ICONS;

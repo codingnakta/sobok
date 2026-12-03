@@ -44,6 +44,7 @@ before(() => {
   psql(dbUrl, '', 'tests/db/supabase-stub.sql');
   psql(dbUrl, '', 'supabase/migrations/20261202000001_schema.sql');
   psql(dbUrl, '', 'supabase/migrations/20261202000002_config.sql');
+  psql(dbUrl, '', 'supabase/migrations/20261203000001_mailbox.sql');
   psql(dbUrl, `insert into auth.users (id) values ('${USERS.owner}'), ('${USERS.friend}'), ('${USERS.stranger}')`);
 });
 
@@ -153,6 +154,22 @@ test('buying and placing follows prices and keeps every tile reachable', { skip 
   const tree = before.objects.find((o: any) => o.item === 'wish_tree');
   assert.equal(as('owner', `select public.remove_object('${tree.id}')`).error, 'fixed');
   assert.equal(as('friend', `select public.remove_object('${before.objects[1].id}')`).error, 'not_found');
+});
+
+test('read, hide and report only work for the owner after unlock', { skip }, () => {
+  const id = psql(dbUrl, "select m.id from private.messages m join private.villages v on v.id = m.village_id where v.owner_id = '11111111-1111-1111-1111-111111111111' order by m.created_at limit 1");
+  assert.equal(as('owner', `select public.mark_read('${id}')`).error, 'not_found'); // still locked
+  psql(dbUrl, "update private.villages set unlock_at = now() - interval '1 second'");
+  assert.equal(as('friend', `select public.mark_read('${id}')`).error, 'not_found'); // not the owner
+  assert.equal(as('owner', `select public.mark_read('${id}')`).ok, true);
+  const before = as('owner', 'select public.mailbox()');
+  assert.equal(before.messages.find((m: any) => m.id === id).isRead, true);
+  assert.equal(as('owner', `select public.hide_message('${id}', true)`).ok, true);
+  const after = as('owner', 'select public.mailbox()');
+  assert.equal(after.messages.some((m: any) => m.id === id), false);
+  assert.equal(psql(dbUrl, `select status from private.messages where id = '${id}'`), 'reported');
+  assert.throws(() => as('anon', `select public.mark_read('${id}')`), /permission denied/);
+  psql(dbUrl, "update private.villages set unlock_at = '2026-12-25T00:00:00+09:00'");
 });
 
 test('the ledger always matches balances', { skip }, () => {

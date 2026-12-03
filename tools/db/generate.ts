@@ -1,7 +1,7 @@
 // Copies the game config (src/config + sprite manifest) into a SQL migration, so the
 // database enforces exactly the prices, footprints, starter layout and word filter
 // the app shows.   node tools/db/generate.ts
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { wordPattern } from '../../src/game/rules/filter.ts';
 
 const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
@@ -59,16 +59,14 @@ const file = 'supabase/migrations/20261202000002_config.sql';
 writeFileSync(file, out.join('\n'));
 console.log(`wrote ${file} (${out.length} lines)`);
 
-// One file to paste into the Supabase SQL Editor for a fresh project.
-const schema = readFileSync('supabase/migrations/20261202000001_schema.sql', 'utf8');
+// One file to paste into the Supabase SQL Editor for a fresh project: every migration in order.
+const migrations = readdirSync('supabase/migrations').filter((f) => f.endsWith('.sql')).sort();
 writeFileSync(
   'supabase/setup.sql',
   [
-    '-- 소복소복 데이터베이스 설정 (한 번에 붙여넣기용)',
-    '-- = supabase/migrations/20261202000001_schema.sql + 20261202000002_config.sql',
+    '-- 소복소복 데이터베이스 설정 (한 번에 붙여넣기용): supabase/migrations 전체를 순서대로 합친 파일',
     '',
-    schema,
-    out.join('\n'),
+    ...migrations.map((f) => `-- ===== ${f}\n${readFileSync(`supabase/migrations/${f}`, 'utf8')}`),
   ].join('\n'),
 );
-console.log('wrote supabase/setup.sql');
+console.log(`wrote supabase/setup.sql (${migrations.length} migrations)`);

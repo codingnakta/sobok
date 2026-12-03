@@ -12,13 +12,15 @@ import { PLACE_ERROR_TEXT, checkPlacement } from '@/game/rules/placement';
 import { item } from '@/game/world/catalog';
 import { LocalVillageStore } from '@/game/world/store';
 import type { PlacedObject, Tile, VillageSource } from '@/game/world/types';
-import type { Mailbox } from '@/lib/api';
+import type { Mailbox, MailboxMessage } from '@/lib/api';
+import { CHRISTMAS, now, onClockChange } from '@/game/env/clock';
 import { eulReul, ieyo } from '@/lib/korean';
 import Countdown from './Countdown';
 import EditSheet from './EditSheet';
 import InstallHint from './InstallHint';
 import LetterSheet, { type LetterInput, type LetterResult } from './LetterSheet';
 import MailboxSheet from './MailboxSheet';
+import RevealOverlay from './RevealOverlay';
 import PixelIcon from './PixelIcon';
 import SettingsSheet, { type Settings } from './SettingsSheet';
 import ShareSheet from './ShareSheet';
@@ -51,8 +53,10 @@ export interface VillageScreenProps {
   store: VillageSource;
   /** Visitor/demo: deliver a letter to this village. */
   sendLetter?: (l: LetterInput) => Promise<LetterResult>;
-  /** Owner: read the mailbox. */
+  /** Owner: read the mailbox, mark letters read, hide or report them. */
   loadMailbox?: () => Promise<Mailbox | null>;
+  markRead?: (id: string) => Promise<void>;
+  hideMessage?: (id: string, report: boolean) => Promise<boolean>;
   /** Where "내 마을" goes (own village, or create page) and its label. */
   myVillageHref?: string;
   myVillageLabel?: string;
@@ -234,9 +238,56 @@ export default function VillageScreen(props: VillageScreenProps) {
 
   const sendLetter = async (l: LetterInput): Promise<LetterResult> => {
     if (props.sendLetter) return props.sendLetter(l);
-    // demo: hang the ornament locally
-    if (store instanceof LocalVillageStore) store.addMessages(1);
+    // demo: keep the letter locally so it shows up on Christmas
+    if (store instanceof LocalVillageStore) store.keepLetter(l);
     return { ok: true, reward: 0, masked: false };
+  };
+
+  // mailbox: the server in real villages, this browser in the demo
+  const local = store instanceof LocalVillageStore ? store : null;
+  const loadMailbox = useMemo(() => props.loadMailbox ?? (local ? () => local.mailbox() : undefined), [props.loadMailbox, local]);
+  const markRead = useMemo(() => props.markRead ?? (local ? (id: string) => local.markRead(id) : undefined), [props.markRead, local]);
+  const hideMessage = useMemo(
+    () => props.hideMessage ?? (local ? async (id: string) => { await local.hideMessage(id); return true; } : undefined),
+    [props.hideMessage, local],
+  );
+
+  // Christmas reveal: once the letters unlock, the owner's first visit gets the show
+  const [reveal, setReveal] = useState<MailboxMessage[] | null>(null);
+  const revealDone = useRef(false);
+  const revealKey = `sobok.reveal.seen.${state.slug ?? 'demo'}`;
+  useEffect(() => {
+    if (!ready || mode === 'visitor' || !loadMailbox) return;
+    let busy = false;
+    const check = async () => {
+      if (busy || revealDone.current) return;
+      if (now() < new Date(state.unlockAt ?? CHRISTMAS)) return;
+      if (mode !== 'demo') {
+        try { if (localStorage.getItem(revealKey)) return; } catch { /* storage blocked */ }
+      }
+      busy = true;
+      const box = await loadMailbox().catch(() => null);
+      busy = false;
+      if (box && !box.locked && !revealDone.current) {
+        revealDone.current = true;
+        setSheet('none');
+        setReveal(box.messages);
+      }
+    };
+    void check();
+    const id = setInterval(check, 15000);
+    const off = onClockChange(() => { void check(); });
+    return () => { clearInterval(id); off(); };
+  }, [ready, mode, loadMailbox, state.unlockAt, revealKey]);
+
+  const startReveal = useCallback(() => renderer.current?.playReveal(), []);
+  const readInReveal = useCallback((id: string) => { void markRead?.(id); }, [markRead]);
+  const finishReveal = (openMailbox: boolean) => {
+    setReveal(null);
+    if (mode !== 'demo') {
+      try { localStorage.setItem(revealKey, '1'); } catch { /* ignore */ }
+    }
+    if (openMailbox) setSheet('mailbox');
   };
 
   const stateRef = useRef(state);
@@ -284,21 +335,22 @@ export default function VillageScreen(props: VillageScreenProps) {
         </div>
       </header>
 
-      {sheet === 'none' && <Countdown />}
+      {sheet === 'none' && !reveal && <Countdown />}
+      {reveal && <RevealOverlay messages={reveal} onStart={startReveal} onRead={readInReveal} onDone={finishReveal} />}
       {mode !== 'demo' && <InstallHint />}
 
       {DevPanel && ready && (
         <DevPanel store={localStore} env={env} showGrid={showGrid} onShowGrid={setShowGrid} snow={settings.snow} onSnow={(v) => setSettings({ ...settings, snow: v })} />
       )}
 
-      {sheet === 'none' && (
+      {sheet === 'none' && !reveal && (
         <div className={s.zoom}>
           <button className={s.button} aria-label="확대" onClick={() => renderer.current?.zoomBy(1)}>+</button>
           <button className={s.button} aria-label="축소" onClick={() => renderer.current?.zoomBy(-1)}>−</button>
         </div>
       )}
 
-      <div ref={bottomRef} className={s.bottom}>
+      <div ref={bottomRef} className={s.bottom} hidden={!!reveal}>
         {toast && <div className={`${s.panel} ${s.toast}`} role="status">{toast}</div>}
         {sheet === 'edit' && (
           <EditSheet
@@ -326,7 +378,9 @@ export default function VillageScreen(props: VillageScreenProps) {
             myVillageLabel={myVillageLabel}
           />
         )}
-        {sheet === 'mailbox' && props.loadMailbox && <MailboxSheet load={props.loadMailbox} onClose={() => setSheet('none')} />}
+        {sheet === 'mailbox' && loadMailbox && (
+          <MailboxSheet load={loadMailbox} onRead={markRead} onHide={hideMessage} onClose={() => setSheet('none')} />
+        )}
         {sheet === 'share' && (
           <ShareSheet url={villageUrl()} villageName={state.name} makeImage={makeStoryImage} onClose={() => setSheet('none')} say={say} />
         )}
@@ -359,15 +413,18 @@ export default function VillageScreen(props: VillageScreenProps) {
           </nav>
         )}
         {sheet === 'none' && mode === 'demo' && (
-          <nav className={s.bar}>
+          <nav className={s.bar4}>
             <button className={`${s.button} ${s.primary}`} onClick={() => setSheet('letter')}>
               <PixelIcon name="letter" /> 편지
+            </button>
+            <button className={s.button} onClick={() => setSheet('mailbox')}>
+              <PixelIcon name="mailbox" /> 편지함
             </button>
             <button className={s.button} onClick={() => setSheet('edit')}>
               <PixelIcon name="brush" /> 꾸미기
             </button>
-            <a className={s.button} href={myVillageHref}>
-              <PixelIcon name="house" /> 내 마을
+            <a className={s.button} href={myVillageHref} aria-label="내 마을 만들기">
+              <PixelIcon name="house" />
             </a>
           </nav>
         )}
