@@ -55,9 +55,12 @@ export default function EditSheet(p: Props) {
   useEffect(() => () => { if (sawLand) markSeen('land'); }, [sawLand]);
   const stored = (k: string) => p.stored?.(k) ?? 0;
   // things in the storage box first
-  const shop = ITEMS.filter((i) => !i.fixed && i.price !== null && (i.scene ?? 'outside') === p.scene)
-    .map((it, k) => ({ it, k })).sort((a, b) => Number(stored(b.it.key) > 0) - Number(stored(a.it.key) > 0) || a.k - b.k).map((x) => x.it);
+  const shop = ITEMS.filter((i) => !i.fixed && i.price !== null && (i.scene ?? 'outside') === p.scene);
   const [asking, setAsking] = useState<'buy' | 'storeAll' | null>(null);
+  const [shopTab, setShopTab] = useState<'shop' | 'storage'>('shop');
+  const inBox = shop.filter((it) => stored(it.key) > 0);
+  const storedTotal = inBox.reduce((n, it) => n + stored(it.key), 0);
+  const list = shopTab === 'storage' ? inBox : shop;
   const [buying, setBuying] = useState(false);
   const pending = p.pending;
   const done = () => {
@@ -141,14 +144,24 @@ export default function EditSheet(p: Props) {
             </button>
           </span>
         </div>
-      ) : (
+      ) : p.selectedItem ? (
         <span className={s.hint}>
-          {p.selectedItem
-            ? isWallItem(p.selectedItem)
-              ? '뒤쪽 벽에 붙은 바닥 칸을 누르면 그 벽에 걸려요.'
-              : `${p.scene === 'cabin' ? '방' : '섬'}에서 놓을 곳을 눌러 주세요.`
-            : '아이템을 골라 놓고 완료를 누르면 한꺼번에 사요. 놓인 물건은 눌러서 옮기거나 넣어요.'}
+          {isWallItem(p.selectedItem)
+            ? '뒤쪽 벽에 붙은 바닥 칸을 누르면 그 벽에 걸려요.'
+            : `${p.scene === 'cabin' ? '방' : '섬'}에서 놓을 곳을 눌러 주세요.`}
         </span>
+      ) : null}
+
+      {!p.selectedItem && !p.selectedObject && (
+        <div className={s.shopTabs} role="tablist" aria-label="상점과 보관함">
+          <button role="tab" aria-selected={shopTab === 'shop'} aria-pressed={shopTab === 'shop'} className={s.chipButton} onClick={() => setShopTab('shop')}>
+            상점
+          </button>
+          <button role="tab" aria-selected={shopTab === 'storage'} aria-pressed={shopTab === 'storage'} className={s.chipButton} onClick={() => setShopTab('storage')}>
+            보관함 {storedTotal > 0 ? storedTotal : ''}
+          </button>
+          <span className={s.hint}>{shopTab === 'shop' ? '고른 건 완료할 때 한꺼번에 사요' : '꺼내 놓는 건 무료예요'}</span>
+        </div>
       )}
 
 
@@ -172,8 +185,11 @@ export default function EditSheet(p: Props) {
           )}
         </div>
       )}
+      {shopTab === 'storage' && inBox.length === 0 && !p.selectedItem ? (
+        <p className={`${s.hint} ${s.emptyBox}`}>보관함이 비어 있어요. 놓인 물건을 눌러 집어넣거나 &lsquo;모두 집어넣기&rsquo;를 눌러 보세요.</p>
+      ) : (
       <div className={s.items}>
-        {shop.map((it) => (
+        {list.map((it) => (
           <button
             key={it.key}
             className={s.item}
@@ -186,12 +202,16 @@ export default function EditSheet(p: Props) {
               <img src={`${SPRITE_BASE}${it.sprite}.png`} alt="" />
             </span>
             <span className={s.itemName}>{it.name}</span>
-            {stored(it.key) > 0
-              ? <span className={s.storedTag}>보관함 {stored(it.key)}</span>
-              : <span className={s.price}><PixelIcon name={it.currency === 'bread' ? 'croissant' : 'snowflake'} size={1} /> {it.price}</span>}
+            {shopTab === 'storage'
+              ? <span className={s.storedTag}>{stored(it.key)}개 있어요</span>
+              : <span className={s.price}>
+                  <PixelIcon name={it.currency === 'bread' ? 'croissant' : 'snowflake'} size={1} /> {it.price}
+                  {stored(it.key) > 0 && <span className={s.storedTag}> · 보관 {stored(it.key)}</span>}
+                </span>}
           </button>
         ))}
       </div>
+      )}
       </>)}
     </div>
   );

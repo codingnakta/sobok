@@ -1148,3 +1148,22 @@ a.button {
 .toolRow > .button {
   flex: none;
 }
+
+.shopTabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.shopTabs .hint {
+  margin-left: auto;
+  font-size: 11px;
+}
+.emptyBox {
+  min-height: 107px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border: 2px dashed var(--ink);
+  padding: 8px;
+  margin: 0;
+}
