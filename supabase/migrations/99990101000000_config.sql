@@ -102,6 +102,7 @@ insert into private.settings (key, value) values ($q$letters$q$, $q${"limits":{"
 insert into private.settings (key, value) values ($q$starter_village$q$, $q${"size":[8,8],"spawn":[3,6]}$q$::jsonb) on conflict (key) do update set value = excluded.value;
 insert into private.settings (key, value) values ($q$cabin$q$, $q${"size":[6,6],"spawn":[4,1],"wallSlots":{"back":[0,3,5],"left":[0,1,2,5]}}$q$::jsonb) on conflict (key) do update set value = excluded.value;
 insert into private.settings (key, value) values ($q$unlock_at$q$, $q$"2026-12-25T00:00:00+09:00"$q$::jsonb) on conflict (key) do update set value = excluded.value;
+insert into private.settings (key, value) values ($q$santa$q$, $q${"maxWishes":5}$q$::jsonb) on conflict (key) do update set value = excluded.value;
 insert into private.settings (key, value) values ($q$cosmetics$q$, $q${"default":{"hair":"short","hairColor":"brown","top":"coat_blue","hat":"santa"},"hairColors":["brown","black","blonde","ginger","pink","silver","mint"]}$q$::jsonb) on conflict (key) do update set value = excluded.value;
 
 -- word filter

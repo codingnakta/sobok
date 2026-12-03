@@ -31,6 +31,8 @@ import { say as speak } from '@/game/world/lineBook';
 import SpeechBubble, { type Speech } from './SpeechBubble';
 import { markSeen, useNew } from '@/lib/newBadges';
 import NewDot from './NewDot';
+import WishSheet, { type WishActions } from './WishSheet';
+import { DEMO_WISHES } from './demoWishes';
 import GiftSheet, { type GiftActions } from './GiftSheet';
 import SendSheet from './SendSheet';
 import ShareSheet from './ShareSheet';
@@ -43,7 +45,7 @@ const DevPanel =
     ? dynamic(() => import('./DevPanel'), { ssr: false })
     : null;
 
-type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share' | 'manage' | 'send' | 'gift' | 'friends';
+type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share' | 'manage' | 'send' | 'gift' | 'friends' | 'wish';
 export type ScreenMode = 'demo' | 'owner' | 'visitor';
 
 const SETTINGS_KEY = 'sobok.settings.v1';
@@ -87,6 +89,8 @@ export interface VillageScreenProps {
   isFriend?: boolean;
   /** Visitor: how the viewer's own character looks. */
   viewerLook?: Look;
+  /** Owner (and demo): wishes to Santa. */
+  wishes?: WishActions;
 }
 
 export default function VillageScreen(props: VillageScreenProps) {
@@ -126,6 +130,9 @@ export default function VillageScreen(props: VillageScreenProps) {
   const [newMusic, seeMusic] = useNew('music');
   const [newSend, seeSend] = useNew('send');
   const [newGift, seeGift] = useNew('gift');
+  const [newWish, seeWish] = useNew('wish');
+  // wishes to Santa: the owner's own, or the demo's (kept on this device)
+  const wishActions = props.wishes ?? (mode === 'demo' ? DEMO_WISHES : undefined);
 
   // what the last tapped thing said
   const [speech, setSpeech] = useState<Speech | null>(null);
@@ -181,6 +188,7 @@ export default function VillageScreen(props: VillageScreenProps) {
       days: Math.max(0, Math.ceil((CHRISTMAS.getTime() - t.getTime()) / 86_400_000)),
     });
     setSpeech((prev) => ({ id: o.id, text: line, name: item(o.item).name, n: (prev?.n ?? 0) + 1 }));
+    if (o.item === 'postbox' && wishActions) setTimeout(() => setSheet((sh) => (sh === 'none' ? 'wish' : sh)), 1400);
     // visitors at the wish tree are offered the letter form, after a moment to read the line
     if (o.item === 'wish_tree' && mode === 'visitor' && state.acceptsMessages !== false) {
       setTimeout(() => setSheet((sh) => (sh === 'none' ? 'letter' : sh)), 1400);
@@ -559,6 +567,12 @@ export default function VillageScreen(props: VillageScreenProps) {
       </header>
 
       {sheet === 'none' && !reveal && <Countdown />}
+      {sheet === 'none' && !reveal && wishActions && scene === 'outside' && (
+        <button className={`${s.button} ${s.wishButton}`} onClick={() => { seeWish(); setSheet('wish'); }}>
+          <NewDot show={newWish} />
+          <PixelIcon name="star" /> 산타에게 소원 빌기
+        </button>
+      )}
       {reveal && <RevealOverlay messages={reveal} onStart={startReveal} onRead={readInReveal} onDone={finishReveal} />}
       {mode !== 'demo' && <InstallHint />}
 
@@ -628,6 +642,7 @@ export default function VillageScreen(props: VillageScreenProps) {
         )}
 
         {sheet === 'send' && <SendSheet onClose={() => setSheet('none')} />}
+        {sheet === 'wish' && wishActions && <WishSheet actions={wishActions} onClose={() => setSheet('none')} say={say} />}
         {sheet === 'friends' && props.friends && (
           <FriendsSheet actions={props.friends} myVillageHref={myVillageHref} currentSlug={state.slug} onClose={() => setSheet('none')} say={say} />
         )}

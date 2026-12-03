@@ -7,6 +7,7 @@ import { api, currentUser, errorText, kakaoNickname, signOut, toVillageState } f
 import { normalizeLook, type Look } from '@/game/world/cosmetics';
 import type { FriendsActions } from './FriendsSheet';
 import type { GiftActions } from './GiftSheet';
+import type { WishActions } from './WishSheet';
 import { localRecent, rememberVisit } from '@/lib/recent';
 import type { ManageActions } from './ManageSheet';
 import type { LetterInput, LetterResult } from './LetterSheet';
@@ -122,6 +123,19 @@ export default function VillageRoute({ slug }: { slug: string }) {
       return !!r?.ok;
     },
   }), [hasVillage]);
+  const ownerNick = typeof loaded === 'object' ? loaded.store.get().ownerNickname ?? '' : '';
+  const wishes: WishActions = useMemo(() => ({
+    nickname: ownerNick,
+    load: async () => (await api.myWishes()) ?? { wishes: [], serverTime: new Date().toISOString(), unlockAt: new Date().toISOString() },
+    make: async (content: string) => {
+      const r = await api.makeWish(content).catch(() => null);
+      return r?.ok ? { ok: true as const } : { ok: false as const, message: errorText(r?.error) };
+    },
+    remove: async (id: string) => {
+      const r = await api.deleteWish(id).catch(() => null);
+      return r?.ok ? { ok: true as const } : { ok: false as const, message: errorText(r?.error) };
+    },
+  }), [ownerNick]);
   const markRead = useCallback(async (id: string) => { await api.markRead(id).catch(() => null); }, []);
   const hideMessage = useCallback(async (id: string, report: boolean) => {
     const r = await api.hideMessage(id, report).catch(() => null);
@@ -163,6 +177,7 @@ export default function VillageRoute({ slug }: { slug: string }) {
       friends={friends}
       isFriend={isFriend}
       viewerLook={loaded.myLook}
+      wishes={loaded.isOwner ? wishes : undefined}
       loadNotices={loaded.isOwner ? loadNotices : undefined}
     />
   );

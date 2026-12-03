@@ -177,6 +177,7 @@
 
 /* ---- sheets ---- */
 .sheet {
+  position: relative;
   animation: sheetUp 0.18s ease-out;
   padding: 10px;
   display: flex;
@@ -937,4 +938,63 @@ a.button {
 }
 @media (prefers-reduced-motion: reduce) {
   .newDot { animation: none; }
+}
+
+/* wishes to Santa */
+.wishList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wishCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 2px solid var(--ink);
+  background: #fffaf0;
+}
+.wishText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.santaReply {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 2px dashed #b22b35;
+  background: #fff;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.santaReply p {
+  margin: 0;
+}
+.wishStar {
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  pointer-events: none;
+  animation: wishFly 1.4s ease-in forwards;
+  z-index: 3;
+}
+@keyframes wishFly {
+  0% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -60vh) scale(0.4); opacity: 0; }
+}
+.wishButton {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 112px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 34px;
+  font-size: 12px;
+  white-space: nowrap;
 }

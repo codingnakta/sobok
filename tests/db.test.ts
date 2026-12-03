@@ -424,6 +424,27 @@ test('the island grows one tile each way for snowflakes, up to a limit', { skip 
   assert.equal(as('stranger', 'select public.expand_village()').error, 'no_village');
 });
 
+test('wishes to Santa are private and limited', { skip }, () => {
+  assert.deepEqual(as('owner', 'select public.my_wishes()').wishes, []);
+  const w = as('owner', "select public.make_wish('내년에는 시험에 꼭 합격하고 싶어요')");
+  assert.equal(w.ok, true);
+  for (let k = 0; k < 4; k++) assert.equal(as('owner', `select public.make_wish('소원 ${k}')`).ok, true);
+  assert.equal(as('owner', "select public.make_wish('여섯 번째 소원')").error, 'too_many_wishes');
+  assert.equal(as('owner', "select public.make_wish('   ')").error, 'invalid_input');
+  assert.equal(as('owner', `select public.make_wish('${'가'.repeat(101)}')`).error, 'invalid_input');
+  const mine = as('owner', 'select public.my_wishes()');
+  assert.equal(mine.wishes.length, 5);
+  assert.equal(mine.wishes[0].content, '내년에는 시험에 꼭 합격하고 싶어요');
+  // nobody else sees them, and nobody else can take them back
+  assert.deepEqual(as('friend', 'select public.my_wishes()').wishes, []);
+  assert.equal(as('friend', `select public.delete_wish('${w.id}')`).error, 'not_found');
+  assert.throws(() => as('anon', 'select public.my_wishes()'), /permission denied/);
+  assert.equal(as('stranger', "select public.make_wish('나도 소원')").error, 'no_village');
+  // taking one back frees a place
+  assert.equal(as('owner', `select public.delete_wish('${w.id}')`).ok, true);
+  assert.equal(as('owner', "select public.make_wish('다시 빈 소원')").ok, true);
+});
+
 test('deleting an account removes its village but keeps letters it sent', { skip }, () => {
   const strangerSent = Number(psql(dbUrl, "select count(*) from private.messages where sender_key = 'u:33333333-3333-3333-3333-333333333333'"));
   assert.ok(strangerSent > 0);

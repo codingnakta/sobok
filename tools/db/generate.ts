@@ -53,6 +53,7 @@ const settings: Record<string, unknown> = {
   starter_village: { size: starter.size, spawn: starter.spawn },
   cabin: { size: starter.cabin.size, spawn: starter.cabin.spawn, wallSlots: starter.cabin.wallSlots },
   unlock_at: env.christmas,
+  santa: { maxWishes: read('src/config/santa.json').maxWishes },
   cosmetics: { default: cosmetics.default, hairColors: cosmetics.hairColors.map((c: { key: string }) => c.key) },
 };
 for (const [k, v] of Object.entries(settings)) {
