@@ -1,6 +1,7 @@
 // Typed calls to the database functions (supabase/migrations). Every rule runs there;
 // these wrappers only shape inputs and translate error codes into friendly Korean.
 import type { Tile, VillageState } from '@/game/world/types';
+import type { VillageLink } from './recent';
 import { supabaseBrowser } from './supabase/client';
 
 export interface VillageView {
@@ -106,6 +107,9 @@ export const api = {
   giftSnowflakes: (slug: string, amount: number) =>
     rpc<{ ok: boolean; error?: string; snowflakes?: number; left?: number }>('gift_snowflakes', { p_slug: slug, p_amount: amount }),
   newGifts: () => rpc<{ from: string; amount: number; at: string }[]>('new_gifts'),
+  recordVisit: (slug: string) => rpc<{ ok: boolean; error?: string; isFriend?: boolean }>('record_visit', { p_slug: slug }),
+  setFriend: (slug: string, on: boolean) => rpc<{ ok: boolean; error?: string; isFriend?: boolean }>('set_friend', { p_slug: slug, p_on: on }),
+  villageList: () => rpc<VillageLink[]>('village_list'),
   markRead: (id: string) => rpc<{ ok: boolean; error?: string }>('mark_read', { p_id: id }),
   hideMessage: (id: string, report: boolean) => rpc<{ ok: boolean; error?: string }>('hide_message', { p_id: id, p_report: report }),
 };

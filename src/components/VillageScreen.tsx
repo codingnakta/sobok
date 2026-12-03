@@ -24,6 +24,7 @@ import MailboxSheet from './MailboxSheet';
 import RevealOverlay from './RevealOverlay';
 import PixelIcon from './PixelIcon';
 import SettingsSheet, { type Settings } from './SettingsSheet';
+import FriendsSheet, { type FriendsActions } from './FriendsSheet';
 import GiftSheet, { type GiftActions } from './GiftSheet';
 import SendSheet from './SendSheet';
 import ShareSheet from './ShareSheet';
@@ -36,7 +37,7 @@ const DevPanel =
     ? dynamic(() => import('./DevPanel'), { ssr: false })
     : null;
 
-type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share' | 'manage' | 'send' | 'gift';
+type Sheet = 'none' | 'edit' | 'settings' | 'letter' | 'mailbox' | 'share' | 'manage' | 'send' | 'gift' | 'friends';
 export type ScreenMode = 'demo' | 'owner' | 'visitor';
 
 const SETTINGS_KEY = 'sobok.settings.v1';
@@ -74,6 +75,10 @@ export interface VillageScreenProps {
   gift?: GiftActions;
   /** Owner: things to tell on arrival (gifts received). */
   loadNotices?: () => Promise<string[]>;
+  /** Friend villages and recent visits (not in the demo). */
+  friends?: FriendsActions;
+  /** Visitor: whether this village is already a friend. */
+  isFriend?: boolean;
 }
 
 export default function VillageScreen(props: VillageScreenProps) {
@@ -218,6 +223,18 @@ export default function VillageScreen(props: VillageScreenProps) {
     window.addEventListener('resize', update);
     return () => { ro.disconnect(); window.removeEventListener('resize', update); };
   }, [ready, sheet]);
+
+  // visitor: add this village to friends
+  const [friend, setFriend] = useState(!!props.isFriend);
+  useEffect(() => setFriend(!!props.isFriend), [props.isFriend]);
+  const toggleFriend = async () => {
+    if (!props.friends || !state.slug) return;
+    const on = !friend;
+    setFriend(on);
+    const ok = await props.friends.setFriend(state.slug, on);
+    if (!ok) { setFriend(!on); say('잠시 문제가 생겼어요. 다시 시도해 주세요.'); return; }
+    say(on ? '친구 마을에 추가했어요. 위의 친구 버튼에서 언제든 찾아올 수 있어요.' : '친구 마을에서 뺐어요.');
+  };
 
   // owner: tell about gifts that arrived while away
   const loadNotices = props.loadNotices;
@@ -423,6 +440,11 @@ export default function VillageScreen(props: VillageScreenProps) {
               <PixelIcon name="ornament" size={2} /> 마음 {state.messageCount}
             </span>
             {mode === 'visitor' && state.ownerNickname ? <span>{state.ownerNickname}의 마을</span> : env && <span>{env.phase}</span>}
+            {mode === 'visitor' && props.friends?.canFriend && state.slug && (
+              <button className={s.friendChip} aria-pressed={friend} onClick={toggleFriend}>
+                <PixelIcon name={friend ? 'star' : 'star_off'} size={1} /> {friend ? '친구' : '친구 추가'}
+              </button>
+            )}
           </div>
         </div>
         <div className={s.hudRight}>
@@ -430,6 +452,11 @@ export default function VillageScreen(props: VillageScreenProps) {
             <div className={`${s.panel} ${s.wallet}`} title="눈송이 (편지를 보내면 받아요)">
               <PixelIcon name="snowflake" /> {state.snowflakes}
             </div>
+          )}
+          {props.friends && (
+            <button className={`${s.button} ${s.iconButton}`} aria-label="친구 마을" onClick={() => setSheet(sheet === 'friends' ? 'none' : 'friends')}>
+              <PixelIcon name="friends" />
+            </button>
           )}
           <button className={`${s.button} ${s.iconButton}`} aria-label={settings.music ? '음악 끄기' : '음악 켜기'} aria-pressed={settings.music}
             onClick={() => setSettings({ ...settings, music: !settings.music })}>
@@ -506,6 +533,9 @@ export default function VillageScreen(props: VillageScreenProps) {
         )}
 
         {sheet === 'send' && <SendSheet onClose={() => setSheet('none')} />}
+        {sheet === 'friends' && props.friends && (
+          <FriendsSheet actions={props.friends} myVillageHref={myVillageHref} onClose={() => setSheet('none')} say={say} />
+        )}
         {sheet === 'gift' && props.gift && (
           <GiftSheet to={state.ownerNickname ?? state.name} actions={props.gift} onClose={() => setSheet('none')} say={say} />
         )}

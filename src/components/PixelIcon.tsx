@@ -68,6 +68,14 @@ const ICONS = {
     rows: ['c..aaaaaa', '.c.aaaaaa', '..ca....a', '...c....a', '...ac...a', '.aaa.caaa', 'aaaa.acaa', 'aaaa.aaca', '.aa...aac'],
     colors: { a: '#9a96a8', c: '#dd5149' },
   },
+  friends: {
+    rows: ['..aa....bb..', '.aaaa..bbbb.', '.aaaa..bbbb.', '..aa....bb..', '............', '.aaaa..bbbb.', 'aaaaaabbbbbb', 'aaaaaabbbbbb'],
+    colors: { a: '#b22b35', b: '#2c7048' },
+  },
+  star_off: {
+    rows: ['....a....', '...aba...', '...aba...', 'aaabbbaaa', '.abbbbba.', '..abbba..', '.abbabba.', '.aba.aba.', '.aa...aa.'],
+    colors: { a: '#8a8496', b: '#e6e3ee' },
+  },
   gift_lid: {
     rows: ['...a...a...', '....a.a....', '.....a.....', 'bbbbbabbbbb', 'bcccbabcccb', 'bbbbbabbbbb'],
     colors: { a: '#f0c84c', b: '#b22b35', c: '#dd5149' },

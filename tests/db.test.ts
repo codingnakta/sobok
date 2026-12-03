@@ -289,6 +289,31 @@ test('owners can gift snowflakes to other villages, within a daily limit', { ski
   assert.deepEqual(as('owner', 'select public.new_gifts()').map((n: any) => [n.from, n.amount]), [['소복소복', 100]]);
 });
 
+test('visited villages and friends are listed per owner', { skip }, () => {
+  const ownerSlug = as('owner', 'select public.my_village()').slug;
+  const friendSlug = as('friend', 'select public.my_village()').slug;
+  assert.deepEqual(as('owner', 'select public.village_list()'), []);
+  // visiting your own village is not recorded; visiting a friend's is
+  assert.deepEqual(as('owner', `select public.record_visit('${ownerSlug}')`), { ok: true, isFriend: false });
+  assert.deepEqual(as('owner', `select public.record_visit('${friendSlug}')`), { ok: true, isFriend: false });
+  let list = as('owner', 'select public.village_list()');
+  assert.deepEqual(list.map((v: any) => [v.slug, v.isFriend, v.ownerNickname]), [[friendSlug, false, '친구']]);
+  assert.equal(as('owner', `select public.set_friend('${ownerSlug}', true)`).error, 'own_village');
+  assert.equal(as('owner', `select public.set_friend('${friendSlug}', true)`).isFriend, true);
+  assert.equal(as('owner', `select public.record_visit('${friendSlug}')`).isFriend, true);
+  // someone without a village has nothing stored
+  assert.equal(as('stranger', `select public.record_visit('${friendSlug}')`).error, 'no_village');
+  assert.throws(() => as('anon', 'select public.village_list()'), /permission denied/);
+  // the list belongs to its owner only
+  assert.deepEqual(as('friend', 'select public.village_list()'), []);
+  // a village that goes private drops out of the list
+  as('friend', "select public.update_village(null, false, null, null)");
+  assert.deepEqual(as('owner', 'select public.village_list()'), []);
+  as('friend', "select public.update_village(null, true, null, null)");
+  list = as('owner', 'select public.village_list()');
+  assert.equal(list[0].isFriend, true);
+});
+
 test('deleting an account removes its village but keeps letters it sent', { skip }, () => {
   const strangerSent = Number(psql(dbUrl, "select count(*) from private.messages where sender_key = 'u:33333333-3333-3333-3333-333333333333'"));
   assert.ok(strangerSent > 0);

@@ -1,10 +1,12 @@
 'use client';
 // /v/[slug]: decides whether you are the owner or a visitor and wires the screen to the server.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { setServerOffset } from '@/game/env/clock';
 import { RemoteVillageStore } from '@/game/world/remoteStore';
 import { api, currentUser, errorText, kakaoNickname, signOut, toVillageState } from '@/lib/api';
+import type { FriendsActions } from './FriendsSheet';
 import type { GiftActions } from './GiftSheet';
+import { localRecent, rememberVisit } from '@/lib/recent';
 import type { ManageActions } from './ManageSheet';
 import type { LetterInput, LetterResult } from './LetterSheet';
 import VillageBackdrop from './VillageBackdrop';
@@ -22,6 +24,7 @@ interface Loaded {
 export default function VillageRoute({ slug }: { slug: string }) {
   const [loaded, setLoaded] = useState<Loaded | 'loading' | 'missing' | 'error'>('loading');
   const [giftBalance, setGiftBalance] = useState<number | null>(null);
+  const [isFriend, setIsFriend] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -34,6 +37,10 @@ export default function VillageRoute({ slug }: { slug: string }) {
         const mine = user ? await api.myVillage().catch(() => null) : null;
         const source = view.isOwner && mine ? mine : view;
         if (!alive) return;
+        if (!view.isOwner) {
+          rememberVisit({ slug: view.slug, name: view.name, ownerNickname: view.ownerNickname, messageCount: view.messageCount });
+          if (mine) api.recordVisit(view.slug).then((r) => { if (alive && r?.ok) setIsFriend(!!r.isFriend); }).catch(() => {});
+        }
         setLoaded({
           store: new RemoteVillageStore(toVillageState(source)),
           isOwner: view.isOwner,
@@ -100,6 +107,15 @@ export default function VillageRoute({ slug }: { slug: string }) {
     for (const g of gifts) byFrom.set(g.from, (byFrom.get(g.from) ?? 0) + g.amount);
     return [...byFrom].map(([from, n]) => (from === '소복소복' ? `소복소복에서 눈송이 ${n}개를 선물했어요!` : `${from}님이 눈송이 ${n}개를 선물했어요!`));
   }, [store]);
+  const hasVillage = typeof loaded === 'object' && !!loaded.mySlug;
+  const friends: FriendsActions = useMemo(() => ({
+    canFriend: hasVillage,
+    load: async () => (hasVillage ? (await api.villageList()) ?? [] : localRecent()),
+    setFriend: async (s: string, on: boolean) => {
+      const r = await api.setFriend(s, on).catch(() => null);
+      return !!r?.ok;
+    },
+  }), [hasVillage]);
   const markRead = useCallback(async (id: string) => { await api.markRead(id).catch(() => null); }, []);
   const hideMessage = useCallback(async (id: string, report: boolean) => {
     const r = await api.hideMessage(id, report).catch(() => null);
@@ -138,6 +154,8 @@ export default function VillageRoute({ slug }: { slug: string }) {
       earnsReward={!!loaded.mySlug}
       manage={loaded.isOwner ? manage : undefined}
       gift={gift}
+      friends={friends}
+      isFriend={isFriend}
       loadNotices={loaded.isOwner ? loadNotices : undefined}
     />
   );
