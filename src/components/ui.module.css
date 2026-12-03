@@ -22,6 +22,7 @@
 }
 
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -366,6 +367,7 @@ a.button {
   gap: 6px;
 }
 .chipButton {
+  position: relative;
   min-height: 32px;
   padding: 0 10px;
   border: 2px solid var(--ink);
@@ -906,10 +908,33 @@ a.button {
 }
 
 .landRow {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
   border: 2px dashed var(--ink);
+}
+
+/* "new" dot */
+.newDot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 12px;
+  height: 12px;
+  background: #dd5149;
+  border: 2px solid var(--ink);
+  box-shadow: 0 0 0 2px var(--paper);
+  pointer-events: none;
+  animation: newDotPulse 1.6s ease-in-out infinite;
+  z-index: 2;
+}
+@keyframes newDotPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .newDot { animation: none; }
 }

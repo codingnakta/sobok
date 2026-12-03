@@ -5,6 +5,8 @@ import { isSupabaseConfigured } from '@/lib/supabase/config';
 import Countdown from './Countdown';
 import InstallHint from './InstallHint';
 import { useBlizzard } from './Blizzard';
+import { useNew } from '@/lib/newBadges';
+import NewDot from './NewDot';
 import PixelIcon from './PixelIcon';
 import VillageBackdrop from './VillageBackdrop';
 import s from './ui.module.css';
@@ -23,6 +25,7 @@ export default function Landing() {
   const [error, setError] = useState<string | null>(null);
   const configured = isSupabaseConfigured();
   const blizzard = useBlizzard((m) => setError(m));
+  const [newBlizzard, seeBlizzard] = useNew('blizzard');
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -72,7 +75,8 @@ export default function Landing() {
             )}
             <a className={s.button} href="/letter">모르는 누군가에게 편지 보내기</a>
             {configured && (
-              <button className={s.button} onClick={blizzard.ride} disabled={blizzard.riding}>
+              <button className={s.button} onClick={() => { seeBlizzard(); void blizzard.ride(); }} disabled={blizzard.riding}>
+                <NewDot show={newBlizzard} />
                 <PixelIcon name="snowflake" /> 눈보라 타고 아무 마을 구경하기
               </button>
             )}

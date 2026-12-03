@@ -5,7 +5,9 @@ import { SPRITE_BASE } from '@/game/assets/paths';
 import type { PlacedObject, Scene } from '@/game/world/types';
 import PixelIcon from './PixelIcon';
 import Wardrobe, { type WardrobeActions } from './Wardrobe';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { markSeen, useNew } from '@/lib/newBadges';
+import NewDot from './NewDot';
 import s from './ui.module.css';
 
 interface Props {
@@ -35,6 +37,11 @@ interface Props {
 
 export default function EditSheet(p: Props) {
   const [tab, setTab] = useState<'place' | 'look'>('place');
+  const [newLook, seeLook] = useNew('look');
+  const [newLand] = useNew('land');
+  // the land row has been seen once the sheet closes
+  const sawLand = p.scene === 'outside' && !!p.land;
+  useEffect(() => () => { if (sawLand) markSeen('land'); }, [sawLand]);
   const shop = ITEMS.filter((i) => !i.fixed && i.price !== null && (i.scene ?? 'outside') === p.scene);
   return (
     <div className={`${s.panel} ${s.sheet} ${tab === 'look' ? s.lookSheet : ''}`} role="dialog" aria-label="마을 꾸미기">
@@ -50,7 +57,8 @@ export default function EditSheet(p: Props) {
             {p.scene === 'cabin' ? '방 꾸미기' : '마을 꾸미기'}
           </button>
           <button role="tab" aria-selected={tab === 'look'} aria-pressed={tab === 'look'} className={s.chipButton}
-            onClick={() => { setTab('look'); p.onSelectItem(null); p.onDeselect(); }}>
+            onClick={() => { seeLook(); setTab('look'); p.onSelectItem(null); p.onDeselect(); }}>
+            <NewDot show={newLook} />
             캐릭터 꾸미기
           </button>
         </div>
@@ -86,6 +94,7 @@ export default function EditSheet(p: Props) {
 
       {p.scene === 'outside' && p.land && !p.selectedItem && !p.selectedObject && (
         <div className={s.landRow}>
+          <NewDot show={newLand} />
           <span className={s.hint}>
             <b>땅 넓히기</b> {p.land.size[0]}×{p.land.size[1]} → {p.land.size[0] + 1}×{p.land.size[1] + 1}
           </span>

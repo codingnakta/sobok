@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import type { VillageLink } from '@/lib/recent';
 import { useBlizzard } from './Blizzard';
+import { useNew } from '@/lib/newBadges';
+import NewDot from './NewDot';
 import PixelIcon from './PixelIcon';
 import s from './ui.module.css';
 
@@ -25,6 +27,7 @@ export default function FriendsSheet({ actions, myVillageHref, currentSlug, onCl
   say(t: string): void;
 }) {
   const blizzard = useBlizzard(say, currentSlug);
+  const [newBlizzard, seeBlizzard] = useNew('blizzard');
   const [list, setList] = useState<VillageLink[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -70,7 +73,8 @@ export default function FriendsSheet({ actions, myVillageHref, currentSlug, onCl
         <button className={`${s.button} ${s.small}`} onClick={onClose}>닫기</button>
       </div>
       <div className={s.scrollArea}>
-        <button className={`${s.button} ${s.primary}`} onClick={blizzard.ride} disabled={blizzard.riding}>
+        <button className={`${s.button} ${s.primary}`} onClick={() => { seeBlizzard(); void blizzard.ride(); }} disabled={blizzard.riding}>
+          <NewDot show={newBlizzard} />
           <PixelIcon name="snowflake" /> 눈보라 타고 아무 마을 가기
         </button>
         {blizzard.overlay}

@@ -29,6 +29,8 @@ import { normalizeLook, type Look } from '@/game/world/cosmetics';
 import type { WardrobeActions } from './Wardrobe';
 import { say as speak } from '@/game/world/lineBook';
 import SpeechBubble, { type Speech } from './SpeechBubble';
+import { markSeen, useNew } from '@/lib/newBadges';
+import NewDot from './NewDot';
 import GiftSheet, { type GiftActions } from './GiftSheet';
 import SendSheet from './SendSheet';
 import ShareSheet from './ShareSheet';
@@ -117,6 +119,13 @@ export default function VillageScreen(props: VillageScreenProps) {
   const canEdit = mode !== 'visitor';
   const myVillageHref = props.myVillageHref ?? '/';
   const myVillageLabel = props.myVillageLabel ?? '내 마을 만들기';
+
+  // red dots on new features (gone once opened)
+  const [newEdit, seeEdit] = useNew('edit');
+  const [newFriends, seeFriends] = useNew('friends');
+  const [newMusic, seeMusic] = useNew('music');
+  const [newSend, seeSend] = useNew('send');
+  const [newGift, seeGift] = useNew('gift');
 
   // what the last tapped thing said
   const [speech, setSpeech] = useState<Speech | null>(null);
@@ -275,6 +284,16 @@ export default function VillageScreen(props: VillageScreenProps) {
     if (!ok) { setFriend(!on); say('잠시 문제가 생겼어요. 다시 시도해 주세요.'); return; }
     say(on ? '친구 마을에 추가했어요. 위의 친구 버튼에서 언제든 찾아올 수 있어요.' : '친구 마을에서 뺐어요.');
   };
+
+  // first time here: tell people they can talk to things
+  useEffect(() => {
+    if (!ready) return;
+    let fresh = false;
+    try { fresh = !(JSON.parse(localStorage.getItem('sobok.seen.v1') ?? '[]') as string[]).includes('talk'); } catch { /* no storage */ }
+    if (!fresh) return;
+    const t = setTimeout(() => { say('눈사람이나 동물, 물건을 눌러 보세요. 말을 걸어 줘요!'); markSeen('talk'); }, 2500);
+    return () => clearTimeout(t);
+  }, [ready, say]);
 
   // arrived by blizzard: say where we landed, then tidy the address
   useEffect(() => {
@@ -523,12 +542,14 @@ export default function VillageScreen(props: VillageScreenProps) {
             </div>
           )}
           {props.friends && (
-            <button className={`${s.button} ${s.iconButton}`} aria-label="친구 마을" onClick={() => setSheet(sheet === 'friends' ? 'none' : 'friends')}>
+            <button className={`${s.button} ${s.iconButton}`} aria-label="친구 마을" onClick={() => { seeFriends(); setSheet(sheet === 'friends' ? 'none' : 'friends'); }}>
+              <NewDot show={newFriends} />
               <PixelIcon name="friends" />
             </button>
           )}
           <button className={`${s.button} ${s.iconButton}`} aria-label={settings.music ? '음악 끄기' : '음악 켜기'} aria-pressed={settings.music}
-            onClick={() => setSettings({ ...settings, music: !settings.music })}>
+            onClick={() => { seeMusic(); setSettings({ ...settings, music: !settings.music }); }}>
+            <NewDot show={newMusic} />
             <PixelIcon name={settings.music ? 'music' : 'music_off'} />
           </button>
           <button className={`${s.button} ${s.iconButton}`} aria-label="설정" onClick={() => setSheet(sheet === 'settings' ? 'none' : 'settings')}>
@@ -619,10 +640,12 @@ export default function VillageScreen(props: VillageScreenProps) {
             <button className={`${s.button} ${s.primary}`} onClick={() => setSheet('mailbox')}>
               <PixelIcon name="mailbox" /> 편지함
             </button>
-            <button className={s.button} onClick={() => setSheet('send')}>
+            <button className={s.button} onClick={() => { seeSend(); setSheet('send'); }}>
+              <NewDot show={newSend} />
               <PixelIcon name="letter" /> 보내기
             </button>
-            <button className={s.button} onClick={() => setSheet('edit')}>
+            <button className={s.button} onClick={() => { seeEdit(); setSheet('edit'); }}>
+              <NewDot show={newEdit} />
               <PixelIcon name="brush" /> 꾸미기
             </button>
             <button className={s.button} onClick={() => setSheet('share')}>
@@ -640,7 +663,8 @@ export default function VillageScreen(props: VillageScreenProps) {
               <PixelIcon name="letter" /> {state.acceptsMessages === false ? '편지를 받지 않아요' : '마음 남기기'}
             </button>
             {props.gift && (
-              <button className={s.button} onClick={() => setSheet('gift')}>
+              <button className={s.button} onClick={() => { seeGift(); setSheet('gift'); }}>
+                <NewDot show={newGift} />
                 <PixelIcon name="snowflake" /> 선물
               </button>
             )}
@@ -657,7 +681,8 @@ export default function VillageScreen(props: VillageScreenProps) {
             <button className={s.button} onClick={() => setSheet('mailbox')}>
               <PixelIcon name="mailbox" /> 편지함
             </button>
-            <button className={s.button} onClick={() => setSheet('edit')}>
+            <button className={s.button} onClick={() => { seeEdit(); setSheet('edit'); }}>
+              <NewDot show={newEdit} />
               <PixelIcon name="brush" /> 꾸미기
             </button>
             <a className={s.button} href={myVillageHref} aria-label="내 마을 만들기">
