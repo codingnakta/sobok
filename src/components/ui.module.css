@@ -1167,3 +1167,20 @@ a.button {
   padding: 8px;
   margin: 0;
 }
+
+/* shop categories: one line of small chips, sideways scroll if it ever overflows */
+.catRow {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.catRow::-webkit-scrollbar { display: none; }
+.catChip {
+  flex: none;
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: 13px;
+}

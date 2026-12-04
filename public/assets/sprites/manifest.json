@@ -2853,6 +2853,1010 @@
         ]
       }
     },
+    "star_rug": {
+      "footprint": [
+        3,
+        3
+      ],
+      "base": {
+        "file": "star_rug.png",
+        "anchor": [
+          47,
+          1
+        ],
+        "size": [
+          94,
+          49
+        ]
+      }
+    },
+    "plaid_rug": {
+      "footprint": [
+        3,
+        3
+      ],
+      "base": {
+        "file": "plaid_rug.png",
+        "anchor": [
+          47,
+          1
+        ],
+        "size": [
+          94,
+          49
+        ]
+      }
+    },
+    "big_round_rug": {
+      "footprint": [
+        3,
+        3
+      ],
+      "base": {
+        "file": "big_round_rug.png",
+        "anchor": [
+          46,
+          1
+        ],
+        "size": [
+          92,
+          49
+        ]
+      }
+    },
+    "runner_rug": {
+      "footprint": [
+        1,
+        3
+      ],
+      "base": {
+        "file": "runner_rug.png",
+        "anchor": [
+          49,
+          2
+        ],
+        "size": [
+          66,
+          35
+        ]
+      }
+    },
+    "nordic_rug": {
+      "footprint": [
+        2,
+        3
+      ],
+      "base": {
+        "file": "nordic_rug.png",
+        "anchor": [
+          47,
+          1
+        ],
+        "size": [
+          78,
+          41
+        ]
+      }
+    },
+    "medallion_rug": {
+      "footprint": [
+        4,
+        4
+      ],
+      "base": {
+        "file": "medallion_rug.png",
+        "anchor": [
+          63,
+          1
+        ],
+        "size": [
+          126,
+          65
+        ]
+      }
+    },
+    "snowflake_mat": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "snowflake_mat.png",
+        "anchor": [
+          14,
+          1
+        ],
+        "size": [
+          28,
+          17
+        ]
+      }
+    },
+    "piano_stool": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "piano_stool.png",
+        "anchor": [
+          10,
+          7
+        ],
+        "size": [
+          20,
+          21
+        ]
+      },
+      "shadow": {
+        "file": "piano_stool.shadow.png",
+        "anchor": [
+          10,
+          1
+        ],
+        "size": [
+          29,
+          17
+        ]
+      }
+    },
+    "piano_bench": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "piano_bench.png",
+        "anchor": [
+          10,
+          7
+        ],
+        "size": [
+          36,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "piano_bench.shadow.png",
+        "anchor": [
+          10,
+          1
+        ],
+        "size": [
+          45,
+          25
+        ]
+      }
+    },
+    "coffee_table": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "coffee_table.png",
+        "anchor": [
+          11,
+          5
+        ],
+        "size": [
+          38,
+          26
+        ]
+      },
+      "shadow": {
+        "file": "coffee_table.shadow.png",
+        "anchor": [
+          11,
+          1
+        ],
+        "size": [
+          46,
+          25
+        ]
+      }
+    },
+    "floor_cushion": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "floor_cushion.png",
+        "anchor": [
+          16,
+          4
+        ],
+        "size": [
+          32,
+          21
+        ]
+      },
+      "shadow": {
+        "file": "floor_cushion.shadow.png",
+        "anchor": [
+          16,
+          2
+        ],
+        "size": [
+          36,
+          20
+        ]
+      }
+    },
+    "bean_bag": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "bean_bag.png",
+        "anchor": [
+          14,
+          11
+        ],
+        "size": [
+          27,
+          27
+        ]
+      },
+      "shadow": {
+        "file": "bean_bag.shadow.png",
+        "anchor": [
+          14,
+          3
+        ],
+        "size": [
+          38,
+          21
+        ]
+      }
+    },
+    "dresser": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "dresser.png",
+        "anchor": [
+          12,
+          18
+        ],
+        "size": [
+          24,
+          32
+        ]
+      },
+      "shadow": {
+        "file": "dresser.shadow.png",
+        "anchor": [
+          12,
+          5
+        ],
+        "size": [
+          43,
+          24
+        ]
+      }
+    },
+    "fish_tank": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "fish_tank.png",
+        "anchor": [
+          11,
+          14
+        ],
+        "size": [
+          22,
+          28
+        ]
+      },
+      "shadow": {
+        "file": "fish_tank.shadow.png",
+        "anchor": [
+          11,
+          3
+        ],
+        "size": [
+          36,
+          20
+        ]
+      }
+    },
+    "gramophone": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gramophone.png",
+        "anchor": [
+          12,
+          15
+        ],
+        "size": [
+          21,
+          28
+        ]
+      },
+      "shadow": {
+        "file": "gramophone.shadow.png",
+        "anchor": [
+          12,
+          3
+        ],
+        "size": [
+          39,
+          22
+        ]
+      }
+    },
+    "globe": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "globe.png",
+        "anchor": [
+          9,
+          13
+        ],
+        "size": [
+          18,
+          26
+        ]
+      },
+      "shadow": {
+        "file": "globe.shadow.png",
+        "anchor": [
+          10,
+          3
+        ],
+        "size": [
+          36,
+          20
+        ]
+      }
+    },
+    "guitar": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "guitar.png",
+        "anchor": [
+          6,
+          18
+        ],
+        "size": [
+          13,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "guitar.shadow.png",
+        "anchor": [
+          6,
+          3
+        ],
+        "size": [
+          35,
+          19
+        ]
+      }
+    },
+    "bathtub": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "bathtub.png",
+        "anchor": [
+          12,
+          10
+        ],
+        "size": [
+          40,
+          33
+        ]
+      },
+      "shadow": {
+        "file": "bathtub.shadow.png",
+        "anchor": [
+          12,
+          3
+        ],
+        "size": [
+          53,
+          28
+        ]
+      }
+    },
+    "fridge": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "fridge.png",
+        "anchor": [
+          11,
+          26
+        ],
+        "size": [
+          22,
+          40
+        ]
+      },
+      "shadow": {
+        "file": "fridge.shadow.png",
+        "anchor": [
+          11,
+          6
+        ],
+        "size": [
+          47,
+          25
+        ]
+      }
+    },
+    "nutcracker": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "nutcracker.png",
+        "anchor": [
+          9,
+          18
+        ],
+        "size": [
+          18,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "nutcracker.shadow.png",
+        "anchor": [
+          10,
+          4
+        ],
+        "size": [
+          41,
+          22
+        ]
+      }
+    },
+    "stacked_books": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "stacked_books.png",
+        "anchor": [
+          10,
+          12
+        ],
+        "size": [
+          20,
+          25
+        ]
+      },
+      "light": {
+        "file": "stacked_books.light.png",
+        "anchor": [
+          15,
+          17
+        ],
+        "size": [
+          30,
+          35
+        ]
+      },
+      "shadow": {
+        "file": "stacked_books.shadow.png",
+        "anchor": [
+          10,
+          3
+        ],
+        "size": [
+          37,
+          20
+        ]
+      }
+    },
+    "wall_shelf": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wall_shelf.png",
+        "anchor": [
+          5,
+          27
+        ],
+        "size": [
+          21,
+          18
+        ]
+      }
+    },
+    "mistletoe": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "mistletoe.png",
+        "anchor": [
+          1,
+          38
+        ],
+        "size": [
+          14,
+          17
+        ]
+      }
+    },
+    "family_photo": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "family_photo.png",
+        "anchor": [
+          0,
+          29
+        ],
+        "size": [
+          14,
+          20
+        ]
+      }
+    },
+    "wall_lamp": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wall_lamp.png",
+        "anchor": [
+          4,
+          29
+        ],
+        "size": [
+          16,
+          15
+        ]
+      },
+      "light": {
+        "file": "wall_lamp.light.png",
+        "anchor": [
+          13,
+          38
+        ],
+        "size": [
+          34,
+          33
+        ]
+      }
+    },
+    "snow_fort": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "snow_fort.png",
+        "anchor": [
+          12,
+          10
+        ],
+        "size": [
+          40,
+          32
+        ]
+      },
+      "shadow": {
+        "file": "snow_fort.shadow.png",
+        "anchor": [
+          15,
+          4
+        ],
+        "size": [
+          61,
+          32
+        ]
+      }
+    },
+    "wooden_sled": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wooden_sled.png",
+        "anchor": [
+          13,
+          2
+        ],
+        "size": [
+          26,
+          17
+        ]
+      },
+      "shadow": {
+        "file": "wooden_sled.shadow.png",
+        "anchor": [
+          14,
+          0
+        ],
+        "size": [
+          30,
+          16
+        ]
+      }
+    },
+    "ski_rack": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "ski_rack.png",
+        "anchor": [
+          5,
+          13
+        ],
+        "size": [
+          16,
+          25
+        ]
+      },
+      "shadow": {
+        "file": "ski_rack.shadow.png",
+        "anchor": [
+          8,
+          3
+        ],
+        "size": [
+          35,
+          19
+        ]
+      }
+    },
+    "signpost": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "signpost.png",
+        "anchor": [
+          9,
+          17
+        ],
+        "size": [
+          16,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "signpost.shadow.png",
+        "anchor": [
+          10,
+          4
+        ],
+        "size": [
+          40,
+          22
+        ]
+      }
+    },
+    "snowball_pile": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "snowball_pile.png",
+        "anchor": [
+          13,
+          6
+        ],
+        "size": [
+          26,
+          22
+        ]
+      },
+      "shadow": {
+        "file": "snowball_pile.shadow.png",
+        "anchor": [
+          14,
+          2
+        ],
+        "size": [
+          37,
+          20
+        ]
+      }
+    },
+    "ice_rink": {
+      "footprint": [
+        3,
+        3
+      ],
+      "base": {
+        "file": "ice_rink.png",
+        "anchor": [
+          48,
+          2
+        ],
+        "size": [
+          96,
+          51
+        ]
+      }
+    },
+    "woodpile": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "woodpile.png",
+        "anchor": [
+          12,
+          8
+        ],
+        "size": [
+          40,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "woodpile.shadow.png",
+        "anchor": [
+          12,
+          2
+        ],
+        "size": [
+          49,
+          27
+        ]
+      }
+    },
+    "gazebo": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "gazebo.png",
+        "anchor": [
+          32,
+          27
+        ],
+        "size": [
+          64,
+          58
+        ]
+      },
+      "light": {
+        "file": "gazebo.light.png",
+        "anchor": [
+          38,
+          33
+        ],
+        "size": [
+          76,
+          70
+        ]
+      },
+      "shadow": {
+        "file": "gazebo.shadow.png",
+        "anchor": [
+          32,
+          8
+        ],
+        "size": [
+          89,
+          46
+        ]
+      }
+    },
+    "light_arch": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "light_arch.png",
+        "anchor": [
+          11,
+          19
+        ],
+        "size": [
+          21,
+          32
+        ]
+      },
+      "light": {
+        "file": "light_arch.light.png",
+        "anchor": [
+          16,
+          24
+        ],
+        "size": [
+          31,
+          42
+        ]
+      },
+      "shadow": {
+        "file": "light_arch.shadow.png",
+        "anchor": [
+          11,
+          4
+        ],
+        "size": [
+          42,
+          23
+        ]
+      }
+    },
+    "snow_bunny": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "snow_bunny.png",
+        "anchor": [
+          7,
+          7
+        ],
+        "size": [
+          16,
+          19
+        ]
+      },
+      "shadow": {
+        "file": "snow_bunny.shadow.png",
+        "anchor": [
+          9,
+          1
+        ],
+        "size": [
+          30,
+          16
+        ]
+      }
+    },
+    "fox": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "fox.png",
+        "anchor": [
+          9,
+          4
+        ],
+        "size": [
+          22,
+          18
+        ]
+      },
+      "shadow": {
+        "file": "fox.shadow.png",
+        "anchor": [
+          11,
+          0
+        ],
+        "size": [
+          34,
+          18
+        ]
+      }
+    },
+    "owl": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "owl.png",
+        "anchor": [
+          11,
+          12
+        ],
+        "size": [
+          22,
+          26
+        ]
+      },
+      "shadow": {
+        "file": "owl.shadow.png",
+        "anchor": [
+          11,
+          3
+        ],
+        "size": [
+          37,
+          20
+        ]
+      }
+    },
+    "frozen_fountain": {
+      "footprint": [
+        2,
+        2
+      ],
+      "base": {
+        "file": "frozen_fountain.png",
+        "anchor": [
+          28,
+          5
+        ],
+        "size": [
+          56,
+          36
+        ]
+      },
+      "shadow": {
+        "file": "frozen_fountain.shadow.png",
+        "anchor": [
+          28,
+          4
+        ],
+        "size": [
+          73,
+          38
+        ]
+      }
+    },
+    "holly_bush": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "holly_bush.png",
+        "anchor": [
+          12,
+          8
+        ],
+        "size": [
+          23,
+          22
+        ]
+      },
+      "shadow": {
+        "file": "holly_bush.shadow.png",
+        "anchor": [
+          12,
+          2
+        ],
+        "size": [
+          34,
+          19
+        ]
+      }
+    },
     "cabin@1": {
       "footprint": [
         3,
@@ -7425,6 +8429,1974 @@
         "size": [
           33,
           27
+        ]
+      }
+    },
+    "runner_rug@1": {
+      "footprint": [
+        3,
+        1
+      ],
+      "base": {
+        "file": "runner_rug@1.png",
+        "anchor": [
+          17,
+          2
+        ],
+        "size": [
+          66,
+          35
+        ]
+      }
+    },
+    "runner_rug@2": {
+      "footprint": [
+        1,
+        3
+      ],
+      "base": {
+        "file": "runner_rug@2.png",
+        "anchor": [
+          49,
+          2
+        ],
+        "size": [
+          66,
+          35
+        ]
+      }
+    },
+    "runner_rug@3": {
+      "footprint": [
+        3,
+        1
+      ],
+      "base": {
+        "file": "runner_rug@3.png",
+        "anchor": [
+          17,
+          2
+        ],
+        "size": [
+          66,
+          35
+        ]
+      }
+    },
+    "nordic_rug@1": {
+      "footprint": [
+        3,
+        2
+      ],
+      "base": {
+        "file": "nordic_rug@1.png",
+        "anchor": [
+          31,
+          1
+        ],
+        "size": [
+          78,
+          41
+        ]
+      }
+    },
+    "nordic_rug@2": {
+      "footprint": [
+        2,
+        3
+      ],
+      "base": {
+        "file": "nordic_rug@2.png",
+        "anchor": [
+          47,
+          1
+        ],
+        "size": [
+          78,
+          41
+        ]
+      }
+    },
+    "nordic_rug@3": {
+      "footprint": [
+        3,
+        2
+      ],
+      "base": {
+        "file": "nordic_rug@3.png",
+        "anchor": [
+          31,
+          1
+        ],
+        "size": [
+          78,
+          41
+        ]
+      }
+    },
+    "piano_stool@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "piano_stool@1.png",
+        "anchor": [
+          10,
+          7
+        ],
+        "size": [
+          20,
+          21
+        ]
+      },
+      "shadow": {
+        "file": "piano_stool@1.shadow.png",
+        "anchor": [
+          10,
+          1
+        ],
+        "size": [
+          29,
+          17
+        ]
+      }
+    },
+    "piano_stool@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "piano_stool@2.png",
+        "anchor": [
+          10,
+          7
+        ],
+        "size": [
+          20,
+          21
+        ]
+      },
+      "shadow": {
+        "file": "piano_stool@2.shadow.png",
+        "anchor": [
+          10,
+          1
+        ],
+        "size": [
+          29,
+          17
+        ]
+      }
+    },
+    "piano_stool@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "piano_stool@3.png",
+        "anchor": [
+          10,
+          7
+        ],
+        "size": [
+          20,
+          21
+        ]
+      },
+      "shadow": {
+        "file": "piano_stool@3.shadow.png",
+        "anchor": [
+          10,
+          1
+        ],
+        "size": [
+          29,
+          17
+        ]
+      }
+    },
+    "piano_bench@1": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "piano_bench@1.png",
+        "anchor": [
+          26,
+          7
+        ],
+        "size": [
+          36,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "piano_bench@1.shadow.png",
+        "anchor": [
+          26,
+          1
+        ],
+        "size": [
+          45,
+          25
+        ]
+      }
+    },
+    "piano_bench@2": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "piano_bench@2.png",
+        "anchor": [
+          10,
+          7
+        ],
+        "size": [
+          36,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "piano_bench@2.shadow.png",
+        "anchor": [
+          10,
+          1
+        ],
+        "size": [
+          45,
+          25
+        ]
+      }
+    },
+    "piano_bench@3": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "piano_bench@3.png",
+        "anchor": [
+          26,
+          7
+        ],
+        "size": [
+          36,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "piano_bench@3.shadow.png",
+        "anchor": [
+          26,
+          1
+        ],
+        "size": [
+          45,
+          25
+        ]
+      }
+    },
+    "coffee_table@1": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "coffee_table@1.png",
+        "anchor": [
+          27,
+          5
+        ],
+        "size": [
+          38,
+          26
+        ]
+      },
+      "shadow": {
+        "file": "coffee_table@1.shadow.png",
+        "anchor": [
+          27,
+          1
+        ],
+        "size": [
+          46,
+          25
+        ]
+      }
+    },
+    "coffee_table@2": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "coffee_table@2.png",
+        "anchor": [
+          11,
+          5
+        ],
+        "size": [
+          38,
+          26
+        ]
+      },
+      "shadow": {
+        "file": "coffee_table@2.shadow.png",
+        "anchor": [
+          11,
+          1
+        ],
+        "size": [
+          46,
+          25
+        ]
+      }
+    },
+    "coffee_table@3": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "coffee_table@3.png",
+        "anchor": [
+          27,
+          5
+        ],
+        "size": [
+          38,
+          26
+        ]
+      },
+      "shadow": {
+        "file": "coffee_table@3.shadow.png",
+        "anchor": [
+          27,
+          1
+        ],
+        "size": [
+          46,
+          25
+        ]
+      }
+    },
+    "bean_bag@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "bean_bag@1.png",
+        "anchor": [
+          14,
+          9
+        ],
+        "size": [
+          27,
+          24
+        ]
+      },
+      "shadow": {
+        "file": "bean_bag@1.shadow.png",
+        "anchor": [
+          14,
+          3
+        ],
+        "size": [
+          38,
+          20
+        ]
+      }
+    },
+    "bean_bag@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "bean_bag@2.png",
+        "anchor": [
+          13,
+          9
+        ],
+        "size": [
+          27,
+          24
+        ]
+      },
+      "shadow": {
+        "file": "bean_bag@2.shadow.png",
+        "anchor": [
+          13,
+          3
+        ],
+        "size": [
+          38,
+          20
+        ]
+      }
+    },
+    "bean_bag@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "bean_bag@3.png",
+        "anchor": [
+          13,
+          11
+        ],
+        "size": [
+          27,
+          27
+        ]
+      },
+      "shadow": {
+        "file": "bean_bag@3.shadow.png",
+        "anchor": [
+          13,
+          3
+        ],
+        "size": [
+          38,
+          21
+        ]
+      }
+    },
+    "dresser@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "dresser@1.png",
+        "anchor": [
+          12,
+          17
+        ],
+        "size": [
+          24,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "dresser@1.shadow.png",
+        "anchor": [
+          12,
+          5
+        ],
+        "size": [
+          43,
+          24
+        ]
+      }
+    },
+    "dresser@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "dresser@2.png",
+        "anchor": [
+          12,
+          18
+        ],
+        "size": [
+          24,
+          32
+        ]
+      },
+      "shadow": {
+        "file": "dresser@2.shadow.png",
+        "anchor": [
+          12,
+          5
+        ],
+        "size": [
+          43,
+          24
+        ]
+      }
+    },
+    "dresser@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "dresser@3.png",
+        "anchor": [
+          12,
+          18
+        ],
+        "size": [
+          24,
+          32
+        ]
+      },
+      "shadow": {
+        "file": "dresser@3.shadow.png",
+        "anchor": [
+          12,
+          5
+        ],
+        "size": [
+          43,
+          24
+        ]
+      }
+    },
+    "fish_tank@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "fish_tank@1.png",
+        "anchor": [
+          11,
+          14
+        ],
+        "size": [
+          22,
+          28
+        ]
+      },
+      "shadow": {
+        "file": "fish_tank@1.shadow.png",
+        "anchor": [
+          11,
+          3
+        ],
+        "size": [
+          36,
+          20
+        ]
+      }
+    },
+    "fish_tank@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "fish_tank@2.png",
+        "anchor": [
+          11,
+          14
+        ],
+        "size": [
+          22,
+          28
+        ]
+      },
+      "shadow": {
+        "file": "fish_tank@2.shadow.png",
+        "anchor": [
+          11,
+          3
+        ],
+        "size": [
+          36,
+          20
+        ]
+      }
+    },
+    "fish_tank@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "fish_tank@3.png",
+        "anchor": [
+          11,
+          14
+        ],
+        "size": [
+          22,
+          28
+        ]
+      },
+      "shadow": {
+        "file": "fish_tank@3.shadow.png",
+        "anchor": [
+          11,
+          3
+        ],
+        "size": [
+          36,
+          20
+        ]
+      }
+    },
+    "gramophone@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gramophone@1.png",
+        "anchor": [
+          13,
+          18
+        ],
+        "size": [
+          22,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "gramophone@1.shadow.png",
+        "anchor": [
+          13,
+          4
+        ],
+        "size": [
+          39,
+          21
+        ]
+      }
+    },
+    "gramophone@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gramophone@2.png",
+        "anchor": [
+          9,
+          18
+        ],
+        "size": [
+          21,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "gramophone@2.shadow.png",
+        "anchor": [
+          10,
+          4
+        ],
+        "size": [
+          39,
+          21
+        ]
+      }
+    },
+    "gramophone@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "gramophone@3.png",
+        "anchor": [
+          9,
+          16
+        ],
+        "size": [
+          22,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "gramophone@3.shadow.png",
+        "anchor": [
+          9,
+          3
+        ],
+        "size": [
+          39,
+          21
+        ]
+      }
+    },
+    "guitar@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "guitar@1.png",
+        "anchor": [
+          6,
+          18
+        ],
+        "size": [
+          13,
+          30
+        ]
+      },
+      "shadow": {
+        "file": "guitar@1.shadow.png",
+        "anchor": [
+          6,
+          2
+        ],
+        "size": [
+          35,
+          19
+        ]
+      }
+    },
+    "guitar@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "guitar@2.png",
+        "anchor": [
+          7,
+          18
+        ],
+        "size": [
+          13,
+          30
+        ]
+      },
+      "shadow": {
+        "file": "guitar@2.shadow.png",
+        "anchor": [
+          8,
+          2
+        ],
+        "size": [
+          35,
+          19
+        ]
+      }
+    },
+    "guitar@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "guitar@3.png",
+        "anchor": [
+          7,
+          18
+        ],
+        "size": [
+          13,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "guitar@3.shadow.png",
+        "anchor": [
+          8,
+          3
+        ],
+        "size": [
+          35,
+          19
+        ]
+      }
+    },
+    "bathtub@1": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "bathtub@1.png",
+        "anchor": [
+          28,
+          10
+        ],
+        "size": [
+          40,
+          33
+        ]
+      },
+      "shadow": {
+        "file": "bathtub@1.shadow.png",
+        "anchor": [
+          28,
+          3
+        ],
+        "size": [
+          53,
+          28
+        ]
+      }
+    },
+    "bathtub@2": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "bathtub@2.png",
+        "anchor": [
+          12,
+          9
+        ],
+        "size": [
+          40,
+          32
+        ]
+      },
+      "shadow": {
+        "file": "bathtub@2.shadow.png",
+        "anchor": [
+          12,
+          3
+        ],
+        "size": [
+          53,
+          28
+        ]
+      }
+    },
+    "bathtub@3": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "bathtub@3.png",
+        "anchor": [
+          28,
+          9
+        ],
+        "size": [
+          40,
+          32
+        ]
+      },
+      "shadow": {
+        "file": "bathtub@3.shadow.png",
+        "anchor": [
+          28,
+          3
+        ],
+        "size": [
+          53,
+          28
+        ]
+      }
+    },
+    "fridge@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "fridge@1.png",
+        "anchor": [
+          11,
+          26
+        ],
+        "size": [
+          22,
+          40
+        ]
+      },
+      "shadow": {
+        "file": "fridge@1.shadow.png",
+        "anchor": [
+          11,
+          6
+        ],
+        "size": [
+          47,
+          25
+        ]
+      }
+    },
+    "fridge@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "fridge@2.png",
+        "anchor": [
+          11,
+          26
+        ],
+        "size": [
+          22,
+          40
+        ]
+      },
+      "shadow": {
+        "file": "fridge@2.shadow.png",
+        "anchor": [
+          11,
+          6
+        ],
+        "size": [
+          47,
+          25
+        ]
+      }
+    },
+    "fridge@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "fridge@3.png",
+        "anchor": [
+          11,
+          26
+        ],
+        "size": [
+          22,
+          40
+        ]
+      },
+      "shadow": {
+        "file": "fridge@3.shadow.png",
+        "anchor": [
+          11,
+          6
+        ],
+        "size": [
+          47,
+          25
+        ]
+      }
+    },
+    "nutcracker@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "nutcracker@1.png",
+        "anchor": [
+          9,
+          18
+        ],
+        "size": [
+          18,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "nutcracker@1.shadow.png",
+        "anchor": [
+          10,
+          4
+        ],
+        "size": [
+          41,
+          22
+        ]
+      }
+    },
+    "nutcracker@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "nutcracker@2.png",
+        "anchor": [
+          9,
+          18
+        ],
+        "size": [
+          18,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "nutcracker@2.shadow.png",
+        "anchor": [
+          10,
+          4
+        ],
+        "size": [
+          41,
+          22
+        ]
+      }
+    },
+    "nutcracker@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "nutcracker@3.png",
+        "anchor": [
+          9,
+          18
+        ],
+        "size": [
+          18,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "nutcracker@3.shadow.png",
+        "anchor": [
+          10,
+          4
+        ],
+        "size": [
+          41,
+          22
+        ]
+      }
+    },
+    "wall_shelf@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wall_shelf@1.png",
+        "anchor": [
+          5,
+          21
+        ],
+        "size": [
+          21,
+          18
+        ]
+      }
+    },
+    "wall_shelf@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wall_shelf@2.png",
+        "anchor": [
+          16,
+          21
+        ],
+        "size": [
+          21,
+          18
+        ]
+      }
+    },
+    "wall_shelf@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wall_shelf@3.png",
+        "anchor": [
+          16,
+          27
+        ],
+        "size": [
+          21,
+          18
+        ]
+      }
+    },
+    "mistletoe@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "mistletoe@1.png",
+        "anchor": [
+          1,
+          32
+        ],
+        "size": [
+          14,
+          17
+        ]
+      }
+    },
+    "mistletoe@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "mistletoe@2.png",
+        "anchor": [
+          13,
+          32
+        ],
+        "size": [
+          14,
+          17
+        ]
+      }
+    },
+    "mistletoe@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "mistletoe@3.png",
+        "anchor": [
+          13,
+          38
+        ],
+        "size": [
+          14,
+          17
+        ]
+      }
+    },
+    "family_photo@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "family_photo@1.png",
+        "anchor": [
+          0,
+          22
+        ],
+        "size": [
+          14,
+          20
+        ]
+      }
+    },
+    "family_photo@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "family_photo@2.png",
+        "anchor": [
+          14,
+          22
+        ],
+        "size": [
+          14,
+          20
+        ]
+      }
+    },
+    "family_photo@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "family_photo@3.png",
+        "anchor": [
+          14,
+          29
+        ],
+        "size": [
+          14,
+          20
+        ]
+      }
+    },
+    "wall_lamp@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wall_lamp@1.png",
+        "anchor": [
+          4,
+          25
+        ],
+        "size": [
+          16,
+          17
+        ]
+      },
+      "light": {
+        "file": "wall_lamp@1.light.png",
+        "anchor": [
+          13,
+          34
+        ],
+        "size": [
+          34,
+          35
+        ]
+      }
+    },
+    "wall_lamp@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wall_lamp@2.png",
+        "anchor": [
+          12,
+          25
+        ],
+        "size": [
+          16,
+          17
+        ]
+      },
+      "light": {
+        "file": "wall_lamp@2.light.png",
+        "anchor": [
+          21,
+          34
+        ],
+        "size": [
+          34,
+          35
+        ]
+      }
+    },
+    "wall_lamp@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wall_lamp@3.png",
+        "anchor": [
+          12,
+          29
+        ],
+        "size": [
+          16,
+          15
+        ]
+      },
+      "light": {
+        "file": "wall_lamp@3.light.png",
+        "anchor": [
+          21,
+          38
+        ],
+        "size": [
+          34,
+          33
+        ]
+      }
+    },
+    "snow_fort@1": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "snow_fort@1.png",
+        "anchor": [
+          27,
+          9
+        ],
+        "size": [
+          39,
+          32
+        ]
+      },
+      "shadow": {
+        "file": "snow_fort@1.shadow.png",
+        "anchor": [
+          31,
+          6
+        ],
+        "size": [
+          61,
+          32
+        ]
+      }
+    },
+    "snow_fort@2": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "snow_fort@2.png",
+        "anchor": [
+          12,
+          15
+        ],
+        "size": [
+          40,
+          38
+        ]
+      },
+      "shadow": {
+        "file": "snow_fort@2.shadow.png",
+        "anchor": [
+          12,
+          6
+        ],
+        "size": [
+          61,
+          32
+        ]
+      }
+    },
+    "snow_fort@3": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "snow_fort@3.png",
+        "anchor": [
+          28,
+          16
+        ],
+        "size": [
+          39,
+          39
+        ]
+      },
+      "shadow": {
+        "file": "snow_fort@3.shadow.png",
+        "anchor": [
+          28,
+          4
+        ],
+        "size": [
+          61,
+          32
+        ]
+      }
+    },
+    "wooden_sled@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wooden_sled@1.png",
+        "anchor": [
+          13,
+          3
+        ],
+        "size": [
+          26,
+          18
+        ]
+      },
+      "shadow": {
+        "file": "wooden_sled@1.shadow.png",
+        "anchor": [
+          14,
+          1
+        ],
+        "size": [
+          30,
+          17
+        ]
+      }
+    },
+    "wooden_sled@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wooden_sled@2.png",
+        "anchor": [
+          13,
+          3
+        ],
+        "size": [
+          26,
+          18
+        ]
+      },
+      "shadow": {
+        "file": "wooden_sled@2.shadow.png",
+        "anchor": [
+          13,
+          1
+        ],
+        "size": [
+          30,
+          17
+        ]
+      }
+    },
+    "wooden_sled@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "wooden_sled@3.png",
+        "anchor": [
+          13,
+          2
+        ],
+        "size": [
+          26,
+          17
+        ]
+      },
+      "shadow": {
+        "file": "wooden_sled@3.shadow.png",
+        "anchor": [
+          13,
+          0
+        ],
+        "size": [
+          30,
+          16
+        ]
+      }
+    },
+    "ski_rack@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "ski_rack@1.png",
+        "anchor": [
+          7,
+          12
+        ],
+        "size": [
+          18,
+          26
+        ]
+      },
+      "shadow": {
+        "file": "ski_rack@1.shadow.png",
+        "anchor": [
+          8,
+          2
+        ],
+        "size": [
+          35,
+          20
+        ]
+      }
+    },
+    "ski_rack@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "ski_rack@2.png",
+        "anchor": [
+          11,
+          11
+        ],
+        "size": [
+          16,
+          25
+        ]
+      },
+      "shadow": {
+        "file": "ski_rack@2.shadow.png",
+        "anchor": [
+          11,
+          2
+        ],
+        "size": [
+          35,
+          20
+        ]
+      }
+    },
+    "ski_rack@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "ski_rack@3.png",
+        "anchor": [
+          11,
+          12
+        ],
+        "size": [
+          18,
+          23
+        ]
+      },
+      "shadow": {
+        "file": "ski_rack@3.shadow.png",
+        "anchor": [
+          11,
+          3
+        ],
+        "size": [
+          35,
+          19
+        ]
+      }
+    },
+    "signpost@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "signpost@1.png",
+        "anchor": [
+          9,
+          17
+        ],
+        "size": [
+          16,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "signpost@1.shadow.png",
+        "anchor": [
+          10,
+          4
+        ],
+        "size": [
+          40,
+          22
+        ]
+      }
+    },
+    "signpost@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "signpost@2.png",
+        "anchor": [
+          7,
+          17
+        ],
+        "size": [
+          16,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "signpost@2.shadow.png",
+        "anchor": [
+          10,
+          4
+        ],
+        "size": [
+          40,
+          22
+        ]
+      }
+    },
+    "signpost@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "signpost@3.png",
+        "anchor": [
+          7,
+          17
+        ],
+        "size": [
+          16,
+          29
+        ]
+      },
+      "shadow": {
+        "file": "signpost@3.shadow.png",
+        "anchor": [
+          10,
+          4
+        ],
+        "size": [
+          40,
+          22
+        ]
+      }
+    },
+    "woodpile@1": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "woodpile@1.png",
+        "anchor": [
+          28,
+          8
+        ],
+        "size": [
+          40,
+          30
+        ]
+      },
+      "shadow": {
+        "file": "woodpile@1.shadow.png",
+        "anchor": [
+          28,
+          2
+        ],
+        "size": [
+          49,
+          27
+        ]
+      }
+    },
+    "woodpile@2": {
+      "footprint": [
+        2,
+        1
+      ],
+      "base": {
+        "file": "woodpile@2.png",
+        "anchor": [
+          12,
+          8
+        ],
+        "size": [
+          40,
+          30
+        ]
+      },
+      "shadow": {
+        "file": "woodpile@2.shadow.png",
+        "anchor": [
+          12,
+          2
+        ],
+        "size": [
+          49,
+          27
+        ]
+      }
+    },
+    "woodpile@3": {
+      "footprint": [
+        1,
+        2
+      ],
+      "base": {
+        "file": "woodpile@3.png",
+        "anchor": [
+          28,
+          8
+        ],
+        "size": [
+          40,
+          31
+        ]
+      },
+      "shadow": {
+        "file": "woodpile@3.shadow.png",
+        "anchor": [
+          28,
+          2
+        ],
+        "size": [
+          49,
+          27
+        ]
+      }
+    },
+    "light_arch@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "light_arch@1.png",
+        "anchor": [
+          11,
+          19
+        ],
+        "size": [
+          21,
+          32
+        ]
+      },
+      "light": {
+        "file": "light_arch@1.light.png",
+        "anchor": [
+          16,
+          24
+        ],
+        "size": [
+          31,
+          42
+        ]
+      },
+      "shadow": {
+        "file": "light_arch@1.shadow.png",
+        "anchor": [
+          11,
+          5
+        ],
+        "size": [
+          42,
+          23
+        ]
+      }
+    },
+    "light_arch@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "light_arch@2.png",
+        "anchor": [
+          10,
+          19
+        ],
+        "size": [
+          21,
+          32
+        ]
+      },
+      "light": {
+        "file": "light_arch@2.light.png",
+        "anchor": [
+          15,
+          24
+        ],
+        "size": [
+          31,
+          42
+        ]
+      },
+      "shadow": {
+        "file": "light_arch@2.shadow.png",
+        "anchor": [
+          10,
+          5
+        ],
+        "size": [
+          42,
+          23
+        ]
+      }
+    },
+    "light_arch@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "light_arch@3.png",
+        "anchor": [
+          10,
+          19
+        ],
+        "size": [
+          21,
+          32
+        ]
+      },
+      "light": {
+        "file": "light_arch@3.light.png",
+        "anchor": [
+          15,
+          24
+        ],
+        "size": [
+          31,
+          42
+        ]
+      },
+      "shadow": {
+        "file": "light_arch@3.shadow.png",
+        "anchor": [
+          10,
+          4
+        ],
+        "size": [
+          42,
+          23
+        ]
+      }
+    },
+    "snow_bunny@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "snow_bunny@1.png",
+        "anchor": [
+          7,
+          8
+        ],
+        "size": [
+          16,
+          21
+        ]
+      },
+      "shadow": {
+        "file": "snow_bunny@1.shadow.png",
+        "anchor": [
+          9,
+          0
+        ],
+        "size": [
+          30,
+          16
+        ]
+      }
+    },
+    "snow_bunny@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "snow_bunny@2.png",
+        "anchor": [
+          9,
+          8
+        ],
+        "size": [
+          16,
+          21
+        ]
+      },
+      "shadow": {
+        "file": "snow_bunny@2.shadow.png",
+        "anchor": [
+          10,
+          0
+        ],
+        "size": [
+          30,
+          16
+        ]
+      }
+    },
+    "snow_bunny@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "snow_bunny@3.png",
+        "anchor": [
+          9,
+          7
+        ],
+        "size": [
+          16,
+          19
+        ]
+      },
+      "shadow": {
+        "file": "snow_bunny@3.shadow.png",
+        "anchor": [
+          10,
+          1
+        ],
+        "size": [
+          30,
+          16
+        ]
+      }
+    },
+    "fox@1": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "fox@1.png",
+        "anchor": [
+          11,
+          7
+        ],
+        "size": [
+          21,
+          22
+        ]
+      },
+      "shadow": {
+        "file": "fox@1.shadow.png",
+        "anchor": [
+          15,
+          1
+        ],
+        "size": [
+          34,
+          18
+        ]
+      }
+    },
+    "fox@2": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "fox@2.png",
+        "anchor": [
+          13,
+          7
+        ],
+        "size": [
+          22,
+          20
+        ]
+      },
+      "shadow": {
+        "file": "fox@2.shadow.png",
+        "anchor": [
+          13,
+          3
+        ],
+        "size": [
+          34,
+          18
+        ]
+      }
+    },
+    "fox@3": {
+      "footprint": [
+        1,
+        1
+      ],
+      "base": {
+        "file": "fox@3.png",
+        "anchor": [
+          10,
+          4
+        ],
+        "size": [
+          21,
+          16
+        ]
+      },
+      "shadow": {
+        "file": "fox@3.shadow.png",
+        "anchor": [
+          10,
+          2
+        ],
+        "size": [
+          34,
+          18
         ]
       }
     },

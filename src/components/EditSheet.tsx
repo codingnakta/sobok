@@ -1,5 +1,5 @@
 'use client';
-import { ECONOMY, ITEMS, isWallItem, item } from '@/game/world/catalog';
+import { CATEGORIES, ECONOMY, ITEMS, isWallItem, item } from '@/game/world/catalog';
 import { SPRITE_BASE } from '@/game/assets/paths';
 import type { PendingCost, PlacedObject, Scene } from '@/game/world/types';
 import PixelIcon from './PixelIcon';
@@ -66,7 +66,9 @@ export default function EditSheet(p: Props) {
   const [shopTab, setShopTab] = useState<'shop' | 'storage'>('shop');
   const inBox = shop.filter((it) => stored(it.key) > 0);
   const storedTotal = inBox.reduce((n, it) => n + stored(it.key), 0);
-  const list = shopTab === 'storage' ? inBox : shop;
+  const [category, setCategory] = useState<string | null>(null);
+  const cats = CATEGORIES[p.scene].filter((c) => shop.some((it) => it.category === c));
+  const list = shopTab === 'storage' ? inBox : category ? shop.filter((it) => it.category === category) : shop;
   const [buying, setBuying] = useState(false);
   const pending = p.pending;
   const done = () => {
@@ -169,6 +171,15 @@ export default function EditSheet(p: Props) {
             보관함 {storedTotal > 0 ? storedTotal : ''}
           </button>
           <span className={s.hint}>{shopTab === 'shop' ? '고른 건 완료할 때 한꺼번에 사요' : '꺼내 놓는 건 무료예요'}</span>
+        </div>
+      )}
+      {!p.ghost && !p.selectedObject && shopTab === 'shop' && !layout && (
+        <div className={s.catRow} role="tablist" aria-label="종류">
+          {[null, ...cats].map((c) => (
+            <button key={c ?? 'all'} role="tab" aria-selected={category === c} aria-pressed={category === c} className={`${s.chipButton} ${s.catChip}`} onClick={() => setCategory(c)}>
+              {c ?? '전체'}
+            </button>
+          ))}
         </div>
       )}
 

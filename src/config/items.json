@@ -6,161 +6,186 @@
       "name": "소원 트리",
       "price": null,
       "fixed": true,
-      "hint": "받은 편지 한 통마다 장식이 하나씩 걸려요."
+      "hint": "받은 편지 한 통마다 장식이 하나씩 걸려요.",
+      "category": "장식"
     },
     {
       "key": "cabin",
       "sprite": "cabin",
       "name": "통나무 오두막",
       "price": 40,
-      "rotatable": true
+      "rotatable": true,
+      "category": "건물"
     },
     {
       "key": "pine_large",
       "sprite": "pine_large",
       "name": "큰 소나무",
-      "price": 5
+      "price": 5,
+      "category": "자연·동물"
     },
     {
       "key": "pine_small",
       "sprite": "pine_small",
       "name": "작은 소나무",
-      "price": 3
+      "price": 3,
+      "category": "자연·동물"
     },
     {
       "key": "lamp",
       "sprite": "lamp",
       "name": "가로등",
-      "price": 6
+      "price": 6,
+      "category": "장식"
     },
     {
       "key": "snowman",
       "sprite": "snowman",
       "name": "눈사람",
       "price": 8,
-      "rotatable": true
+      "rotatable": true,
+      "category": "장식"
     },
     {
       "key": "gnome_red",
       "sprite": "gnome_red",
       "name": "빨간 모자 노움",
-      "price": 5
+      "price": 5,
+      "category": "장식"
     },
     {
       "key": "gnome_lantern",
       "sprite": "gnome_lantern",
       "name": "등불 든 노움",
-      "price": 7
+      "price": 7,
+      "category": "장식"
     },
     {
       "key": "gnome_gift",
       "sprite": "gnome_gift",
       "name": "선물 든 노움",
-      "price": 7
+      "price": 7,
+      "category": "장식"
     },
     {
       "key": "gnome_trio",
       "sprite": "gnome_trio",
       "name": "꼬마 노움 삼총사",
-      "price": 9
+      "price": 9,
+      "category": "장식"
     },
     {
       "key": "gnome_mushroom",
       "sprite": "gnome_mushroom",
       "name": "버섯 위 노움",
-      "price": 8
+      "price": 8,
+      "category": "장식"
     },
     {
       "key": "gnome_chief",
       "sprite": "gnome_chief",
       "name": "대장 노움",
-      "price": 12
+      "price": 12,
+      "category": "장식"
     },
     {
       "key": "gift_red",
       "sprite": "gift_red",
       "name": "빨간 선물",
-      "price": 2
+      "price": 2,
+      "category": "장식"
     },
     {
       "key": "gift_green",
       "sprite": "gift_green",
       "name": "초록 선물",
-      "price": 2
+      "price": 2,
+      "category": "장식"
     },
     {
       "key": "sleigh",
       "sprite": "sleigh",
       "name": "산타 썰매",
       "price": 12,
-      "rotatable": true
+      "rotatable": true,
+      "category": "장식"
     },
     {
       "key": "reindeer",
       "sprite": "reindeer",
       "name": "루돌프",
       "price": 10,
-      "rotatable": true
+      "rotatable": true,
+      "category": "자연·동물"
     },
     {
       "key": "bench",
       "sprite": "bench",
       "name": "눈 쌓인 벤치",
       "price": 5,
-      "rotatable": true
+      "rotatable": true,
+      "category": "장식"
     },
     {
       "key": "candy_cane",
       "sprite": "candy_cane",
       "name": "캔디케인",
       "price": 2,
-      "rotatable": true
+      "rotatable": true,
+      "category": "장식"
     },
     {
       "key": "ice_pond",
       "sprite": "ice_pond",
       "name": "얼음 연못",
       "price": 8,
-      "layer": "floor"
+      "layer": "floor",
+      "category": "길·바닥"
     },
     {
       "key": "igloo",
       "sprite": "igloo",
       "name": "이글루",
       "price": 15,
-      "rotatable": true
+      "rotatable": true,
+      "category": "건물"
     },
     {
       "key": "postbox",
       "sprite": "postbox",
       "name": "빨간 우체통",
-      "price": 6
+      "price": 6,
+      "category": "장식"
     },
     {
       "key": "fence",
       "sprite": "fence",
       "name": "나무 울타리",
       "price": 1,
-      "rotatable": true
+      "rotatable": true,
+      "category": "장식"
     },
     {
       "key": "light_tree",
       "sprite": "light_tree",
       "name": "전구 트리",
-      "price": 9
+      "price": 9,
+      "category": "자연·동물"
     },
     {
       "key": "lantern_post",
       "sprite": "lantern_post",
       "name": "랜턴 기둥",
       "price": 5,
-      "rotatable": true
+      "rotatable": true,
+      "category": "장식"
     },
     {
       "key": "snowy_rocks",
       "sprite": "snowy_rocks",
       "name": "눈 덮인 바위",
-      "price": 2
+      "price": 2,
+      "category": "자연·동물"
     },
     {
       "key": "snow_angel",
@@ -168,7 +193,8 @@
       "name": "스노우 엔젤",
       "price": 2,
       "layer": "floor",
-      "rotatable": true
+      "rotatable": true,
+      "category": "길·바닥"
     },
     {
       "key": "stone_path",
@@ -176,7 +202,8 @@
       "name": "돌길",
       "price": 1,
       "layer": "floor",
-      "brush": true
+      "brush": true,
+      "category": "길·바닥"
     },
     {
       "key": "grass_path",
@@ -184,7 +211,8 @@
       "name": "잔디길",
       "price": 1,
       "layer": "floor",
-      "brush": true
+      "brush": true,
+      "category": "길·바닥"
     },
     {
       "key": "dirt_path",
@@ -192,75 +220,86 @@
       "name": "흙길",
       "price": 1,
       "layer": "floor",
-      "brush": true
+      "brush": true,
+      "category": "길·바닥"
     },
     {
       "key": "birdhouse",
       "sprite": "birdhouse",
       "name": "새집",
       "price": 6,
-      "rotatable": true
+      "rotatable": true,
+      "category": "장식"
     },
     {
       "key": "penguin",
       "sprite": "penguin",
       "name": "펭귄",
       "price": 9,
-      "rotatable": true
+      "rotatable": true,
+      "category": "자연·동물"
     },
     {
       "key": "campfire",
       "sprite": "campfire",
       "name": "모닥불",
-      "price": 12
+      "price": 12,
+      "category": "장식"
     },
     {
       "key": "well",
       "sprite": "well",
       "name": "우물",
       "price": 14,
-      "rotatable": true
+      "rotatable": true,
+      "category": "건물"
     },
     {
       "key": "ice_sculpture",
       "sprite": "ice_sculpture",
       "name": "얼음 조각상",
       "price": 11,
-      "rotatable": true
+      "rotatable": true,
+      "category": "장식"
     },
     {
       "key": "giant_gift",
       "sprite": "giant_gift",
       "name": "커다란 선물",
-      "price": 16
+      "price": 16,
+      "category": "장식"
     },
     {
       "key": "polar_bear",
       "sprite": "polar_bear",
       "name": "북극곰",
       "price": 18,
-      "rotatable": true
+      "rotatable": true,
+      "category": "자연·동물"
     },
     {
       "key": "market_stall",
       "sprite": "market_stall",
       "name": "크리스마스 마켓",
       "price": 22,
-      "rotatable": true
+      "rotatable": true,
+      "category": "건물"
     },
     {
       "key": "bakery",
       "sprite": "bakery",
       "name": "빵집",
       "price": 38,
-      "rotatable": true
+      "rotatable": true,
+      "category": "건물"
     },
     {
       "key": "coffee_shop",
       "sprite": "coffee_shop",
       "name": "커피숍",
       "price": 30,
-      "rotatable": true
+      "rotatable": true,
+      "category": "건물"
     },
     {
       "key": "gingerbread_statue",
@@ -268,7 +307,8 @@
       "name": "진저브레드맨 조각상",
       "price": 2,
       "currency": "bread",
-      "rotatable": true
+      "rotatable": true,
+      "category": "장식"
     },
     {
       "key": "bungeoppang_stall",
@@ -276,7 +316,8 @@
       "name": "붕어빵 노점",
       "price": 3,
       "currency": "bread",
-      "rotatable": true
+      "rotatable": true,
+      "category": "건물"
     },
     {
       "key": "cake_house",
@@ -284,7 +325,8 @@
       "name": "케이크 하우스",
       "price": 5,
       "currency": "bread",
-      "rotatable": true
+      "rotatable": true,
+      "category": "건물"
     },
     {
       "key": "fireplace",
@@ -292,14 +334,16 @@
       "name": "벽난로",
       "price": 15,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "mini_tree",
       "sprite": "mini_tree",
       "name": "작은 트리",
       "price": 6,
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "sofa",
@@ -307,7 +351,8 @@
       "name": "소파",
       "price": 8,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "rug",
@@ -315,14 +360,16 @@
       "name": "러그",
       "price": 4,
       "scene": "cabin",
-      "layer": "floor"
+      "layer": "floor",
+      "category": "러그"
     },
     {
       "key": "cocoa_table",
       "sprite": "cocoa_table",
       "name": "코코아 탁자",
       "price": 3,
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "가구"
     },
     {
       "key": "bed",
@@ -330,14 +377,16 @@
       "name": "침대",
       "price": 10,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "gift_pile",
       "sprite": "gift_pile",
       "name": "선물 더미",
       "price": 4,
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "stand_lamp",
@@ -345,7 +394,8 @@
       "name": "스탠드",
       "price": 5,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "소품"
     },
     {
       "key": "bookshelf",
@@ -353,7 +403,8 @@
       "name": "책장",
       "price": 6,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "rocking_chair",
@@ -361,7 +412,8 @@
       "name": "흔들의자",
       "price": 6,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "piano",
@@ -369,14 +421,16 @@
       "name": "피아노",
       "price": 14,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "poinsettia",
       "sprite": "poinsettia",
       "name": "포인세티아",
       "price": 3,
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "teddy",
@@ -384,7 +438,8 @@
       "name": "곰 인형",
       "price": 4,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "소품"
     },
     {
       "key": "round_rug",
@@ -392,14 +447,16 @@
       "name": "둥근 러그",
       "price": 4,
       "scene": "cabin",
-      "layer": "floor"
+      "layer": "floor",
+      "category": "러그"
     },
     {
       "key": "candles",
       "sprite": "candles",
       "name": "촛불",
       "price": 3,
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "cat_bed",
@@ -407,35 +464,40 @@
       "name": "고양이 바구니",
       "price": 7,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "log_basket",
       "sprite": "log_basket",
       "name": "장작 바구니",
       "price": 3,
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "cookie_stool",
       "sprite": "cookie_stool",
       "name": "산타 쿠키",
       "price": 4,
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "coat_rack",
       "sprite": "coat_rack",
       "name": "옷걸이",
       "price": 5,
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "snow_globe",
       "sprite": "snow_globe",
       "name": "스노우볼",
       "price": 6,
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "armchair",
@@ -443,7 +505,8 @@
       "name": "안락의자",
       "price": 8,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "gingerbread_house",
@@ -451,7 +514,8 @@
       "name": "진저브레드 하우스",
       "price": 8,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "소품"
     },
     {
       "key": "rocking_horse",
@@ -459,7 +523,8 @@
       "name": "흔들목마",
       "price": 9,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "소품"
     },
     {
       "key": "toy_train",
@@ -467,7 +532,8 @@
       "name": "장난감 기차",
       "price": 10,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "소품"
     },
     {
       "key": "writing_desk",
@@ -475,14 +541,16 @@
       "name": "편지 책상",
       "price": 10,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "big_tree",
       "sprite": "big_tree",
       "name": "큰 크리스마스 트리",
       "price": 18,
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "wreath",
@@ -491,7 +559,8 @@
       "price": 6,
       "scene": "cabin",
       "layer": "wall",
-      "rotatable": true
+      "rotatable": true,
+      "category": "벽 장식"
     },
     {
       "key": "light_garland",
@@ -500,7 +569,8 @@
       "price": 4,
       "scene": "cabin",
       "layer": "wall",
-      "rotatable": true
+      "rotatable": true,
+      "category": "벽 장식"
     },
     {
       "key": "wall_stocking",
@@ -509,7 +579,8 @@
       "price": 3,
       "scene": "cabin",
       "layer": "wall",
-      "rotatable": true
+      "rotatable": true,
+      "category": "벽 장식"
     },
     {
       "key": "painting",
@@ -518,7 +589,8 @@
       "price": 9,
       "scene": "cabin",
       "layer": "wall",
-      "rotatable": true
+      "rotatable": true,
+      "category": "벽 장식"
     },
     {
       "key": "cuckoo_clock",
@@ -527,7 +599,8 @@
       "price": 11,
       "scene": "cabin",
       "layer": "wall",
-      "rotatable": true
+      "rotatable": true,
+      "category": "벽 장식"
     },
     {
       "key": "bread_basket",
@@ -535,7 +608,8 @@
       "name": "빵 바구니",
       "price": 1,
       "currency": "bread",
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "christmas_cake",
@@ -543,7 +617,8 @@
       "name": "크리스마스 케이크",
       "price": 2,
       "currency": "bread",
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "gingerbread_garland",
@@ -553,21 +628,24 @@
       "currency": "bread",
       "scene": "cabin",
       "layer": "wall",
-      "rotatable": true
+      "rotatable": true,
+      "category": "벽 장식"
     },
     {
       "key": "gnome_book",
       "sprite": "gnome_book",
       "name": "책 읽는 노움",
       "price": 6,
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "gnome_cookies",
       "sprite": "gnome_cookies",
       "name": "쿠키 든 노움",
       "price": 6,
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "queen_bed",
@@ -575,7 +653,8 @@
       "name": "퀸사이즈 침대",
       "price": 16,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "wardrobe",
@@ -583,7 +662,8 @@
       "name": "옷장",
       "price": 8,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "dining_set",
@@ -591,7 +671,8 @@
       "name": "식탁 세트",
       "price": 10,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "kitchen_stove",
@@ -599,7 +680,8 @@
       "name": "부엌 조리대",
       "price": 14,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "standing_mirror",
@@ -607,14 +689,16 @@
       "name": "전신 거울",
       "price": 5,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "monstera",
       "sprite": "monstera",
       "name": "몬스테라 화분",
       "price": 5,
-      "scene": "cabin"
+      "scene": "cabin",
+      "category": "소품"
     },
     {
       "key": "radio",
@@ -622,7 +706,8 @@
       "name": "옛날 라디오",
       "price": 6,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "가구"
     },
     {
       "key": "toy_box",
@@ -630,7 +715,8 @@
       "name": "장난감 상자",
       "price": 5,
       "scene": "cabin",
-      "rotatable": true
+      "rotatable": true,
+      "category": "소품"
     },
     {
       "key": "advent_calendar",
@@ -639,7 +725,8 @@
       "price": 4,
       "scene": "cabin",
       "layer": "wall",
-      "rotatable": true
+      "rotatable": true,
+      "category": "벽 장식"
     },
     {
       "key": "star_lights",
@@ -648,7 +735,343 @@
       "price": 4,
       "scene": "cabin",
       "layer": "wall",
-      "rotatable": true
+      "rotatable": true,
+      "category": "벽 장식"
+    },
+    {
+      "key": "star_rug",
+      "sprite": "star_rug",
+      "name": "별 무늬 큰 러그",
+      "price": 8,
+      "scene": "cabin",
+      "layer": "floor",
+      "category": "러그"
+    },
+    {
+      "key": "plaid_rug",
+      "sprite": "plaid_rug",
+      "name": "체크무늬 큰 러그",
+      "price": 8,
+      "scene": "cabin",
+      "layer": "floor",
+      "category": "러그"
+    },
+    {
+      "key": "big_round_rug",
+      "sprite": "big_round_rug",
+      "name": "큰 둥근 러그",
+      "price": 9,
+      "scene": "cabin",
+      "layer": "floor",
+      "category": "러그"
+    },
+    {
+      "key": "runner_rug",
+      "sprite": "runner_rug",
+      "name": "긴 복도 러그",
+      "price": 4,
+      "scene": "cabin",
+      "layer": "floor",
+      "rotatable": true,
+      "category": "러그"
+    },
+    {
+      "key": "nordic_rug",
+      "sprite": "nordic_rug",
+      "name": "노르딕 러그",
+      "price": 6,
+      "scene": "cabin",
+      "layer": "floor",
+      "rotatable": true,
+      "category": "러그"
+    },
+    {
+      "key": "medallion_rug",
+      "sprite": "medallion_rug",
+      "name": "커다란 메달 러그",
+      "price": 14,
+      "scene": "cabin",
+      "layer": "floor",
+      "category": "러그"
+    },
+    {
+      "key": "snowflake_mat",
+      "sprite": "snowflake_mat",
+      "name": "눈꽃 발매트",
+      "price": 2,
+      "scene": "cabin",
+      "layer": "floor",
+      "category": "러그"
+    },
+    {
+      "key": "piano_stool",
+      "sprite": "piano_stool",
+      "name": "피아노 의자(1인)",
+      "price": 3,
+      "scene": "cabin",
+      "rotatable": true,
+      "category": "가구"
+    },
+    {
+      "key": "piano_bench",
+      "sprite": "piano_bench",
+      "name": "피아노 의자(2인)",
+      "price": 5,
+      "scene": "cabin",
+      "rotatable": true,
+      "category": "가구"
+    },
+    {
+      "key": "coffee_table",
+      "sprite": "coffee_table",
+      "name": "거실 탁자",
+      "price": 6,
+      "scene": "cabin",
+      "rotatable": true,
+      "category": "가구"
+    },
+    {
+      "key": "floor_cushion",
+      "sprite": "floor_cushion",
+      "name": "방석",
+      "price": 2,
+      "scene": "cabin",
+      "category": "가구"
+    },
+    {
+      "key": "bean_bag",
+      "sprite": "bean_bag",
+      "name": "빈백",
+      "price": 5,
+      "scene": "cabin",
+      "rotatable": true,
+      "category": "가구"
+    },
+    {
+      "key": "dresser",
+      "sprite": "dresser",
+      "name": "서랍장",
+      "price": 7,
+      "scene": "cabin",
+      "rotatable": true,
+      "category": "가구"
+    },
+    {
+      "key": "fish_tank",
+      "sprite": "fish_tank",
+      "name": "어항",
+      "price": 9,
+      "scene": "cabin",
+      "rotatable": true,
+      "category": "가구"
+    },
+    {
+      "key": "gramophone",
+      "sprite": "gramophone",
+      "name": "축음기",
+      "price": 11,
+      "scene": "cabin",
+      "rotatable": true,
+      "category": "가구"
+    },
+    {
+      "key": "globe",
+      "sprite": "globe",
+      "name": "지구본",
+      "price": 6,
+      "scene": "cabin",
+      "category": "소품"
+    },
+    {
+      "key": "guitar",
+      "sprite": "guitar",
+      "name": "기타",
+      "price": 8,
+      "scene": "cabin",
+      "rotatable": true,
+      "category": "소품"
+    },
+    {
+      "key": "bathtub",
+      "sprite": "bathtub",
+      "name": "거품 욕조",
+      "price": 15,
+      "scene": "cabin",
+      "rotatable": true,
+      "category": "가구"
+    },
+    {
+      "key": "fridge",
+      "sprite": "fridge",
+      "name": "냉장고",
+      "price": 10,
+      "scene": "cabin",
+      "rotatable": true,
+      "category": "가구"
+    },
+    {
+      "key": "nutcracker",
+      "sprite": "nutcracker",
+      "name": "호두까기 인형",
+      "price": 7,
+      "scene": "cabin",
+      "rotatable": true,
+      "category": "소품"
+    },
+    {
+      "key": "stacked_books",
+      "sprite": "stacked_books",
+      "name": "책 더미",
+      "price": 3,
+      "scene": "cabin",
+      "category": "소품"
+    },
+    {
+      "key": "wall_shelf",
+      "sprite": "wall_shelf",
+      "name": "벽 선반",
+      "price": 5,
+      "scene": "cabin",
+      "layer": "wall",
+      "rotatable": true,
+      "category": "벽 장식"
+    },
+    {
+      "key": "mistletoe",
+      "sprite": "mistletoe",
+      "name": "겨우살이",
+      "price": 4,
+      "scene": "cabin",
+      "layer": "wall",
+      "rotatable": true,
+      "category": "벽 장식"
+    },
+    {
+      "key": "family_photo",
+      "sprite": "family_photo",
+      "name": "가족사진 액자",
+      "price": 5,
+      "scene": "cabin",
+      "layer": "wall",
+      "rotatable": true,
+      "category": "벽 장식"
+    },
+    {
+      "key": "wall_lamp",
+      "sprite": "wall_lamp",
+      "name": "벽등",
+      "price": 6,
+      "scene": "cabin",
+      "layer": "wall",
+      "rotatable": true,
+      "category": "벽 장식"
+    },
+    {
+      "key": "snow_fort",
+      "sprite": "snow_fort",
+      "name": "눈 요새",
+      "price": 9,
+      "rotatable": true,
+      "category": "건물"
+    },
+    {
+      "key": "wooden_sled",
+      "sprite": "wooden_sled",
+      "name": "나무 썰매",
+      "price": 6,
+      "rotatable": true,
+      "category": "장식"
+    },
+    {
+      "key": "ski_rack",
+      "sprite": "ski_rack",
+      "name": "스키 거치대",
+      "price": 7,
+      "rotatable": true,
+      "category": "장식"
+    },
+    {
+      "key": "signpost",
+      "sprite": "signpost",
+      "name": "이정표",
+      "price": 4,
+      "rotatable": true,
+      "category": "장식"
+    },
+    {
+      "key": "snowball_pile",
+      "sprite": "snowball_pile",
+      "name": "눈뭉치 더미",
+      "price": 2,
+      "category": "장식"
+    },
+    {
+      "key": "ice_rink",
+      "sprite": "ice_rink",
+      "name": "스케이트장",
+      "price": 15,
+      "layer": "floor",
+      "category": "길·바닥"
+    },
+    {
+      "key": "woodpile",
+      "sprite": "woodpile",
+      "name": "장작더미",
+      "price": 5,
+      "rotatable": true,
+      "category": "장식"
+    },
+    {
+      "key": "gazebo",
+      "sprite": "gazebo",
+      "name": "눈 덮인 정자",
+      "price": 25,
+      "category": "건물"
+    },
+    {
+      "key": "light_arch",
+      "sprite": "light_arch",
+      "name": "전구 아치",
+      "price": 8,
+      "rotatable": true,
+      "category": "장식"
+    },
+    {
+      "key": "snow_bunny",
+      "sprite": "snow_bunny",
+      "name": "눈토끼",
+      "price": 6,
+      "rotatable": true,
+      "category": "자연·동물"
+    },
+    {
+      "key": "fox",
+      "sprite": "fox",
+      "name": "여우",
+      "price": 10,
+      "rotatable": true,
+      "category": "자연·동물"
+    },
+    {
+      "key": "owl",
+      "sprite": "owl",
+      "name": "그루터기 부엉이",
+      "price": 8,
+      "category": "자연·동물"
+    },
+    {
+      "key": "frozen_fountain",
+      "sprite": "frozen_fountain",
+      "name": "얼어붙은 분수",
+      "price": 20,
+      "category": "장식"
+    },
+    {
+      "key": "holly_bush",
+      "sprite": "holly_bush",
+      "name": "호랑가시 덤불",
+      "price": 3,
+      "category": "자연·동물"
     }
   ]
 }

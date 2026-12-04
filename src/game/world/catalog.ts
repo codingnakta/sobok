@@ -22,7 +22,15 @@ export interface ItemDef {
   currency?: 'snow' | 'bread';
   /** Laid tile by tile: every tap puts one down straight away (paths). */
   brush?: boolean;
+  /** Shop tab it shows up under. */
+  category?: string;
 }
+
+/** Shop tabs, in order, for each place. */
+export const CATEGORIES: Record<Scene, string[]> = {
+  outside: ['건물', '자연·동물', '장식', '길·바닥'],
+  cabin: ['가구', '소품', '러그', '벽 장식'],
+};
 
 export const ITEMS: ItemDef[] = items.items as ItemDef[];
 const byKey = new Map(ITEMS.map((i) => [i.key, i]));
