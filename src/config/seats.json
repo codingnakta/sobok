@@ -1,0 +1,235 @@
+{
+  "_comment": "Furniture the character can use. Points are [x, y, z] in the unturned footprint (16 per tile, z up). face: where a seated character looks; head: where a lying character's head points. sink: pixel rows hidden in the seat (legs; deeper for a bath).",
+  "sofa": {
+    "pose": "sit",
+    "face": [
+      0,
+      1
+    ],
+    "spots": [
+      [
+        11,
+        8.5,
+        8.4
+      ],
+      [
+        21,
+        8.5,
+        8.4
+      ]
+    ]
+  },
+  "armchair": {
+    "pose": "sit",
+    "face": [
+      0,
+      1
+    ],
+    "spots": [
+      [
+        8,
+        9,
+        8
+      ]
+    ]
+  },
+  "rocking_chair": {
+    "pose": "sit",
+    "face": [
+      0,
+      1
+    ],
+    "spots": [
+      [
+        8,
+        8,
+        8
+      ]
+    ]
+  },
+  "bench": {
+    "pose": "sit",
+    "face": [
+      0,
+      1
+    ],
+    "spots": [
+      [
+        11,
+        8.5,
+        7.6
+      ],
+      [
+        21,
+        8.5,
+        7.6
+      ]
+    ]
+  },
+  "sleigh": {
+    "pose": "sit",
+    "face": [
+      1,
+      0
+    ],
+    "spots": [
+      [
+        10.5,
+        8,
+        9
+      ]
+    ]
+  },
+  "piano_stool": {
+    "pose": "sit",
+    "face": [
+      0,
+      -1
+    ],
+    "spots": [
+      [
+        8,
+        8,
+        9.6
+      ]
+    ]
+  },
+  "piano_bench": {
+    "pose": "sit",
+    "face": [
+      0,
+      -1
+    ],
+    "spots": [
+      [
+        9.5,
+        8,
+        9.6
+      ],
+      [
+        22.5,
+        8,
+        9.6
+      ]
+    ]
+  },
+  "dining_set": {
+    "pose": "sit",
+    "face": [
+      1,
+      0
+    ],
+    "spots": [
+      [
+        5,
+        8,
+        6.8
+      ],
+      [
+        27,
+        8,
+        6.8
+      ]
+    ],
+    "spotFaces": [
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        0
+      ]
+    ]
+  },
+  "floor_cushion": {
+    "pose": "sit",
+    "face": [
+      0,
+      1
+    ],
+    "spots": [
+      [
+        8,
+        8,
+        3.7
+      ]
+    ]
+  },
+  "bean_bag": {
+    "pose": "sit",
+    "face": [
+      0,
+      1
+    ],
+    "spots": [
+      [
+        8,
+        9.5,
+        7
+      ]
+    ]
+  },
+  "wooden_sled": {
+    "pose": "sit",
+    "face": [
+      0,
+      1
+    ],
+    "spots": [
+      [
+        8,
+        8,
+        3.6
+      ]
+    ]
+  },
+  "bathtub": {
+    "pose": "sit",
+    "face": [
+      0,
+      1
+    ],
+    "sink": 10,
+    "spots": [
+      [
+        16,
+        8,
+        7
+      ]
+    ]
+  },
+  "bed": {
+    "pose": "lie",
+    "head": [
+      0,
+      -1
+    ],
+    "spots": [
+      [
+        8,
+        16,
+        10
+      ]
+    ]
+  },
+  "queen_bed": {
+    "pose": "lie",
+    "head": [
+      0,
+      -1
+    ],
+    "spots": [
+      [
+        10.5,
+        17,
+        10.4
+      ],
+      [
+        21.5,
+        17,
+        10.4
+      ]
+    ]
+  }
+}

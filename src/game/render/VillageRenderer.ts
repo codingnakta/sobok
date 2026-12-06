@@ -6,7 +6,9 @@ import { now } from '../env/clock';
 import { environmentAt, toHexNumber, type Environment } from '../env/environment';
 import { tileToWorld, worldToTile } from '../iso';
 import { gridOf } from '../rules/placement';
-import { cabinOf, isFloorItem, isWallItem, sceneOf, setFootprints, spriteKeyOf } from '../world/catalog';
+import { cabinOf, footprintOf, isFloorItem, isWallItem, sceneOf, setFootprints, spriteKeyOf } from '../world/catalog';
+import { seatSpot, type SeatDef } from '../world/seatMath';
+import seatConfig from '@/config/seats.json';
 import { DEFAULT_LOOK, type Look } from '../world/cosmetics';
 import type { Grid } from '../world/grid';
 import type { VillageSource } from '../world/types';
@@ -18,6 +20,8 @@ import { footprintTexture, gridTexture, solidTexture } from './pixels';
 import { Snow } from './snow';
 
 /** A spot on the cabin's back walls: tile k along the back wall (j = 0) or the left wall (i = 0). */
+const SEATS = seatConfig as unknown as Record<string, SeatDef>;
+
 export interface WallSpot { side: 'back' | 'left'; k: number }
 
 export interface RendererEvents {
@@ -98,6 +102,9 @@ export class VillageRenderer {
   private scene: Scene = 'outside';
   private outsideTile: Tile | null = null;
   private interiorBg = new Sprite();
+  /** The furniture the character sits or lies on. */
+  private seatId: string | null = null;
+  private zzzTimer = 0;
 
   // camera, in art pixels
   private zoom = 1;
@@ -859,6 +866,13 @@ export class VillageRenderer {
       this.follow = this.zoom > this.fitZoom + 1e-6;
       this.character.walk(path, () => {
         this.character.face([hit.obj.at[0] + Math.floor(hit.sprite.footprint[0] / 2), hit.obj.at[1] + Math.floor(hit.sprite.footprint[1] / 2)]);
+        // chairs, sofas and beds: sit down or lie down on them
+        const def = SEATS[hit.obj.item];
+        if (def && !hit.obj.pending) {
+          this.character.sitOn(seatSpot(def, hit.obj.at, hit.obj.rot ?? 0, footprintOf(hit.obj.item, 0), this.character.tile));
+          this.seatId = hit.obj.id;
+          this.zzzTimer = 0;
+        }
         this.events.onInteract?.(hit.obj);
       });
       return;
@@ -944,7 +958,19 @@ export class VillageRenderer {
     if (this.envTimer > 0.5) { this.envTimer = 0; this.updateEnvironment(); }
 
     this.character.update(dt, animate);
-    this.character.node.zIndex = this.characterZ();
+    const seat = this.character.posed ? this.displays.get(this.seatId ?? '') : undefined;
+    // the furniture went away (or moved) under the character: stand up
+    if (this.character.posed && !seat) this.character.stand();
+    this.character.node.zIndex = seat ? seat.z * 2 + 1 : this.characterZ();
+    if (seat && this.character.posed?.pose === 'lie' && animate) {
+      this.zzzTimer -= dt;
+      const p = this.character.seatPoint();
+      if (this.zzzTimer <= 0 && p) {
+        this.zzzTimer = 0.9;
+        const dir = this.character.posed.headRight ? 1 : -1;
+        this.spark(p.x + dir * 9, p.y - 6, dir * 3, -9, 1.6, 0xffffff);
+      }
+    }
 
     if (this.follow && this.settings.follow) this.followCharacter(dt);
 
