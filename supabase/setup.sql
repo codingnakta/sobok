@@ -3150,6 +3150,8 @@ insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$striped_s
 insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$plaid_pajama$q$, 8) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$pink_puffer$q$, 12) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$reindeer_hoodie$q$, 12) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$cat_hoodie$q$, 12) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$snowman_suit$q$, 12) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$elf_suit$q$, 14) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$top$q$, $q$tuxedo$q$, 18) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$santa$q$, 0) on conflict (slot, key) do update set price = excluded.price;
@@ -3158,6 +3160,8 @@ insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$bow$q$, 3
 insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$beanie$q$, 6) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$earmuffs$q$, 7) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$antlers$q$, 10) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$cat_hood$q$, 8) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$top_hat$q$, 8) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$hat$q$, $q$crown$q$, 20) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$face$q$, $q$none$q$, 0) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$face$q$, $q$sunglasses$q$, 8) on conflict (slot, key) do update set price = excluded.price;
@@ -3165,6 +3169,7 @@ insert into private.cosmetics (slot, key, price) values ($q$face$q$, $q$heart_gl
 insert into private.cosmetics (slot, key, price) values ($q$face$q$, $q$round_glasses$q$, 6) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$face$q$, $q$ski_goggles$q$, 10) on conflict (slot, key) do update set price = excluded.price;
 insert into private.cosmetics (slot, key, price) values ($q$face$q$, $q$rudolph_nose$q$, 5) on conflict (slot, key) do update set price = excluded.price;
+insert into private.cosmetics (slot, key, price) values ($q$face$q$, $q$carrot_nose$q$, 5) on conflict (slot, key) do update set price = excluded.price;
 
 -- starter layout for new villages
 truncate private.starter_objects;

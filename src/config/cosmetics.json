@@ -135,6 +135,18 @@
       "price": 12
     },
     {
+      "key": "cat_hoodie",
+      "slot": "top",
+      "name": "고양이 후드티",
+      "price": 12
+    },
+    {
+      "key": "snowman_suit",
+      "slot": "top",
+      "name": "눈사람 옷",
+      "price": 12
+    },
+    {
       "key": "elf_suit",
       "slot": "top",
       "name": "요정 옷",
@@ -185,6 +197,18 @@
       "price": 10
     },
     {
+      "key": "cat_hood",
+      "slot": "hat",
+      "name": "고양이 후드",
+      "price": 8
+    },
+    {
+      "key": "top_hat",
+      "slot": "hat",
+      "name": "눈사람 실크햇",
+      "price": 8
+    },
+    {
       "key": "crown",
       "slot": "hat",
       "name": "왕관",
@@ -224,6 +248,12 @@
       "key": "rudolph_nose",
       "slot": "face",
       "name": "루돌프 코",
+      "price": 5
+    },
+    {
+      "key": "carrot_nose",
+      "slot": "face",
+      "name": "당근 코",
       "price": 5
     }
   ]
